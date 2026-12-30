@@ -46,5 +46,9 @@
   "localAI.history.deleteFailed": {
     "en": "Report deletion failed. Please try again.",
     "zh-Hans": "报告删除失败，请重试。"
+  },
+  "localAI.report.notSaved": {
+    "en": "This report is available now but could not be saved to history.",
+    "zh-Hans": "本次报告可以查看，但未能存入历史。"
   }
 }

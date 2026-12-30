@@ -15,6 +15,12 @@ final class TrendViewModel {
     set { errorMessageKey = newValue }
   }
   private(set) var isLoading = false
+  private var selectedDate: Date?
+  private var showAllDiet = false
+  private var dietTimeZone: TimeZone?
+  private(set) var selectedNutrition: DailyNutrition?
+  private(set) var dietHistory: [DailyNutrition] = []
+  private(set) var dietLoaded = false
   let repository: any AnalysisRepository
   let health: (any HealthDataProviding)?
   let calculator: any TrendCalculating
@@ -65,6 +71,12 @@ final class TrendViewModel {
     return dates.max()
   }
 
+  func reload(dietDate: Date, all: Bool) {
+    selectedDate = dietDate
+    showAllDiet = all
+    reload()
+  }
+
   func reload(allowAutomaticAdoption: Bool = true) {
     errorMessage = nil
     isLoading = true
@@ -88,6 +100,7 @@ final class TrendViewModel {
     }
   }
   private func read() throws {
+    dietLoaded = false
     let asOf = now()
     let zone = timeZone()
     let calendar = TrendCalendar(identifier: zone.identifier)!
@@ -105,6 +118,45 @@ final class TrendViewModel {
     goalState = try repository.goalRevisionState()
     input = freshInput
     result = freshResult
+    try loadDiet()
+  }
+
+  // Browsing history must not enlarge the analytical or HealthKit time window.
+  func selectDiet(date: Date, all: Bool) {
+    selectedDate = date
+    if all && showAllDiet && dietLoaded && dietTimeZone == timeZone() {
+      let key = calendar.key(date)
+      selectedNutrition = dietHistory.first { $0.localDate == key }
+      return
+    }
+    showAllDiet = all
+    do { try loadDiet() }
+    catch { errorMessage = "health.trendviewmodel.read.failed.refresh.and.try.again.0e7af4" }
+  }
+
+  private func loadDiet() throws {
+    dietLoaded = false
+    selectedNutrition = nil
+    dietHistory = []
+    let day = selectedDate ?? now()
+    let cal = calendar
+    if showAllDiet {
+      dietHistory = try repository.nutrition(
+        in: .init(start: .distantPast, end: now().addingTimeInterval(0.001)), timeZone: cal.timeZone)
+      let dayKey = cal.key(day)
+      selectedNutrition = dietHistory.first { $0.localDate == dayKey }
+    } else {
+      dietHistory = input?.nutrition ?? []
+      selectedNutrition = try nutrition(on: day, calendar: cal)
+    }
+    dietTimeZone = cal.timeZone
+    dietLoaded = true
+  }
+
+  private func nutrition(on day: Date, calendar: TrendCalendar) throws -> DailyNutrition? {
+    let start = calendar.start(day)
+    let end = min(calendar.adding(days: 1, to: start), now().addingTimeInterval(0.001))
+    return try repository.nutrition(in: .init(start: start, end: end), timeZone: calendar.timeZone).first
   }
   @discardableResult
   private func mutate(_ operation: () throws -> Void) -> Bool {
@@ -146,12 +198,12 @@ final class TrendViewModel {
   func deleteWeight(_ id: UUID) { mutate { try repository.deleteWeight(id: id) } }
   func confirmDiet(on date: Date) {
     mutate {
-      try read()
-      let key = calendar.key(date)
-      guard key <= calendar.key(now()) else { throw AnalysisFailure.invalidInput }
-      let day = input?.nutrition.first { $0.localDate == key }
+      let cal = calendar
+      let key = cal.key(date)
+      guard key <= cal.key(now()) else { throw AnalysisFailure.invalidInput }
+      let day = try nutrition(on: date, calendar: cal)
       let fingerprint = try day?.logFingerprint ?? AnalysisFingerprint.foodLogs([])
-      let old = records.dietCompleteness.first {
+      let old = try repository.manualRecords().dietCompleteness.first {
         $0.localDate == key && $0.timeZoneIdentifier == timeZone().identifier
       }
       try repository.confirmDiet(

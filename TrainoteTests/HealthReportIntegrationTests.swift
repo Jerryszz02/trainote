@@ -134,4 +134,96 @@ final class HealthReportIntegrationTests: XCTestCase {
       FileManager.default.fileExists(
         atPath: directory.appendingPathComponent("AIReports/reports.json").path))
   }
+
+  func testRestrictedDeletionRecoversUnreadableCachesAndIsRepeatable() async throws {
+    let cache = directory.appendingPathComponent("cache.json")
+    let history = directory.appendingPathComponent("AIReports/reports.json")
+    let consentURL = directory.appendingPathComponent("consent.json")
+    let consent = try LocalConsentStore(url: consentURL)
+    try consent.grant(.healthData, version: LocalConsentStore.healthConsentVersion, at: .now)
+    try LocalHealthStorage.write(Data("{".utf8), to: cache)
+    try LocalHealthStorage.write(Data("{".utf8), to: history)
+    let (db, foundation, _, reports, access) = try assembly()
+    let context = db.mainContext
+    context.insert(Workout(title: "Manual"))
+    try context.save()
+    XCTAssertTrue(access.healthDeletionNeedsRetry)
+    XCTAssertNil(reports.service)
+    XCTAssertThrowsError(try foundation.healthData?.localSnapshot(window: AnalysisFixtures.window))
+    for _ in 0..<2 {
+      let key = await access.deleteAllRecords {
+        XCTAssertFalse(access.healthConnected)
+        try FirstUseNoticeDataDeletion.deleteManualRecords(context: context)
+      }
+      XCTAssertEqual(key, "notice.deleted")
+      XCTAssertFalse(access.healthDeletionNeedsRetry)
+      XCTAssertEqual(try context.fetchCount(FetchDescriptor<Workout>()), 0)
+    }
+    XCTAssertNotNil(reports.service)
+    XCTAssertFalse(try LocalConsentStore(url: consentURL).record(for: .healthData)?.isGranted == true)
+    XCTAssertTrue(try AIReportCache(url: history, allowHealthHistory: true).history().isEmpty)
+    let reopened = try HealthCacheStore(url: cache, syncStart: .now)
+    XCTAssertTrue(reopened.state.samples.isEmpty)
+    XCTAssertTrue(reopened.state.anchors.isEmpty)
+  }
+
+  func testFailedCacheCleanupKeepsManualRecordsUntilExplicitRetryAcrossLaunches() async throws {
+    let blocked = directory.appendingPathComponent("AIReports/reports.json")
+    let sentinel = blocked.appendingPathComponent("not-a-cache")
+    try LocalHealthStorage.write(Data([7]), to: sentinel)
+    let (db, foundation, _, _, access) = try assembly()
+    try foundation.consent?.grant(.healthData, version: LocalConsentStore.healthConsentVersion, at: .now)
+    let context = db.mainContext
+    context.insert(Workout(title: "Keep"))
+    try context.save()
+    let key = await access.deleteAllRecords { XCTFail("Manual deletion must be last") }
+    XCTAssertEqual(key, "notice.deleteCachesFailed")
+    XCTAssertFalse(access.healthConnected)
+    XCTAssertEqual(try Data(contentsOf: sentinel), Data([7]))
+    XCTAssertEqual(try context.fetchCount(FetchDescriptor<Workout>()), 1)
+    XCTAssertNoThrow(try BackupArchiveService.export(context: context))
+    let (_, _, _, _, relaunched) = try assembly()
+    XCTAssertTrue(relaunched.healthDeletionNeedsRetry)
+    try FileManager.default.removeItem(at: blocked)
+    let retry = await access.deleteAllRecords {
+      try FirstUseNoticeDataDeletion.deleteManualRecords(context: context)
+    }
+    XCTAssertEqual(retry, "notice.deleted")
+    XCTAssertFalse(FileManager.default.fileExists(atPath: foundation.pendingDeletion.path))
+    XCTAssertEqual(try context.fetchCount(FetchDescriptor<Workout>()), 0)
+  }
+
+  func testHealthOnlyCleanupPreservesManualSelectionAndExcludesHealthUUIDFromExport() async throws {
+    let (db, foundation, _, _, access) = try assembly()
+    let manual = WeightSelection(localDate: "2026-10-01", timeZoneIdentifier: "GMT",
+      sampleID: UUID(), source: .manual)
+    let imported = WeightSelection(localDate: "2026-10-02", timeZoneIdentifier: "GMT",
+      sampleID: UUID(), source: .init(kind: .healthKit, identifier: "synthetic.watch"))
+    try foundation.repository.savePreferences(.init(goalMode: .suggested,
+      weightSelections: [manual, imported]))
+    let data = try BackupArchiveService.export(context: db.mainContext)
+    XCTAssertFalse(String(decoding: data, as: UTF8.self).contains(imported.sampleID.uuidString))
+    let backup = try BackupArchiveService.decode(data)
+    XCTAssertEqual(backup.manualHealth?.preferences?.weightSelections, [manual])
+    XCTAssertEqual(try foundation.repository.manualRecords().preferences.weightSelections.count, 2)
+    await access.disconnectHealth()
+    XCTAssertFalse(access.healthDeletionNeedsRetry)
+    let preferences = try foundation.repository.manualRecords().preferences
+    XCTAssertEqual(preferences.weightSelections, [manual])
+    XCTAssertEqual(preferences.goalMode, .suggested)
+  }
+
+  func testOversizedHistoryCanBeExplicitlyClearedWithoutErasingManualData() throws {
+    let url = directory.appendingPathComponent("AIReports/reports.json")
+    try LocalHealthStorage.write(Data(repeating: 32, count: AIReportCache.byteLimit * 2 + 1), to: url)
+    let (db, _, _, reports, access) = try assembly()
+    db.mainContext.insert(Workout(title: "Manual"))
+    try db.mainContext.save()
+    XCTAssertNil(reports.service)
+    access.deleteReports()
+    XCTAssertNil(access.errorMessage)
+    XCTAssertNotNil(reports.service)
+    XCTAssertTrue(reports.history.isEmpty)
+    XCTAssertEqual(try db.mainContext.fetchCount(FetchDescriptor<Workout>()), 1)
+  }
 }

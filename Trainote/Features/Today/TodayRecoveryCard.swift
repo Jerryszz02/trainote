@@ -54,7 +54,9 @@ struct TodayRecoveryCard: View {
     }
     .padding().background(.background, in: RoundedRectangle(cornerRadius: 16))
     .onAppear { reload() }
-    .onChange(of: scenePhase) { _, phase in if phase == .active { reload() } }
+    .onChange(of: scenePhase) { _, phase in
+      if phase == .active { showPrompt = (try? integration.offerCheckIn()) ?? false }
+    }
     .onReceive(
       NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)
     ) {

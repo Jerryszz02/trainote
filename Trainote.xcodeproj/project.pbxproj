@@ -97,7 +97,6 @@
 		6696618D154CD8671F080FCB /* RecoveryRIRUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 950B4CB734D76B35DFBC8E15 /* RecoveryRIRUITests.swift */; };
 		67EF8FFCAB74B215EC19CDCC /* HealthReportIntegration.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECF193BFF3B319E31A433708 /* HealthReportIntegration.swift */; };
 		69316C6A8D0AE2BFE28A408F /* anatomy-back.png in Resources */ = {isa = PBXBuildFile; fileRef = 3A78F698E9CB8148F42AB597 /* anatomy-back.png */; };
-		6DF81CC5E2070D9128167092 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = E1B413469D6A8A1F517B2D75 /* README.md */; };
 		6F4D03566E7B585D14A12DFE /* ExerciseMuscleMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B16D559514A1197DE7E747 /* ExerciseMuscleMap.swift */; };
 		70478EEA675A87D6DE971E85 /* GoalRevisionRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9E3111AE670BAA75E47CCA1 /* GoalRevisionRepository.swift */; };
 		7132970C1BCD7BEC04FF1801 /* HealthFoundation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 260199BD94DBA60F26BCEE34 /* HealthFoundation.swift */; };
@@ -114,7 +113,6 @@
 		8287A7E193441275C354AF33 /* TrendRepositoryIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 345ACF559ACF3E607DB769C2 /* TrendRepositoryIntegrationTests.swift */; };
 		83527EC13ACE5B6CE8B840D1 /* prepare_preview.py in Resources */ = {isa = PBXBuildFile; fileRef = 57170674F90455A332268098 /* prepare_preview.py */; };
 		83B7BD15B137BF6377DDBA69 /* NutritionGoalHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A40067049668822B89375BC9 /* NutritionGoalHistory.swift */; };
-		8530D17C4BF7D75D10BD6B64 /* TrendHandoff.md in Resources */ = {isa = PBXBuildFile; fileRef = 863DEC08FC734746FBFA1106 /* TrendHandoff.md */; };
 		862F7AC4CA956D19BACF8643 /* AnalysisValues.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EA77606EE1F6C3C9A4817BA /* AnalysisValues.swift */; };
 		86A6323C1AB455DA56911FA3 /* BodyMapRendererView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EF77638EC3AAF7D0132FDAD /* BodyMapRendererView.swift */; };
 		87029459148998CAAA53D61A /* RoutineFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2877E662BC6B709088E9E1A9 /* RoutineFactory.swift */; };
@@ -323,7 +321,6 @@
 		8372BD34DD4629BFB9C7F23C /* TrendEntryForms.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrendEntryForms.swift; sourceTree = "<group>"; };
 		8424241243F586A3CD4BB993 /* SwiftDataAnalysisRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftDataAnalysisRepository.swift; sourceTree = "<group>"; };
 		85CC5490582AE8F4F5C1B7B2 /* WorkoutModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutModels.swift; sourceTree = "<group>"; };
-		863DEC08FC734746FBFA1106 /* TrendHandoff.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = TrendHandoff.md; sourceTree = "<group>"; };
 		8A09D0C2A8176BF63876CF13 /* EXERCISE-MEDIA-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "EXERCISE-MEDIA-LICENSE.txt"; sourceTree = "<group>"; };
 		8AC2AD0B2758EEB8AEA3D014 /* ConsentPersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsentPersistenceTests.swift; sourceTree = "<group>"; };
 		8B1C6F8FEFA351E7C396901C /* TrainingUpgradeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingUpgradeTests.swift; sourceTree = "<group>"; };
@@ -392,7 +389,6 @@
 		DE491118AA5397A2C4BAF01B /* ReportDeviceIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportDeviceIdentity.swift; sourceTree = "<group>"; };
 		E0A14C31574087316905BD39 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
 		E1856DDF7D2EBFEE9AFD1FA2 /* NutritionModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionModels.swift; sourceTree = "<group>"; };
-		E1B413469D6A8A1F517B2D75 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		E34B455E616B16EA9F096BDD /* TrainingAdviceIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingAdviceIntegrationTests.swift; sourceTree = "<group>"; };
 		E5B9856E6C570064D2129159 /* OnDeviceReportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnDeviceReportTests.swift; sourceTree = "<group>"; };
 		E6CFFE3748736E18A0B5A4AB /* ai-report-real-contract.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "ai-report-real-contract.json"; sourceTree = "<group>"; };
@@ -620,7 +616,6 @@
 				06C562998C7F4FE313D5B383 /* LlamaReportRuntime.swift */,
 				4ECE6E7A4501F2D538077992 /* OnDeviceReportGenerator.swift */,
 				B980CAFD464A40BED0CDEBA5 /* ProxyReportTransport.swift */,
-				E1B413469D6A8A1F517B2D75 /* README.md */,
 				DE491118AA5397A2C4BAF01B /* ReportDeviceIdentity.swift */,
 				CCF9AC5FEBE90782D7367811 /* ReportPolicy.swift */,
 				724DED60B456ACEBAB07EA70 /* ReportPresentation.swift */,
@@ -651,7 +646,6 @@
 			children = (
 				CE0309F9788DAC169F04BA0F /* TrendCalculator.swift */,
 				94997E1EBF4CBDE8433596CB /* TrendGoalWorkflow.swift */,
-				863DEC08FC734746FBFA1106 /* TrendHandoff.md */,
 				7FBA74D8CDE9BB76432A5492 /* TrendRules.swift */,
 				0D727CBB8E7CE879D18F9115 /* TrendWeightSeries.swift */,
 			);
@@ -1057,9 +1051,7 @@
 				1F23B094CA3ED8A7712CDD11 /* PROVENANCE.md in Resources */,
 				4ECE1E9A565F5B4487BDA2DB /* PrivacyInfo.xcprivacy in Resources */,
 				65FB311F23C8F98CC9090B50 /* QWEN-LICENSE.txt in Resources */,
-				6DF81CC5E2070D9128167092 /* README.md in Resources */,
 				F6B845965B90C02FAEBCF9CC /* THIRD_PARTY_NOTICES.md in Resources */,
-				8530D17C4BF7D75D10BD6B64 /* TrendHandoff.md in Resources */,
 				69316C6A8D0AE2BFE28A408F /* anatomy-back.png in Resources */,
 				29D18BC9EFAF0AB0599CF406 /* anatomy-front.png in Resources */,
 				11967B50439F344B670ED766 /* anatomy-masks.json in Resources */,

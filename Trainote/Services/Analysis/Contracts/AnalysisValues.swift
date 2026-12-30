@@ -343,6 +343,7 @@ protocol ReportGenerating { func generate(_ input: ReportInput) async throws -> 
 @MainActor
 protocol AnalysisRepository {
   func manualRecords() throws -> ManualHealthRecords
+  func nutrition(in window: AnalysisWindow, timeZone: TimeZone) throws -> [DailyNutrition]
   func saveProfile(_ value: BodyProfileValue) throws
   func saveWeight(_ value: ManualWeightValue) throws
   func deleteWeight(id: UUID) throws

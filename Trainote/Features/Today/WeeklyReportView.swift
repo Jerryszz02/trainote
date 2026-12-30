@@ -10,18 +10,20 @@ struct WeeklyReportView: View {
   private var goalRevisions: [NutritionGoalRevision]
   @State private var date = Date.now
 
-  private var report: WeeklySummary { WeeklySummary(date: date, workouts: workouts, food: food) }
-  private var lastDay: Date {
-    Calendar.current.date(byAdding: .day, value: -1, to: report.interval.end)!
-  }
-  private var days: [DaySummary] {
+  private func makeDays(interval: DateInterval, calendar: Calendar) -> [DaySummary] {
+    let meals = Dictionary(grouping: food.filter { $0.loggedAt >= interval.start && $0.loggedAt < interval.end }) {
+      calendar.startOfDay(for: $0.loggedAt)
+    }
+    let training = Dictionary(grouping: workouts.filter {
+      $0.status == .completed && $0.startedAt >= interval.start && $0.startedAt < interval.end
+    }) { calendar.startOfDay(for: $0.startedAt) }
     let history = goalRevisions.map(\.value)
     let legacyCurrent = NutritionGoalHistory.targets(from: goals.first)
     return (0..<7).compactMap { offset in
       guard
-        let day = Calendar.current.date(byAdding: .day, value: offset, to: report.interval.start)
+        let day = calendar.date(byAdding: .day, value: offset, to: interval.start)
       else { return nil }
-      let entries = food.filter { Calendar.current.isDate($0.loggedAt, inSameDayAs: day) }
+      let entries = meals[day] ?? []
       let known = entries.filter {
         $0.calories > 0 || $0.protein > 0 || $0.carbohydrates > 0 || $0.fat > 0
       }
@@ -29,13 +31,15 @@ struct WeeklyReportView: View {
         date: day, calories: known.reduce(0) { $0 + $1.calories }, recorded: !known.isEmpty,
         targetCalories: NutritionGoalHistory.targets(
           on: day, history: history, legacyCurrent: legacyCurrent)?.calories,
-        workouts: workouts.filter {
-          $0.status == .completed && Calendar.current.isDate($0.startedAt, inSameDayAs: day)
-        }.count)
+        workouts: training[day]?.count ?? 0)
     }
   }
 
   var body: some View {
+    let calendar = Calendar.current
+    let report = WeeklySummary(date: date, workouts: workouts, food: food, calendar: calendar)
+    let lastDay = calendar.date(byAdding: .day, value: -1, to: report.interval.end)!
+    let days = makeDays(interval: report.interval, calendar: calendar)
     List {
       Section {
         HStack {

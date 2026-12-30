@@ -750,5 +750,29 @@
     "en": "%@%%/week",
     "zh-Hans": "%@%%/周",
     "comment": "Display only. Parameter is the localized formatted number. Unit spacing is controlled by each language; protocol stays unchanged."
+  },
+  "backup.draftTitle": {
+    "en": "Untitled workout",
+    "zh-Hans": "未命名训练"
+  },
+  "backup.draftsRecovered": {
+    "en": "Backup saved. Blank draft titles were filled in. Out-of-range draft values were copied to exercise notes and reset in the backup. Your original records are unchanged.",
+    "zh-Hans": "备份已保存。备份中已补全空白训练名，超出范围的草稿数值已转存到动作备注并重置。本机原始记录未改动。"
+  },
+  "backup.recoveredSet": {
+    "en": "Draft set %lld before backup · %@ kg, %@ reps, %@ sec",
+    "zh-Hans": "备份前第 %lld 组草稿 · %@ 公斤，%@ 次，%@ 秒"
+  },
+  "backup.recoveredCardio": {
+    "en": "Cardio draft before backup · %@ sec, %@ km, %@ kcal",
+    "zh-Hans": "备份前有氧草稿 · %@ 秒，%@ 公里，%@ 千卡"
+  },
+  "workout.invalidDraftSet": {
+    "en": "Check this set. Use 0–10,000 kg, 0–100,000 reps or 0–604,800 seconds.",
+    "zh-Hans": "请检查这组数值。重量范围为 0–10,000 公斤，次数为 0–100,000，时长为 0–604,800 秒。"
+  },
+  "workout.invalidDraftCardio": {
+    "en": "Check this entry. Use 0–10,080 minutes, 0–10,000 km and 0–100,000 kcal.",
+    "zh-Hans": "请检查有氧记录。时长范围为 0–10,080 分钟，距离为 0–10,000 公里，热量为 0–100,000 千卡。"
   }
 }

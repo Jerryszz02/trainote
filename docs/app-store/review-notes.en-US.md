@@ -8,9 +8,9 @@ Trainote is an offline workout and meal log in English and Simplified Chinese. N
 
 Review steps:
 1. On first launch, select a language and read the notice. Not Now keeps the app in a restricted view. Agree and Continue opens the app without requesting HealthKit access or starting AI inference.
-2. Start an empty workout from Training, add an exercise, record results and finish. Record a meal from Nutrition. Settings offers JSON export and restore.
-3. Open reports from Today. A rule-based report appears first. Choose Generate on-device AI report to load bundled Qwen3-0.6B and generate locally, or cancel. Date changes, ordinary refresh and foregrounding do not start inference. Failures show the rule-based report.
-4. Sources distinguish rules from on-device AI. The model selects facts and allowed suggestions already calculated by code; it does not provide medical diagnoses. Reading does not apply suggestions. Changing targets or starting workouts requires explicit confirmation.
+2. Start an empty workout from Training, add an exercise, record results and finish. Record a meal from Nutrition. Settings offers JSON export, restore, Privacy policy and Help & feedback.
+3. Open Trends → Reviews and reports → Reports and history. The first view shows rules or a matching saved report. Choose Generate on-device AI report to load bundled Qwen3-0.6B and generate locally, or cancel. Changing scope, refreshing and returning to the app do not start inference. Failures show the rule-based report.
+4. Sources distinguish rules from on-device AI. The model selects facts and allowed suggestions already calculated by code; it does not provide medical diagnoses. Reading does not apply suggestions. Starting a workout requires confirmation. Nutrition targets can update weekly only after the user chooses automatic adoption and adopts a baseline.
 5. Turn off Allow on-device AI reports in Settings. Generation stops; manual recording and rules remain available. Report history can be deleted separately.
 6. View or withdraw notice acknowledgment in Settings. Withdrawal returns to the restricted view, which supports export, deletion and clearing Health imports. It does not delete all records, change the AI preference or revoke system Health permission.
 7. Connect Apple Health separately to open system authorization. Disconnect and delete removes imported caches and dependent reports while retaining manual records and original Apple Health data.
@@ -21,7 +21,7 @@ Scope: Everyday fitness information for healthy adults, not medical diagnosis or
 
 Rights: Exercise data, anatomy illustrations and the offline push-up demonstration retain their source and license notices in the app. Dataset exercise images/GIFs are not distributed. Bundled notices identify the model and engine versions and licenses.
 
-Public support and privacy email: [shen20060206@163.com](mailto:shen20060206@163.com). The user will supply the private App Review contact name and phone number in App Store Connect.
+Public support and privacy email: [shen20060206@163.com](mailto:shen20060206@163.com).
 
 ## Verification boundary
 

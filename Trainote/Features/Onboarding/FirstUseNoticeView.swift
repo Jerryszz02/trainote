@@ -35,13 +35,17 @@ struct FirstUseNoticeView: View {
             Text(L10n.text("notice.\(section).body"))
           }
         }
+        Link(L10n.text("settings.privacy"), destination: TrainotePublicPage.privacy.url(language: L10n.language))
+          .accessibilityIdentifier("notice.privacyPolicy")
         if !readOnly {
           if declined { Text(L10n.text("notice.restricted")).accessibilityIdentifier("notice.restricted") }
           if notice.storageFailed { Text(L10n.text("notice.saveError")).foregroundStyle(.secondary) }
           if let message { Text(message).foregroundStyle(.secondary).accessibilityIdentifier("notice.status") }
           Button(L10n.text("settings.export"), action: export)
+            .disabled(healthAccess.isBusy)
             .accessibilityIdentifier("notice.export")
-          Button(L10n.text("settings.disconnectConfirm"), role: .destructive) { showDeleteHealth = true }
+          Button(L10n.text(healthAccess.healthDeletionNeedsRetry ? "settings.retryDisconnect" : "settings.disconnectConfirm"),
+                 role: .destructive) { showDeleteHealth = true }
             .disabled(healthAccess.isBusy)
             .accessibilityIdentifier("notice.deleteHealth")
           Button(L10n.text("notice.deleteAll"), role: .destructive) { showDeleteAll = true }
@@ -62,6 +66,7 @@ struct FirstUseNoticeView: View {
             catch { message = L10n.text("notice.saveError") }
           }
           .buttonStyle(.borderedProminent)
+          .disabled(healthAccess.isBusy)
           .accessibilityIdentifier("notice.agree")
           Button(L10n.text("notice.notNow")) { declined = true }
             .accessibilityIdentifier("notice.notNow")
@@ -72,6 +77,9 @@ struct FirstUseNoticeView: View {
     .fileExporter(isPresented: $showExporter, document: exportDocument,
                   contentType: .json, defaultFilename: "trainote-backup.json") { result in
       if case .failure = result { message = L10n.text("notice.saveError") }
+      else if exportDocument?.includesRecoveredDrafts == true {
+        message = L10n.text("backup.draftsRecovered")
+      }
     }
     .confirmationDialog(L10n.text("settings.disconnectQuestion"), isPresented: $showDeleteHealth, titleVisibility: .visible) {
       Button(L10n.text("settings.disconnectConfirm"), role: .destructive) {
@@ -88,19 +96,18 @@ struct FirstUseNoticeView: View {
 
   private func export() {
     do {
-      exportDocument = BackupDocument(data: try BackupArchiveService.export(context: modelContext))
+      exportDocument = try BackupArchiveService.exportDocument(context: modelContext)
+      message = nil
       showExporter = true
-    } catch { message = L10n.text("notice.saveError") }
+    } catch { message = L10n.text("settings.exportError", error.localizedDescription) }
   }
 
   private func deleteAll() {
     Task {
-      do {
+      let key = await healthAccess.deleteAllRecords {
         try FirstUseNoticeDataDeletion.deleteManualRecords(context: modelContext)
-        try healthAccess.reports.deleteAllReports()
-        await healthAccess.disconnectHealth()
-        message = L10n.text(healthAccess.healthDeletionNeedsRetry ? "notice.deleteFailed" : "notice.deleted")
-      } catch { message = L10n.text("notice.deleteFailed") }
+      }
+      message = L10n.text(key)
     }
   }
 }

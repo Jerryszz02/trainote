@@ -48,6 +48,7 @@ struct BackupArchive: Codable {
 struct BackupDocument: FileDocument {
   static var readableContentTypes: [UTType] { [.json] }
   var data: Data
+  var includesRecoveredDrafts = false
   init(data: Data = Data()) { self.data = data }
   init(configuration: ReadConfiguration) throws {
     data = configuration.file.regularFileContents ?? Data()
@@ -258,10 +259,19 @@ enum BackupArchiveService {
   }()
 
   static func export(context: ModelContext) throws -> Data {
+    try exportDocument(context: context).data
+  }
+
+  static func exportDocument(context: ModelContext) throws -> BackupDocument {
     try context.save()
+    var recoveredDrafts = false
     let archive = BackupArchive(
       schemaVersion: BackupArchive.schemaVersion, createdAt: .now,
-      workouts: try context.fetch(FetchDescriptor<Workout>()).map(workout),
+      workouts: try context.fetch(FetchDescriptor<Workout>()).map {
+        var copy = workout($0)
+        if copy.recoverDraftFields() { recoveredDrafts = true }
+        return copy
+      },
       routines: try context.fetch(FetchDescriptor<Routine>()).map(routine),
       foodPresets: try context.fetch(FetchDescriptor<FoodPreset>()).map(foodPreset),
       mealTemplates: try context.fetch(FetchDescriptor<MealTemplate>()).map(mealTemplate),
@@ -272,7 +282,9 @@ enum BackupArchiveService {
     let data = try encoder.encode(archive)
     guard data.count <= BackupArchive.maxBytes, archive.counts.total <= BackupArchive.maxObjects
     else { throw BackupArchiveError.tooLarge }
-    return data
+    var document = BackupDocument(data: data)
+    document.includesRecoveredDrafts = recoveredDrafts
+    return document
   }
 
   static func decode(_ data: Data) throws -> BackupArchive {
@@ -570,17 +582,14 @@ enum BackupArchiveService {
     for s in e.strengthSets {
       try requireUnique(s.id, &ids)
       guard (0..<BackupArchive.maxObjects).contains(s.orderIndex),
-        s.weightKilograms.isFinite && (0...10_000).contains(s.weightKilograms),
-        (0...100_000).contains(s.repetitions), (0...604_800).contains(s.durationSeconds),
+        WorkoutValueLimits.accepts(weight: s.weightKilograms, reps: s.repetitions, seconds: s.durationSeconds),
         s.rir.map({ (0...5).contains($0) }) != false,
         SetRole(rawValue: s.setRoleRaw ?? "unknown") != nil
       else { throw BackupArchiveError.invalid("训练组数值无效。") }
     }
     for c in e.cardioEntries {
       try requireUnique(c.id, &ids)
-      guard c.durationSeconds >= 0 && c.durationSeconds <= 604_800,
-        c.distanceKilometers.isFinite && (0...10_000).contains(c.distanceKilometers),
-        c.calories.isFinite && (0...100_000).contains(c.calories)
+      guard WorkoutValueLimits.accepts(seconds: c.durationSeconds, km: c.distanceKilometers, kcal: c.calories)
       else { throw BackupArchiveError.invalid("有氧数值无效。") }
     }
   }
@@ -599,6 +608,56 @@ extension FoodPresetDTO {
     [caloriesPerServing, carbohydratesPerServing, proteinPerServing, fatPerServing].allSatisfy {
       $0.isValidNonnegativeNumber
     }
+  }
+}
+
+private extension WorkoutDTO {
+  /// Export-only recovery for in-progress edits and old unfinished rows. Do not
+  /// relax the decoder, change a completed result or mutate the local workout.
+  mutating func recoverDraftFields() -> Bool {
+    let active = statusRaw == WorkoutStatus.inProgress.rawValue
+    var recovered = false
+    if active && title.trimmed.isEmpty {
+      title = L10n.text("backup.draftTitle")
+      recovered = true
+    }
+    for index in exercises.indices {
+      var exercise = exercises[index]
+      var notes: [String] = []
+      for i in exercise.strengthSets.indices {
+        var set = exercise.strengthSets[i]
+        guard active || !set.isCompleted else { continue }
+        guard !WorkoutValueLimits.accepts(weight: set.weightKilograms,
+          reps: set.repetitions, seconds: set.durationSeconds) else { continue }
+        guard (0..<BackupArchive.maxObjects).contains(set.orderIndex) else { continue }
+        notes.append(L10n.text("backup.recoveredSet", set.orderIndex + 1, String(set.weightKilograms),
+          String(set.repetitions), String(set.durationSeconds)))
+        if !WorkoutValueLimits.weight.contains(set.weightKilograms) { set.weightKilograms = 0 }
+        if !WorkoutValueLimits.repetitions.contains(set.repetitions) { set.repetitions = 0 }
+        if !WorkoutValueLimits.duration.contains(set.durationSeconds) { set.durationSeconds = 0 }
+        set.isCompleted = false
+        exercise.strengthSets[i] = set
+      }
+      if active || exercise.trackingModeRaw != TrackingMode.cardio.rawValue {
+        for i in exercise.cardioEntries.indices {
+          var row = exercise.cardioEntries[i]
+          guard !WorkoutValueLimits.accepts(seconds: row.durationSeconds, km: row.distanceKilometers,
+            kcal: row.calories) else { continue }
+          notes.append(L10n.text("backup.recoveredCardio", String(row.durationSeconds),
+            String(row.distanceKilometers), String(row.calories)))
+          if !WorkoutValueLimits.duration.contains(row.durationSeconds) { row.durationSeconds = 0 }
+          if !WorkoutValueLimits.distance.contains(row.distanceKilometers) { row.distanceKilometers = 0 }
+          if !WorkoutValueLimits.calories.contains(row.calories) { row.calories = 0 }
+          exercise.cardioEntries[i] = row
+        }
+      }
+      if !notes.isEmpty {
+        exercise.notes = ([exercise.notes] + notes).filter { !$0.isEmpty }.joined(separator: "\n")
+        exercises[index] = exercise
+        recovered = true
+      }
+    }
+    return recovered
   }
 }
 

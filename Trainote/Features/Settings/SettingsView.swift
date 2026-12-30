@@ -1,6 +1,15 @@
 import SwiftData
 import SwiftUI
 
+enum TrainotePublicPage: String {
+  case privacy, support
+
+  func url(language: AppLanguage) -> URL {
+    let section = language == .simplifiedChinese ? "zh" : "en"
+    return URL(string: "https://jerryszz02.github.io/trainote/\(rawValue)/#\(section)")!
+  }
+}
+
 struct SettingsView: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.modelContext) private var modelContext
@@ -24,6 +33,10 @@ struct SettingsView: View {
         Section {
           NavigationLink(L10n.text("interaction.help.title")) { HealthHelpView() }
             .accessibilityIdentifier("settings.healthHelp")
+          Link(L10n.text("settings.privacy"), destination: TrainotePublicPage.privacy.url(language: L10n.language))
+            .accessibilityIdentifier("settings.privacyPolicy")
+          Link(L10n.text("settings.support"), destination: TrainotePublicPage.support.url(language: L10n.language))
+            .accessibilityIdentifier("settings.supportWebsite")
         }
         Section(L10n.text("language.title")) {
           Picker(L10n.text("language.title"), selection: Binding(
@@ -80,7 +93,7 @@ struct SettingsView: View {
             Task { await healthAccess.connectHealth() }
           }
           .accessibilityIdentifier("settings.connectHealth")
-          .disabled(healthAccess.isBusy || healthAccess.health == nil)
+          .disabled(healthAccess.isBusy || healthAccess.health == nil || healthAccess.healthDeletionNeedsRetry)
           Button(healthAccess.healthDeletionNeedsRetry ? L10n.text("settings.retryDisconnect") : L10n.text("settings.disconnect"), role: .destructive) {
             showHealthDeletion = true
           }
@@ -132,6 +145,9 @@ struct SettingsView: View {
         onCompletion: { result in
           if case .failure(let error) = result {
             importMessage = L10n.Message("settings.exportError", error.localizedDescription)
+            showImportMessage = true
+          } else if exportDocument?.includesRecoveredDrafts == true {
+            importMessage = L10n.Message("backup.draftsRecovered")
             showImportMessage = true
           }
         }
@@ -191,7 +207,7 @@ struct SettingsView: View {
 
   private func exportBackup() {
     do {
-      exportDocument = BackupDocument(data: try BackupArchiveService.export(context: modelContext))
+      exportDocument = try BackupArchiveService.exportDocument(context: modelContext)
       showExporter = true
     } catch {
       importMessage = L10n.Message("settings.exportError", error.localizedDescription)

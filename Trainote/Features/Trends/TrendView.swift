@@ -58,8 +58,10 @@ struct TrendView: View {
     }
     .task {
       dietDate = model.now()
-      model.reload()
+      model.reload(dietDate: dietDate, all: rangeDays == 0)
     }
+    .onChange(of: dietDate) { _, date in model.selectDiet(date: date, all: rangeDays == 0) }
+    .onChange(of: rangeDays) { _, range in model.selectDiet(date: dietDate, all: range == 0) }
     .refreshable { model.reload() }
     .sheet(isPresented: $showProfile) { TrendProfileForm(model: model) }
     .sheet(isPresented: $showWeight) { TrendWeightForm(model: model) }
@@ -165,7 +167,7 @@ struct TrendView: View {
         LabeledContent(L10n.text("health.trendview.14.days.through.yesterday.2a2411"), value: L10n.text("health.trendview.14.days.confirmed.7090fb", String(Int(value))))
       }
       DatePicker(L10n.text("health.trendview.confirmation.date.b4aa5a"), selection: $dietDate, in: ...model.now(), displayedComponents: .date)
-      let selected = model.input?.nutrition.first { $0.localDate == model.calendar.key(dietDate) }
+      let selected = model.selectedNutrition
       if selected?.isComplete == true {
         Label(L10n.text("health.trendview.selected.day.confirmed.complete.f794cf"), systemImage: "checkmark.circle.fill").foregroundStyle(.green)
       } else {
@@ -175,16 +177,17 @@ struct TrendView: View {
           } else {
             model.confirmDiet(on: dietDate)
           }
-        }.accessibilityIdentifier("trend.confirmDiet")
+        }
+        .disabled(!model.dietLoaded)
+        .accessibilityIdentifier("trend.confirmDiet")
       }
       if let totals = selected?.totals { targetRows(totals, prefix: L10n.text("health.trendview.recorded.d94731")) }
-      let nutrition =
-        model.input?.nutrition.filter {
-          model.calendar.date($0.localDate).map { $0 >= start } == true
-        } ?? []
+      let cal = model.calendar
+      let first = rangeDays == 0 ? "" : cal.key(start)
+      let nutrition = model.dietHistory.filter { $0.localDate >= first }
       if !nutrition.isEmpty {
         Chart(Array(nutrition.enumerated()), id: \.offset) { _, day in
-          if let date = model.calendar.date(day.localDate) {
+          if let date = cal.date(day.localDate) {
             BarMark(x: .value(L10n.text("health.trendview.date.b6fed9"), date), y: .value(L10n.text("health.trendview.recorded.calories.27ef14"), day.totals.calories))
               .foregroundStyle(day.isComplete ? Color.accentColor : Color.secondary.opacity(0.4))
           }

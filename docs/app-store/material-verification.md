@@ -2,6 +2,15 @@
 
 官方资料核对：2026-10-26；实施与公开页面状态更新：2026-10-27。材料仍是 App 提交候选，未填写 App Store Connect、未提交审核；字数通过不表示功能、健康效果、名称可用性或审核已通过。
 
+## 归档复核
+
+在仓库根目录运行下列命令，将路径换成本地设备归档。脚本离线检查源码和应用包中的隐私用途声明、模型 SHA-256、三份模型与引擎许可或来源文件，以及两档中英文截图与各自清单的一致性。检查通过后仍需核对截图内容、真机行为和正式签名。
+
+```bash
+python3 Scripts/verify_store_materials.py --screenshots docs/app-store/screenshots \
+  --app /path/to/Trainote.xcarchive/Products/Applications/Trainote.app
+```
+
 ## 字段与自动检查
 
 - 名称和副标题各不超过 30 个字符；推广文本不超过 170 个字符；描述不超过 4,000 个字符。

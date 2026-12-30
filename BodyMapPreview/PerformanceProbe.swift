@@ -5,11 +5,20 @@ import UIKit
 @MainActor
 enum BodyMapPerformanceProbe {
   static func run() async -> String {
-    guard
-      let window = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
-        .flatMap(\.windows).first(where: \.isKeyWindow),
-      let container = findContainer(in: window)
-    else { return "No renderer" }
+    // The production view opens in 2D. Wait for the test to select 3D and for
+    // SwiftUI to attach its actual SceneKit container, never a fixed launch delay.
+    let clock = ContinuousClock()
+    let deadline = clock.now + .seconds(12)
+    var scene: BodyMapSceneContainer?
+    while scene == nil && clock.now < deadline {
+      guard !Task.isCancelled else { return "Cancelled" }
+      if let window = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
+        .flatMap(\.windows).first(where: \.isKeyWindow) {
+        scene = findContainer(in: window)
+      }
+      if scene == nil { try? await Task.sleep(for: .milliseconds(50)) }
+    }
+    guard let container = scene else { return "No renderer" }
     let frames = FrameCounter()
     container.sceneView.delegate = frames
     let rate = container.sceneView.preferredFramesPerSecond

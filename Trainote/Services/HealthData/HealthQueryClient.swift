@@ -18,7 +18,8 @@ protocol HealthQueryClient {
 @MainActor
 final class AppleHealthQueryClient: HealthQueryClient {
   private let store = HKHealthStore()
-  private var observers: [HKObserverQuery] = []
+  private var observers: [HealthDataType: HKObserverQuery] = [:]
+  private var enabledOrPending = Set<HealthDataType>()
   private var activeQueries: [UUID: (HKQuery, () -> Void)] = [:]
   private var observationGeneration = UUID()
 
@@ -168,23 +169,25 @@ final class AppleHealthQueryClient: HealthQueryClient {
     }
   }
   func observe(_ onChange: @escaping (HealthDataType, @escaping () -> Void) -> Void) async throws {
-    guard observers.isEmpty else { return }
     let generation = observationGeneration
     var backgroundError: Error?
     for type in HealthDataType.allCases {
       guard generation == observationGeneration else { throw AnalysisFailure.cancelled }
       let sampleType = Self.sampleType(type)
-      let query = HKObserverQuery(sampleType: sampleType, predicate: nil) { _, completion, error in
-        guard error == nil else {
-          completion()
-          return
+      if observers[type] == nil {
+        let query = HKObserverQuery(sampleType: sampleType, predicate: nil) { _, completion, error in
+          guard error == nil else { completion(); return }
+          Task { @MainActor in onChange(type, completion) }
         }
-        Task { @MainActor in onChange(type, completion) }
+        observers[type] = query
+        store.execute(query)
       }
-      observers.append(query)
-      store.execute(query)
-      // Background delivery is opportunistic; foreground refresh remains available on failure.
-      do { try await store.enableBackgroundDelivery(for: sampleType, frequency: .hourly) } catch {
+      // A partial failure must not permanently disable retries for this type.
+      guard enabledOrPending.insert(type).inserted else { continue }
+      do { try await store.enableBackgroundDelivery(for: sampleType, frequency: .hourly) }
+      catch {
+        guard generation == observationGeneration else { throw AnalysisFailure.cancelled }
+        enabledOrPending.remove(type)
         backgroundError = backgroundError ?? error
       }
     }
@@ -194,7 +197,8 @@ final class AppleHealthQueryClient: HealthQueryClient {
   func stopObserving() {
     observationGeneration = UUID()
     for id in Array(activeQueries.keys) { cancelQuery(id) }
-    observers.forEach { store.stop($0) }
+    observers.values.forEach { store.stop($0) }
+    enabledOrPending.removeAll()
     observers.removeAll()
     // Already queued callbacks are guarded by the consent lease in HealthDataService.
     store.disableAllBackgroundDelivery { _, _ in }

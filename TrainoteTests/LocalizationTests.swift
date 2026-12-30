@@ -15,6 +15,19 @@ final class LocalizationTests: XCTestCase {
     }
   }
 
+  func testPublicPolicyAndHelpFollowTheResolvedAppLanguage() {
+    for page in [TrainotePublicPage.privacy, .support] {
+      let english = page.url(language: .english)
+      let chinese = page.url(language: .simplifiedChinese)
+      XCTAssertEqual(english.scheme, "https")
+      XCTAssertEqual(english.host, "jerryszz02.github.io")
+      XCTAssertEqual(english.path, "/trainote/\(page.rawValue)")
+      XCTAssertEqual(chinese.path, english.path)
+      XCTAssertEqual(english.fragment, "en")
+      XCTAssertEqual(chinese.fragment, "zh")
+    }
+  }
+
   func testLanguagePreferencePersistsAndInvalidValueUsesSystem() throws {
     let suite = "Trainote.LocalizationTests.\(UUID().uuidString)"
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

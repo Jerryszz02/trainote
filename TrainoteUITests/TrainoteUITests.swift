@@ -280,6 +280,11 @@ final class TrainoteUITests: XCTestCase {
   func testAboutShowsPrivacyAndSupportLinks() {
     app.buttons["today.settings"].tap()
     XCTAssertTrue(app.navigationBars["设置"].waitForExistence(timeout: 3))
+    for identifier in ["settings.privacyPolicy", "settings.supportWebsite"] {
+      let link = app.descendants(matching: .any)[identifier]
+      XCTAssertTrue(link.waitForExistence(timeout: 3))
+      XCTAssertTrue(link.isHittable)
+    }
     reveal(app.buttons["Trainote 与数据来源"])
     app.buttons["Trainote 与数据来源"].tap()
 

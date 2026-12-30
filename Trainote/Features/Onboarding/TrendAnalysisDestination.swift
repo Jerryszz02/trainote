@@ -6,7 +6,6 @@ private enum TrendIntegrationSheet: String, Identifiable {
 }
 
 struct TrendAnalysisDestination: View {
-  @Environment(\.scenePhase) private var scenePhase
   let integration: HealthTrendIntegration
   @State private var sheet: TrendIntegrationSheet?
 
@@ -38,9 +37,6 @@ struct TrendAnalysisDestination: View {
         .navigationTitle(L10n.text("health.trendanalysisdestination.trend.analysis.cc7a87"))
         .onAppear { integration.model.reload(allowAutomaticAdoption: false) }
       }
-    }
-    .onChange(of: scenePhase) { _, phase in
-      if phase == .active { integration.refreshAfterHealthSync() }
     }
     .sheet(
       item: $sheet,

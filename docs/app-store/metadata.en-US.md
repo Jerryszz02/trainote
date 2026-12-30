@@ -35,7 +35,7 @@ REVIEWS AND REFERENCE
 • See muscle readiness estimates based on records, with unknown results when evidence is missing
 • Read rule-based reports or choose to generate an on-device AI report
 • The bundled model selects existing facts and allowed suggestions without sending records to an AI provider
-• Reading a report does not change a target or start a workout; you confirm whether to adopt a suggestion
+• Reading a report leaves your targets and workouts unchanged. Weekly nutrition adjustments are opt-in
 
 YOUR CHOICES
 • Read the privacy and usage notice on first launch and choose whether to continue

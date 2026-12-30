@@ -92,10 +92,8 @@ struct BodyMapPreviewScreen: View {
     .navigationTitle("恢复分析")
     .navigationBarTitleDisplayMode(.inline)
     .task {
-      if ProcessInfo.processInfo.arguments.contains("-fixture-benchmark") {
-        try? await Task.sleep(for: .milliseconds(600))
-        performance = await BodyMapPerformanceProbe.run()
-      }
+      guard ProcessInfo.processInfo.arguments.contains("-fixture-benchmark") else { return }
+      performance = await BodyMapPerformanceProbe.run()
     }
   }
 }

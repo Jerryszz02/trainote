@@ -37,7 +37,8 @@ struct ActiveWorkoutView: View {
         ForEach(workout.sortedExercises) { exercise in
           WorkoutExerciseEditor(
             exercise: exercise, workout: workout, history: history,
-            isDraft: isHistoricalEdit, restDuration: restDuration, reportError: { message = $0 }
+            isDraft: isHistoricalEdit, restDuration: restDuration, reportError: { message = $0 },
+            onDraftChange: persist
           ) {
             workout.exercises.removeAll { $0.id == exercise.id }
             if !isHistoricalEdit { modelContext.delete(exercise) }
@@ -140,42 +141,17 @@ struct ActiveWorkoutView: View {
       } message: {
         Text(message?.text ?? L10n.text("core.please.try.again"))
       }
-      .onChange(of: editFingerprint) { _, _ in persist() }
+      .onChange(of: [workout.title, workout.notes]) { _, _ in persist() }
+      .onChange(of: workout.restEndsAt) { _, _ in persist() }
+      .onChange(of: workout.exercises.map(\.id)) { _, _ in persist() }
       .onChange(of: scenePhase) { _, phase in if phase != .active { persist() } }
       .onDisappear { persist() }
     }
   }
 
-  private var editFingerprint: [String] {
-    var value: [String] = []
-    value.append(String(describing: workout.title))
-    value.append(String(describing: workout.notes))
-    value.append(String(describing: workout.restEndsAt))
-    for exercise in workout.sortedExercises {
-      value.append(String(describing: exercise.id))
-      value.append(String(describing: exercise.trackingModeRaw))
-      value.append(String(describing: exercise.notes))
-      for set in exercise.sortedStrengthSets {
-        value.append(String(describing: set.id))
-        value.append(String(describing: set.weightKilograms))
-        value.append(String(describing: set.repetitions))
-        value.append(String(describing: set.durationSeconds))
-        value.append(String(describing: set.isCompleted))
-        value.append(String(describing: set.rir))
-        value.append(set.setRoleRaw)
-      }
-      for cardio in exercise.cardioEntries {
-        value.append(String(describing: cardio.id))
-        value.append(String(describing: cardio.durationSeconds))
-        value.append(String(describing: cardio.distanceKilometers))
-        value.append(String(describing: cardio.calories))
-      }
-    }
-    return value
-  }
-
   private func persist() {
-    guard !isHistoricalEdit, workout.modelContext != nil, workout.status == .inProgress else {
+    guard !isHistoricalEdit, workout.modelContext != nil, workout.status == .inProgress,
+      modelContext.hasChanges else {
       return
     }
     do { try modelContext.save() } catch {
@@ -184,8 +160,8 @@ struct ActiveWorkoutView: View {
   }
 
   private func finish() {
-    if let invalid = workout.validationMessage {
-      message = L10n.Message(resolving: { workout.validationMessage ?? invalid })
+    if let invalid = workout.draftBoundsMessage ?? workout.validationMessage {
+      message = L10n.Message(resolving: { workout.draftBoundsMessage ?? workout.validationMessage ?? invalid })
       return
     }
     if isHistoricalEdit {
@@ -235,12 +211,29 @@ private struct WorkoutExerciseEditor: View {
   let isDraft: Bool
   let restDuration: Int
   let reportError: (L10n.Message) -> Void
+  let onDraftChange: () -> Void
   let onDelete: () -> Void
   @State private var pendingMode: TrackingMode?
   @State private var confirmingMode = false
   @State private var confirmingPrevious = false
   @State private var confirmingDelete = false
   @State private var previousCardioDraft: CardioEntry?
+
+  // Only observe the affected exercise. Keep critical edits immediately durable
+  // without sorting and formatting every set in the entire workout per keystroke.
+  private enum RowValue: Equatable {
+    case set(UUID, Int, Double, Int, Int, Bool, Int?, String)
+    case cardio(UUID, Int, Double, Double)
+  }
+  private var rowValues: [RowValue] {
+    guard !isDraft else { return [] }
+    return exercise.strengthSets.map {
+      .set($0.id, $0.orderIndex, $0.weightKilograms, $0.repetitions, $0.durationSeconds,
+        $0.isCompleted, $0.rir, $0.setRoleRaw)
+    } + exercise.cardioEntries.map {
+      .cardio($0.id, $0.durationSeconds, $0.distanceKilometers, $0.calories)
+    }
+  }
 
   private var previous: WorkoutExercise? {
     WorkoutInsights.previousExercise(for: exercise, before: workout, history: history)
@@ -349,6 +342,8 @@ private struct WorkoutExerciseEditor: View {
         Text(exercise.displayName)
       }
     }
+    .onChange(of: rowValues) { _, _ in onDraftChange() }
+    .onChange(of: [exercise.trackingModeRaw, exercise.notes]) { _, _ in onDraftChange() }
     .confirmationDialog(L10n.text("core.change.tracking.mode"), isPresented: $confirmingMode, titleVisibility: .visible) {
       Button(L10n.text("core.change")) { applyMode() }
       Button(L10n.text("core.cancel"), role: .cancel) { pendingMode = nil }
@@ -452,6 +447,9 @@ private struct StrengthSetRow: View {
         }
         .accessibilityLabel(L10n.text("core.delete.set")).buttonStyle(.borderless)
       }
+      if !strengthSet.isWithinLimits {
+        Text(L10n.text("workout.invalidDraftSet")).font(.footnote).foregroundStyle(.red)
+      }
       if mode == .strength {
         Text(L10n.text("settings.weight")).font(.subheadline)
         HStack {
@@ -539,6 +537,9 @@ private struct StrengthSetRow: View {
 private struct CardioEntryEditor: View {
   @Bindable var cardio: CardioEntry
   var body: some View {
+    if !cardio.isWithinLimits {
+      Text(L10n.text("workout.invalidDraftCardio")).font(.footnote).foregroundStyle(.red)
+    }
     LabeledContent(L10n.text("core.duration.minutes")) {
       StableNumberField("0", value: durationMinutes, format: .number.precision(.fractionLength(0...1)).locale(L10n.locale))
         .keyboardType(.decimalPad).multilineTextAlignment(.trailing).accessibilityIdentifier(

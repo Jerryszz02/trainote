@@ -1,7 +1,7 @@
 import Foundation
 
 /// Versioned engineering starting values (P), not validated physiological constants.
-struct TrendRules: Codable, Equatable, Sendable {
+struct TrendRules: Equatable, Sendable {
   let version = "trend-p-v1"
   let smoothingDays = 7.0
   let slopeWindowDays = 21
@@ -126,11 +126,13 @@ enum TrendHistory {
 
 struct TrendCalendar {
   let calendar: Calendar
+  private let formatter: DateFormatter
   init?(identifier: String) {
     guard let zone = TimeZone(identifier: identifier) else { return nil }
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = zone
     self.calendar = calendar
+    self.formatter = AnalysisFingerprint.dayFormatter(timeZone: zone)
   }
   var timeZone: TimeZone { calendar.timeZone }
   func matches(_ identifier: String) -> Bool { TimeZone(identifier: identifier) == timeZone }
@@ -138,14 +140,8 @@ struct TrendCalendar {
   func adding(days: Int, to date: Date) -> Date {
     calendar.date(byAdding: .day, value: days, to: date)!
   }
-  func key(_ date: Date) -> String { AnalysisFingerprint.localDate(date, timeZone: timeZone) }
+  func key(_ date: Date) -> String { formatter.string(from: date) }
   func date(_ key: String) -> Date? {
-    let formatter = DateFormatter()
-    formatter.calendar = calendar
-    formatter.locale = Locale(identifier: "en_US_POSIX")
-    formatter.timeZone = timeZone
-    formatter.dateFormat = "yyyy-MM-dd"
-    formatter.isLenient = false
     guard let date = formatter.date(from: key), self.key(date) == key else { return nil }
     return date
   }

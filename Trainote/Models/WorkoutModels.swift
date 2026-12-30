@@ -1,6 +1,21 @@
 import Foundation
 import SwiftData
 
+/// Incomplete rows allow zero, but still share the backup format's finite bounds.
+enum WorkoutValueLimits {
+  static let weight = 0.0...10_000
+  static let repetitions = 0...100_000
+  static let duration = 0...604_800
+  static let distance = 0.0...10_000
+  static let calories = 0.0...100_000
+  static func accepts(weight kg: Double, reps: Int, seconds: Int) -> Bool {
+    weight.contains(kg) && repetitions.contains(reps) && duration.contains(seconds)
+  }
+  static func accepts(seconds: Int, km: Double, kcal: Double) -> Bool {
+    duration.contains(seconds) && distance.contains(km) && calories.contains(kcal)
+  }
+}
+
 @Model
 final class Workout {
   @Attribute(.unique) var id: UUID
@@ -49,6 +64,20 @@ final class Workout {
 
   /// A valid completed item is required; every completed item must be valid.
   var hasValidResult: Bool { validationMessage == nil }
+
+  /// Only gate new saves on unfinished values. Historical results and summaries
+  /// retain the original rule that unfinished rows never count as training.
+  var draftBoundsMessage: String? {
+    for exercise in exercises {
+      for set in exercise.strengthSets where !set.isWithinLimits {
+        return L10n.text("workout.checkSet", exercise.displayName, set.orderIndex + 1)
+      }
+      if exercise.cardioEntries.contains(where: { !$0.isWithinLimits }) {
+        return L10n.text("workout.checkCardio", exercise.displayName)
+      }
+    }
+    return nil
+  }
 
   var validationMessage: String? {
     guard !title.trimmed.isEmpty else { return L10n.text("workout.nameRequired") }
@@ -167,15 +196,16 @@ final class StrengthSet {
     set { setRoleRaw = newValue.rawValue }
   }
 
+  var isWithinLimits: Bool {
+    WorkoutValueLimits.accepts(weight: weightKilograms, reps: repetitions, seconds: durationSeconds)
+      && rir.map({ (0...5).contains($0) }) != false && SetRole(rawValue: setRoleRaw) != nil
+  }
+
   func isValid(for mode: TrackingMode) -> Bool {
-    guard rir.map({ (0...5).contains($0) }) != false,
-      SetRole(rawValue: setRoleRaw) != nil else { return false }
+    guard isWithinLimits else { return false }
     switch mode {
-    case .strength:
-      return weightKilograms.isFinite && (0...10_000).contains(weightKilograms)
-        && (1...100_000).contains(repetitions)
-    case .repetitions: return (1...100_000).contains(repetitions)
-    case .duration: return (1...604_800).contains(durationSeconds)
+    case .strength, .repetitions: return repetitions > 0
+    case .duration: return durationSeconds > 0
     case .cardio: return false
     }
   }
@@ -201,11 +231,10 @@ final class CardioEntry {
     self.calories = calories
   }
 
-  var isValid: Bool {
-    (1...604_800).contains(durationSeconds)
-      && distanceKilometers.isFinite && (0...10_000).contains(distanceKilometers)
-      && calories.isFinite && (0...100_000).contains(calories)
+  var isWithinLimits: Bool {
+    WorkoutValueLimits.accepts(seconds: durationSeconds, km: distanceKilometers, kcal: calories)
   }
+  var isValid: Bool { isWithinLimits && durationSeconds > 0 }
 }
 
 @Model
