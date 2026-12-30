@@ -219,7 +219,8 @@ final class TrainingRecommendationTests: XCTestCase {
       routine: routine,
       actionID: result.candidates[1].id, parameters: ["minimumRIR": 3], startedAt: input.asOf
     ) { result }
-    XCTAssertTrue(easier.notes.contains("保留 3 次"))
+    XCTAssertEqual(easier.notes, L10n.text("domain.advice.minimumRIR", 3))
+    XCTAssertTrue(easier.notes.contains("3"))
     XCTAssertTrue(
       easier.exercises.flatMap(\.strengthSets).allSatisfy { !$0.isCompleted && $0.rir == nil })
     XCTAssertThrowsError(

@@ -17,7 +17,8 @@ final class TrendRepositoryIntegrationTests: XCTestCase {
     let formID = AnalysisFixtures.id(2810)
     XCTAssertTrue(
       model.saveWeight(id: formID, date: TrendTestData.date(0, hour: 10), kilograms: 71))
-    XCTAssertTrue(model.errorMessage?.contains("已保存") == true)
+    XCTAssertEqual(
+      model.errorMessageKey, "health.trendviewmodel.saved.but.the.display.has.not.9bbe8f")
     XCTAssertFalse(model.canApplyGoals)
     XCTAssertEqual(try repository.manualRecords().weights.filter { $0.id == formID }.count, 1)
     XCTAssertTrue(
@@ -37,7 +38,8 @@ final class TrendRepositoryIntegrationTests: XCTestCase {
     // Preflight succeeds; post-commit display refresh fails.
     health.failReads = [health.localReads + 2]
     XCTAssertTrue(model.adopt(proposal.id))
-    XCTAssertTrue(model.errorMessage?.contains("已保存") == true)
+    XCTAssertEqual(
+      model.errorMessageKey, "health.trendviewmodel.saved.but.the.display.has.not.9bbe8f")
     XCTAssertFalse(model.canApplyGoals)
     XCTAssertEqual(try repository.goalRevisionState().currentGoal?.targets, proposal.targets)
     XCTAssertEqual(try repository.manualRecords().goalRevisions.count, 2)
