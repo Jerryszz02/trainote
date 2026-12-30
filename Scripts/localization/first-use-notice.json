@@ -118,5 +118,21 @@
   "notice.supportEmail": {
     "en": "Email support: shen20060206@163.com",
     "zh-Hans": "支持邮箱：shen20060206@163.com"
+  },
+  "notice.deleteReportsFailed": {
+    "en": "Health imports were cleared. Report deletion failed, so your manual records were kept. Retry deletion.",
+    "zh-Hans": "健康导入已清除，报告删除失败。手动记录已保留，请重试删除。"
+  },
+  "notice.deleteHealthFailed": {
+    "en": "Reports were deleted. Health cleanup is incomplete, so your manual records were kept. Retry deletion.",
+    "zh-Hans": "报告已删除，健康数据清理未完成。手动记录已保留，请重试删除。"
+  },
+  "notice.deleteCachesFailed": {
+    "en": "Report and Health cleanup did not finish. Your manual records were kept. Retry deletion.",
+    "zh-Hans": "报告和健康数据清理未完成。手动记录已保留，请重试删除。"
+  },
+  "notice.deleteManualFailed": {
+    "en": "Reports and Health imports were cleared. Manual records could not be deleted. Retry deletion.",
+    "zh-Hans": "报告和健康导入已清除，手动记录删除失败，请重试。"
   }
 }

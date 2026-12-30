@@ -65,6 +65,7 @@ final class HealthFeatureAccess {
     set { statusMessageKey = newValue }
   }
   private(set) var healthDeletionNeedsRetry = false
+  private var pendingDeletion: URL?
   private(set) var aiRevocationNeedsRetry = false
 
   init(
@@ -84,6 +85,9 @@ final class HealthFeatureAccess {
     self.init(consent: foundation.consent, health: foundation.healthData, reports: reports) {
       foundation.healthData?.addDerivedDataInvalidator($0)
     }
+    pendingDeletion = foundation.pendingDeletion
+    healthDeletionNeedsRetry = FileManager.default.fileExists(atPath: foundation.pendingDeletion.path)
+      || foundation.healthData?.requiresCacheReset == true
   }
 
   var healthConnected: Bool { consent?.record(for: .healthData)?.isGranted == true }
@@ -140,7 +144,7 @@ final class HealthFeatureAccess {
   func clearError() { errorMessage = nil }
 
   func connectHealth() async {
-    guard !isBusy else { return }
+    guard !isBusy, !healthDeletionNeedsRetry else { return }
     guard let health else {
       errorMessage = "health.healthfeatureaccess.health.reads.are.unavailable.existing.records.a843bb"
       return
@@ -165,6 +169,31 @@ final class HealthFeatureAccess {
   }
 
   func disconnectHealth() async {
+    guard !isBusy else { return }
+    isBusy = true
+    defer { isBusy = false }
+    await performDisconnect()
+  }
+
+  /// Restricted-mode deletion is retryable. Never remove the user's only manual
+  /// copy until the two independently stored caches have both been cleared.
+  func deleteAllRecords(deleteManual: () throws -> Void) async -> String {
+    guard !isBusy else { return "notice.deleteFailed" }
+    isBusy = true
+    defer { isBusy = false }
+    reports.cancelPendingRequests()
+    var reportsFailed = false
+    do { try reports.deleteAllReports() } catch { reportsFailed = true }
+    await performDisconnect()
+    if reportsFailed || healthDeletionNeedsRetry { statusMessage = nil }
+    if reportsFailed && healthDeletionNeedsRetry { return "notice.deleteCachesFailed" }
+    if reportsFailed { return "notice.deleteReportsFailed" }
+    if healthDeletionNeedsRetry { return "notice.deleteHealthFailed" }
+    do { try deleteManual() } catch { return "notice.deleteManualFailed" }
+    return "notice.deleted"
+  }
+
+  private func performDisconnect() async {
     #if DEBUG
       HealthUITestTrace.record(
         "disconnect.begin", flags: [("busy", isBusy), ("serviceAvailable", health != nil)])
@@ -177,18 +206,20 @@ final class HealthFeatureAccess {
           ])
       }
     #endif
-    guard !isBusy else { return }
+    errorMessage = nil
+    statusMessage = nil
     guard let health else {
       errorMessage = "health.healthfeatureaccess.the.health.data.service.is.unavailable.4b6a8e"
       healthDeletionNeedsRetry = true
       return
     }
-    isBusy = true
-    errorMessage = nil
-    statusMessage = nil
-    defer { isBusy = false }
+    if let pendingDeletion {
+      // Revocation still runs if the marker cannot be persisted (e.g. disk full).
+      try? LocalHealthStorage.write(Data(), to: pendingDeletion)
+    }
     do {
       try await health.disconnectAndDelete()
+      if let pendingDeletion { try LocalHealthStorage.removeFileIfPresent(pendingDeletion) }
       healthDeletionNeedsRetry = false
       statusMessage = "health.healthfeatureaccess.disconnected.and.deleted.imported.health.data.d1af18"
       #if DEBUG

@@ -6,6 +6,7 @@ import SwiftUI
 @MainActor
 struct TrainoteApp: App {
   @State private var catalog: ExerciseCatalog
+  @State private var resumeInProgress = false
   @State private var firstUseNotice: FirstUseNoticeStore
   @State private var healthFoundation: HealthFoundation?
   @State private var healthAccess: HealthFeatureAccess?
@@ -20,18 +21,15 @@ struct TrainoteApp: App {
     _catalog = State(initialValue: ExerciseCatalog())
     #if DEBUG
       let inMemory = ProcessInfo.processInfo.arguments.contains("-ui-testing")
-    #else
-      let inMemory = false
-    #endif
-    #if DEBUG
       let noticeTestID = ProcessInfo.processInfo.environment["TRAINOTE_UI_NOTICE_ID"]
         .flatMap(UUID.init(uuidString:)) ?? UUID()
+      let noticeDirectory = inMemory
+        ? FileManager.default.temporaryDirectory.appendingPathComponent("notice-test-\(noticeTestID.uuidString)")
+        : URL.applicationSupportDirectory.appendingPathComponent("FirstUseNotice", isDirectory: true)
     #else
-      let noticeTestID = UUID()
+      let inMemory = false
+      let noticeDirectory = URL.applicationSupportDirectory.appendingPathComponent("FirstUseNotice", isDirectory: true)
     #endif
-    let noticeDirectory = inMemory
-      ? FileManager.default.temporaryDirectory.appendingPathComponent("notice-test-\(noticeTestID.uuidString)")
-      : URL.applicationSupportDirectory.appendingPathComponent("FirstUseNotice", isDirectory: true)
     let notice = FirstUseNoticeStore(directory: noticeDirectory)
     #if DEBUG
       // Existing UI suites exercise business flows; dedicated first-use tests opt in.
@@ -67,16 +65,18 @@ struct TrainoteApp: App {
       return container
     }
     if case .success(let container) = containerResult {
-      let directory =
-        inMemory
-        ? FileManager.default.temporaryDirectory.appendingPathComponent(
-          "health-test-\(UUID().uuidString)")
-        : LocalHealthStorage.directory
+      #if DEBUG
+        let directory = inMemory
+          ? FileManager.default.temporaryDirectory.appendingPathComponent("health-test-\(UUID().uuidString)")
+          : LocalHealthStorage.directory
+        let defaults = inMemory
+          ? UserDefaults(suiteName: "recovery-test-\(UUID().uuidString)") ?? .standard : .standard
+      #else
+        let directory = LocalHealthStorage.directory
+        let defaults = UserDefaults.standard
+      #endif
       let foundation = HealthFoundation(container: container, localDirectory: directory)
       _healthFoundation = State(initialValue: foundation)
-      let defaults =
-        inMemory
-        ? UserDefaults(suiteName: "recovery-test-\(UUID().uuidString)") ?? .standard : .standard
       let recovery = HealthRecoveryIntegration(
         repository: foundation.repository, healthData: foundation.healthData,
         calibration: RecoveryCalibrationControl(defaults: defaults))
@@ -183,11 +183,16 @@ struct TrainoteApp: App {
   private func resume(foundation: HealthFoundation, recovery: HealthRecoveryIntegration,
                       trend: HealthTrendIntegration, advice: TrainingAdviceController,
                       reports: HealthReportIntegration) async {
-    guard firstUseNotice.accepted else { return }
+    // The initial task and the first active phase can overlap. Rebuild views once,
+    // after Health sync has finished, so they do not render stale data first.
+    guard firstUseNotice.accepted, !resumeInProgress else { return }
+    resumeInProgress = true
+    defer { resumeInProgress = false }
     await foundation.resume()
     guard firstUseNotice.accepted, !Task.isCancelled else { return }
     recovery.reloadToday()
     trend.refreshAfterHealthSync()
+    advice.loadRoutines()
     advice.refresh()
     await reports.refreshLocalAfterHealthSync()
   }

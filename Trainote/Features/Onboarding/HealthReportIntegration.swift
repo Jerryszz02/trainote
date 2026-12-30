@@ -32,7 +32,9 @@ final class HealthReportIntegration: AIReportLifecycle {
   let trend: any TrendCalculating
   let recovery: RecoveryService?
   let advice: TrainingAdviceController
-  let service: AIReportService?
+  private(set) var service: AIReportService?
+  private let reportDirectory: URL
+  private let runtime: (any OnDeviceModelRuntime)?
   let consentVersion = LocalConsentStore.aiConsentVersion
   private(set) var errorMessageKey: String?
   private(set) var errorMessage: String? {
@@ -64,16 +66,9 @@ final class HealthReportIntegration: AIReportLifecycle {
     self.trend = trend
     self.recovery = recovery
     self.advice = advice
-    if let recovery {
-      do {
-        service = try AIReportAssembly.make(
-          foundation: foundation, trend: trend, recovery: recovery,
-          recommendations: CurrentTrainingReportRecommendations(controller: advice),
-          proxy: nil, onDeviceRuntime: onDeviceRuntime, directory: directory)
-      } catch { service = nil }
-    } else {
-      service = nil
-    }
+    self.reportDirectory = directory
+    self.runtime = onDeviceRuntime
+    openService()
     saveObserver = NotificationCenter.default.addObserver(
       forName: ModelContext.didSave, object: nil, queue: .main
     ) { [weak self] _ in
@@ -96,6 +91,14 @@ final class HealthReportIntegration: AIReportLifecycle {
         }
       })
     }
+  }
+
+  private func openService() {
+    guard let recovery, service == nil else { return }
+    service = try? AIReportAssembly.make(
+      foundation: foundation, trend: trend, recovery: recovery,
+      recommendations: CurrentTrainingReportRecommendations(controller: advice),
+      proxy: nil, onDeviceRuntime: runtime, directory: reportDirectory)
   }
 
   deinit {
@@ -166,7 +169,9 @@ final class HealthReportIntegration: AIReportLifecycle {
             let current = try self.localReportInput(type: type, window: window, asOf: asOf, timeZone: timeZone)
             guard current == localInput else { throw AIReportFailure.stale }
           }
-          if service.failure != nil { errorMessage = "localAI.report.fallback" }
+          if service.failure == .storage, service.latest?.report.isLocalFallback == false {
+            errorMessage = "localAI.report.notSaved"
+          } else if service.failure != nil { errorMessage = "localAI.report.fallback" }
         }
       } else {
         fallback = AIReportContent(
@@ -319,8 +324,13 @@ final class HealthReportIntegration: AIReportLifecycle {
   func deleteAllReports() throws {
     cancelPendingRequests()
     defer { historyRevision += 1 }
-    guard let service else { throw AnalysisFailure.storageFailed }
-    try service.deleteAIReports()
+    if let service {
+      try service.deleteAIReports()
+    } else {
+      // Explicit deletion must not require parsing a corrupt or oversized history.
+      try LocalHealthStorage.removeFileIfPresent(reportDirectory.appendingPathComponent("reports.json"))
+      openService()
+    }
   }
   func deleteReport(id: String) throws {
     guard let service else { throw AnalysisFailure.storageFailed }
@@ -330,6 +340,12 @@ final class HealthReportIntegration: AIReportLifecycle {
   func deleteHealthDependentData() throws {
     cancelPendingRequests()
     historyRevision += 1
+    // With a live service its cache is already registered for invalidation. If it
+    // failed to open, never report a successful disconnect with unreadable data.
+    if service == nil {
+      _ = try AIReportCache(url: reportDirectory.appendingPathComponent("reports.json"),
+        allowHealthHistory: false)
+    }
   }
 }
 

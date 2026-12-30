@@ -27,6 +27,8 @@ targets:
       - path: Trainote
         excludes:
           - Resources
+          - Services/AIReports/README.md
+          - Services/Analysis/Trend/TrendHandoff.md
       - path: Trainote/Resources
         buildPhase: resources
     settings:

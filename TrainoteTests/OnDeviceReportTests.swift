@@ -280,4 +280,41 @@ final class OnDeviceReportTests: XCTestCase {
     XCTAssertEqual(calls, 0)
   }
 
+  func testHistoryPrunesByBytesAndRetainsNewestWhenTimestampsTie() async throws {
+    let (service, cache, _) = try harness(runtime: SelectionTestRuntime())
+    let many = (0..<3300).map { _ in SourceDependency(kind: .manualRecord, id: UUID().uuidString) }
+    var sample = input()
+    sample.facts[0].dependencies = many
+    for i in 1...20 {
+      sample.inputFingerprint = String(format: "%064x", i)
+      let content = await service.generateOnDevice(sample, validateCurrent: {})
+      XCTAssertFalse(content.report.isLocalFallback)
+    }
+    let url = directory.appendingPathComponent("reports.json")
+    let bytes = try Data(contentsOf: url)
+    XCTAssertLessThanOrEqual(bytes.count, AIReportCache.byteLimit)
+    XCTAssertLessThan(cache.history().count, 20)
+    let opened = try AIReportCache(url: url, allowHealthHistory: true)
+    XCTAssertEqual(opened.history().count, cache.history().count)
+    XCTAssertNotNil(try opened.currentOnDevice(sample, now: now))
+    // Older builds could leave a decodable file just over the read ceiling.
+    try (bytes + Data(repeating: 32, count: AIReportCache.byteLimit - bytes.count + 1)).write(to: url)
+    let recovered = try AIReportCache(url: url, allowHealthHistory: true)
+    XCTAssertNotNil(try recovered.currentOnDevice(sample, now: now))
+    XCTAssertLessThanOrEqual(try Data(contentsOf: url).count, AIReportCache.byteLimit)
+  }
+
+  func testHistoryWriteFailureKeepsValidatedResultAndExistingHistory() async throws {
+    let (service, cache, _) = try harness(runtime: SelectionTestRuntime())
+    let first = await service.generateOnDevice(input(), validateCurrent: {})
+    let url = directory.appendingPathComponent("reports.json")
+    try FileManager.default.removeItem(at: url)
+    try FileManager.default.createDirectory(at: url, withIntermediateDirectories: false)
+    var next = input()
+    next.inputFingerprint = String(repeating: "b", count: 64)
+    let result = await service.generateOnDevice(next, validateCurrent: {})
+    XCTAssertEqual(service.failure, .storage)
+    XCTAssertFalse(result.report.isLocalFallback)
+    XCTAssertEqual(cache.history().map(\.id), [first.id])
+  }
 }

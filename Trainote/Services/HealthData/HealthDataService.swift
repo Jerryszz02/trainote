@@ -8,18 +8,22 @@ final class HealthDataService: HealthDataProviding {
   private let cache: HealthCacheStore
   private let consent: LocalConsentStore
   private let clock: () -> Date
+  private let clearSelections: () throws -> Void
   private let preferences: () throws -> AnalysisPreferencesValue
   private var epoch = UUID()
-  private var syncTasks: [HealthDataType: Task<Void, Error>] = [:]
+  private var syncTask: Task<Void, Error>?
+  private var activeTypes = Set<HealthDataType>()
   private var pendingTypes = Set<HealthDataType>()
   private var invalidators: [any HealthDerivedDataInvalidating] = []
   private var processingAllowed = true
   private(set) var lastFailure: AnalysisFailure?
-  var isSyncing: Bool { !syncTasks.isEmpty }
+  var requiresCacheReset: Bool { cache.requiresReset }
+  var isSyncing: Bool { syncTask != nil }
 
   init(
     client: any HealthQueryClient, cache: HealthCacheStore, consent: LocalConsentStore,
     clock: @escaping () -> Date = { .now },
+    clearSelections: @escaping () throws -> Void = {},
     preferences: @escaping () throws -> AnalysisPreferencesValue = { .init() }
   ) {
     self.client = client
@@ -27,6 +31,7 @@ final class HealthDataService: HealthDataProviding {
     self.consent = consent
     self.clock = clock
     self.preferences = preferences
+    self.clearSelections = clearSelections
     consent.onRevocation(.healthData) { [weak self] in self?.stop() }
   }
   func addDerivedDataInvalidator(_ invalidator: any HealthDerivedDataInvalidating) {
@@ -34,6 +39,7 @@ final class HealthDataService: HealthDataProviding {
   }
   func requestReadAuthorization() async throws {
     guard processingAllowed else { throw AnalysisFailure.cancelled }
+    guard !cache.requiresReset else { throw AnalysisFailure.storageFailed }
     let requestEpoch = epoch
     try await client.requestAuthorization()
     guard processingAllowed, epoch == requestEpoch else { throw AnalysisFailure.cancelled }
@@ -48,8 +54,11 @@ final class HealthDataService: HealthDataProviding {
       try await client.observe { [weak self] type, completion in
         Task { @MainActor in
           defer { completion() }
-          guard let self, self.processingAllowed else { return }
-          do { try await self.refresh(type) } catch { self.lastFailure = .readFailed }
+          guard let self, self.processingAllowed, self.epoch == requestEpoch else { return }
+          do { try await self.refresh(type) }
+          catch {
+            if self.epoch == requestEpoch { self.lastFailure = .readFailed }
+          }
         }
       }
       guard processingAllowed, epoch == requestEpoch else {
@@ -63,54 +72,69 @@ final class HealthDataService: HealthDataProviding {
     }
   }
   func refresh() async throws {
-    _ = try healthLease()
-    let requestEpoch = epoch
-    var failed = false
-    for type in HealthDataType.allCases {
-      try Task.checkCancellation()
-      guard processingAllowed, epoch == requestEpoch else { throw AnalysisFailure.cancelled }
-      do { try await refresh(type) } catch { failed = true }
-      guard processingAllowed, epoch == requestEpoch else { throw AnalysisFailure.cancelled }
-    }
-    if failed {
-      lastFailure = .readFailed
-      throw AnalysisFailure.readFailed
-    }
-    lastFailure = nil
+    try await refresh(nil)
   }
-  private func refresh(_ type: HealthDataType) async throws {
+
+  /// Serialize full refreshes and observer deltas so each query uses the last
+  /// committed anchor. A callback during a read schedules a follow-up pass.
+  private func refresh(_ observed: HealthDataType?) async throws {
+    try Task.checkCancellation()
     let lease = try healthLease()
-    if let current = syncTasks[type] {
-      pendingTypes.insert(type)
-      try await current.value
-      return
-    }
+    if let observed { pendingTypes.insert(observed) }
+    else { pendingTypes.formUnion(Set(HealthDataType.allCases).subtracting(activeTypes)) }
+    if let syncTask { return try await syncTask.value }
     let currentEpoch = epoch
     let task = Task { @MainActor in
-      defer { syncTasks[type] = nil }
-      repeat {
-        pendingTypes.remove(type)
-        do {
-          let batch = try await client.changes(
-            type: type, anchor: cache.state.anchors[type.rawValue],
-            since: cache.state.syncStart)
-          try Task.checkCancellation()
-          try consent.validate(lease)
-          guard processingAllowed, epoch == currentEpoch else { throw AnalysisFailure.cancelled }
-          try cache.commit(batch)
-        } catch {
-          if epoch == currentEpoch { try? cache.markFailure(type, at: clock()) }
+      defer {
+        if epoch == currentEpoch {
+          syncTask = nil
+          activeTypes.removeAll()
+          pendingTypes.removeAll()
+        }
+      }
+      let validate = {
+        try Task.checkCancellation()
+        guard self.processingAllowed, self.epoch == currentEpoch else { throw AnalysisFailure.cancelled }
+        try self.consent.validate(lease)
+      }
+      var failed = Set<HealthDataType>()
+      while !pendingTypes.isEmpty {
+        try validate()
+        activeTypes = pendingTypes
+        pendingTypes.removeAll()
+        var batches: [HealthAnchorBatch] = []
+        var failures: [HealthDataType: Date] = [:]
+        for type in HealthDataType.allCases where activeTypes.contains(type) {
+          try validate()
+          do {
+            let batch = try await client.changes(type: type,
+              anchor: cache.state.anchors[type.rawValue], since: cache.state.syncStart)
+            guard batch.type == type else { throw AnalysisFailure.invalidInput }
+            batches.append(batch)
+            failed.remove(type)
+          } catch {
+            failures[type] = clock()
+            failed.insert(type)
+          }
+        }
+        try validate()
+        do { try await cache.commitRefresh(batches, failed: failures, validate: validate) }
+        catch {
+          if epoch == currentEpoch { lastFailure = .storageFailed }
           throw error
         }
-      } while pendingTypes.contains(type)
+      }
+      lastFailure = failed.isEmpty ? nil : .readFailed
+      if !failed.isEmpty { throw AnalysisFailure.readFailed }
     }
-    syncTasks[type] = task
+    syncTask = task
     try await task.value
   }
   func localSnapshot(window: AnalysisWindow) throws -> HealthDataSnapshot {
     guard processingAllowed, consent.record(for: .healthData)?.isGranted == true else {
       return .disconnected(window: window, asOf: clock())
     }
+    guard !cache.requiresReset else { throw AnalysisFailure.storageFailed }
     return cache.snapshot(window: window, at: clock())
   }
   func freshSnapshot(window: AnalysisWindow, timeZone: TimeZone) async throws -> HealthDataSnapshot
@@ -171,6 +195,7 @@ final class HealthDataService: HealthDataProviding {
     do { try cache.clear(syncStart: clock().addingTimeInterval(-90 * 86_400)) } catch {
       failure = failure ?? error
     }
+    do { try clearSelections() } catch { failure = failure ?? error }
     for invalidator in invalidators {
       do { try invalidator.deleteHealthDependentData() } catch { failure = failure ?? error }
     }
@@ -178,6 +203,7 @@ final class HealthDataService: HealthDataProviding {
   }
   private func healthLease() throws -> ConsentLease {
     guard processingAllowed else { throw AnalysisFailure.cancelled }
+    guard !cache.requiresReset else { throw AnalysisFailure.storageFailed }
     guard client.isAvailable else { throw AnalysisFailure.unavailable }
     return try consent.lease(for: .healthData, version: LocalConsentStore.healthConsentVersion)
   }
@@ -189,7 +215,9 @@ final class HealthDataService: HealthDataProviding {
   private func stop() {
     epoch = UUID()
     client.stopObserving()
-    syncTasks.values.forEach { $0.cancel() }
+    syncTask?.cancel()
+    syncTask = nil
+    activeTypes.removeAll()
     pendingTypes.removeAll()
   }
 }

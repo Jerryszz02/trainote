@@ -9,7 +9,7 @@
 | 与身份关联 / Linked to user | 无收集，因此不进入分类 / Not applicable if no collection | 不存在账号、设备追踪标识或远端用户档案 |
 | 追踪 / Tracking | 否 / No | 无广告网络、跨 App 数据关联或数据经纪商共享 |
 | 位置、联系人、购买、搜索/浏览、使用、诊断等 / Other categories | 无收集 / Not collected | 检查全部依赖及最终二进制；不能只依据没有广告来推定 |
-| 隐私政策 / Privacy Policy URL | 中英公开页面候选链接见元数据 | 需实际部署并验证，无登录可读 |
+| 隐私政策 / Privacy Policy URL | 中英政策链接见元数据和设置 | 更新静态页面后复核中英文锚点和无需登录可读的内容 |
 | 隐私选择链接 / Privacy Choices URL（可选） | 可使用政策中的删除与控制说明 | 公开页面与设置行为一致 |
 
 ## 不混淆的边界
@@ -25,6 +25,6 @@
 - 最终 commit、构建号、模型 SHA-256、引擎版本和第三方 notice。
 - Release 配置的网络入口审计、离线真机主动生成/取消/失败回退，以及 Health 可选行为。
 - 确认前无同步/推理，关闭 AI 与撤回须知独立，导出不携带确认/报告/健康缓存。
-- App 包内 `PrivacyInfo.xcprivacy` 及依赖清单与真实使用一致。隐私清单和 App Store 问卷是不同材料。
+- 核对 App 包内 `PrivacyInfo.xcprivacy` 及依赖清单。偏好存储使用 UserDefaults（CA92.1），本机推理超时使用系统运行时间（35F9.1）。隐私清单和 App Store 问卷是不同材料。
 
 [填写规则与角色权限](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy)。如功能、依赖或数据流改变，及时更新答案。

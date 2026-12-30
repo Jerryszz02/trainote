@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct HealthReportsView: View {
-  @Environment(\.scenePhase) private var scenePhase
   let integration: HealthReportIntegration
   @State private var type: ReportType = .today
   @State private var showDetails = false
@@ -68,9 +67,6 @@ struct HealthReportsView: View {
     .task(id: type) { await integration.refresh(type: type) }
     .refreshable { await integration.refresh(type: type) }
     .onDisappear { integration.cancelGeneration() }
-    .onChange(of: scenePhase) { _, phase in
-      if phase == .active { Task { await integration.refresh(type: type) } }
-    }
     .navigationDestination(isPresented: $showDetails) {
       if let content = integration.content {
         HealthReportEvidenceView(content: content)

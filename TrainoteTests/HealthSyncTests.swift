@@ -259,4 +259,76 @@ final class HealthSyncTests: XCTestCase {
     XCTAssertTrue(consent.record(for: .healthData)?.isGranted == true)
   }
 
+  func testFullSyncWritesOnceSkipsNoChangesAndDoesNotAdvanceAnchorsOnFailure() async throws {
+    let client = FakeHealthQueryClient()
+    var writes = 0
+    var fail = false
+    let cache = try HealthCacheStore(
+      url: directory.appendingPathComponent("cache.json"), syncStart: AnalysisFixtures.window.start
+    ) { data, url in
+      writes += 1
+      if fail { throw AnalysisFailure.storageFailed }
+      try LocalHealthStorage.write(data, to: url)
+    }
+    let consent = try LocalConsentStore(url: directory.appendingPathComponent("consent.json"))
+    try consent.grant(.healthData, version: LocalConsentStore.healthConsentVersion, at: .now)
+    let service = HealthDataService(client: client, cache: cache, consent: consent)
+    try await service.refresh()
+    XCTAssertEqual(writes, 1)
+    XCTAssertEqual(cache.state.anchors.count, HealthDataType.allCases.count)
+    try await service.refresh()
+    XCTAssertEqual(writes, 1)
+    let previous = cache.state
+    let sample = AnalysisFixtures.health(.complete).samples[0]
+    client.batches[.bodyMass] = .init(type: .bodyMass, added: [sample], deletedIDs: [],
+      newAnchor: Data([5]), queriedAt: AnalysisFixtures.asOf)
+    fail = true
+    do { try await service.refresh(); XCTFail("Expected write failure") } catch {}
+    XCTAssertEqual(previous, cache.state)
+    fail = false
+    try await service.refresh()
+    XCTAssertEqual(cache.state.samples.count, 1)
+    XCTAssertEqual(cache.state.anchors["bodyMass"], Data([5]))
+    XCTAssertEqual(writes, 3)
+  }
+
+  func testObserverDuringFullSyncWaitsForFollowUpFromCommittedAnchor() async throws {
+    let client = FakeHealthQueryClient()
+    let cache = try HealthCacheStore(url: directory.appendingPathComponent("cache.json"),
+      syncStart: AnalysisFixtures.window.start)
+    let consent = try LocalConsentStore(url: directory.appendingPathComponent("consent.json"))
+    try consent.grant(.healthData, version: LocalConsentStore.healthConsentVersion, at: .now)
+    let service = HealthDataService(client: client, cache: cache, consent: consent)
+    try await service.startObserving()
+    client.suspendedType = .bodyMass
+    let started = expectation(description: "Foreground read started")
+    client.onChangeRequest = { started.fulfill() }
+    let foreground = Task { try await service.refresh() }
+    await fulfillment(of: [started], timeout: 2)
+    client.onChangeRequest = nil
+    let done = expectation(description: "Observer committed")
+    client.onObserve?(.bodyMass, {
+      XCTAssertEqual(client.receivedAnchors.last ?? nil, Data("bodyMass".utf8))
+      done.fulfill()
+    })
+    await Task.yield()
+    client.suspendedType = nil
+    client.suspended?.resume()
+    try await foreground.value
+    await fulfillment(of: [done], timeout: 2)
+    XCTAssertEqual(client.receivedAnchors.count, HealthDataType.allCases.count + 1)
+  }
+
+  func testNoChangesStillPruneExpiredSamplesBeforeSkippingWrite() throws {
+    let cache = try HealthCacheStore(url: directory.appendingPathComponent("cache.json"),
+      syncStart: AnalysisFixtures.window.start)
+    let sample = AnalysisFixtures.health(.complete).samples[0]
+    try cache.commit(.init(type: sample.type, added: [sample], deletedIDs: [],
+      newAnchor: Data([1]), queriedAt: sample.end))
+    XCTAssertEqual(cache.state.samples.count, 1)
+    try cache.commit(.init(type: sample.type, added: [], deletedIDs: [],
+      newAnchor: Data([1]), queriedAt: sample.end.addingTimeInterval(91 * 86_400)))
+    XCTAssertTrue(cache.state.samples.isEmpty)
+    XCTAssertEqual(cache.state.statuses[sample.type.rawValue]?.state, .noSamples)
+  }
 }

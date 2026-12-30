@@ -275,4 +275,77 @@ final class TrendWorkflowTests: XCTestCase {
     }
   }
 
+  func testDietHistoryAndConfirmationAreIndependentOfFirstWeightAndAnalysisWindow() throws {
+    let db = try PersistenceController.makeContainer(inMemory: true)
+    let repo = SwiftDataAnalysisRepository(container: db)
+    let time = TrendTestData.now
+    let cal = try XCTUnwrap(TrendCalendar(identifier: "America/Los_Angeles"))
+    let vm = TrendViewModel(repository: repo, now: { time }, timeZone: { cal.timeZone })
+    let context = db.mainContext
+    let days = [89, 90, 91, 120].map { cal.adding(days: -$0, to: time) }
+    for (index, day) in days.enumerated() {
+      context.insert(FoodLogEntry(loggedAt: day, mealType: .lunch, name: "Oats",
+        servingDescription: "1", quantity: 1, calories: 342 + Double(index),
+        carbohydrates: 10, protein: 3, fat: 2))
+    }
+    try context.save()
+    vm.reload()
+    XCTAssertEqual(vm.input?.nutrition.count, 2)
+    let old = days[3]
+    vm.selectDiet(date: old, all: false)
+    XCTAssertEqual(vm.selectedNutrition?.totals.calories, 345)
+    vm.confirmDiet(on: old)
+    XCTAssertNil(vm.errorMessage)
+    XCTAssertTrue(vm.selectedNutrition?.isComplete == true)
+    let mark = try XCTUnwrap(repo.manualRecords().dietCompleteness.first)
+    XCTAssertNotEqual(mark.foodLogFingerprint, try AnalysisFingerprint.foodLogs([]))
+    vm.selectDiet(date: old, all: true)
+    XCTAssertEqual(vm.dietHistory.count, 4)
+    XCTAssertEqual(vm.dietHistory.first?.totals.calories, 345)
+    XCTAssertTrue(vm.dietHistory.first?.isComplete == true)
+    XCTAssertTrue(vm.saveWeight(date: time, kilograms: 70))
+    XCTAssertEqual(vm.dietHistory.count, 4)
+    let entry = try XCTUnwrap(context.fetch(FetchDescriptor<FoodLogEntry>()).first { $0.loggedAt == old })
+    entry.calories = 500
+    try context.save()
+    vm.reload()
+    XCTAssertEqual(vm.selectedNutrition?.isComplete, false)
+    XCTAssertEqual(vm.selectedNutrition?.totals.calories, 500)
+  }
+
+  func testDayQueryIncludesBothRepeatedHoursButNotFollowingMidnight() throws {
+    let db = try PersistenceController.makeContainer(inMemory: true)
+    let repo = SwiftDataAnalysisRepository(container: db)
+    let cal = try XCTUnwrap(TrendCalendar(identifier: "America/Los_Angeles"))
+    let start = try XCTUnwrap(cal.date("2025-11-02"))
+    let end = cal.adding(days: 1, to: start)
+    XCTAssertEqual(end.timeIntervalSince(start), 25 * 3600)
+    for date in [start.addingTimeInterval(-1), start, start.addingTimeInterval(5400),
+                 start.addingTimeInterval(9000), end.addingTimeInterval(-1), end] {
+      db.mainContext.insert(FoodLogEntry(loggedAt: date, mealType: .lunch, name: "Rice",
+        servingDescription: "1", quantity: 1, calories: 10, carbohydrates: 1, protein: 1, fat: 0))
+    }
+    try db.mainContext.save()
+    let day = try repo.nutrition(in: .init(start: start, end: end), timeZone: cal.timeZone)
+    XCTAssertEqual(day.count, 1)
+    XCTAssertEqual(day.first?.totals.calories, 40)
+    XCTAssertEqual(day.first?.logIDs.count, 4)
+  }
+
+  func testAdjacentEmptyDayConfirmationDoesNotCountAsTheSelectedDay() throws {
+    let db = try PersistenceController.makeContainer(inMemory: true)
+    let repo = SwiftDataAnalysisRepository(container: db)
+    let cal = try XCTUnwrap(TrendCalendar(identifier: "America/New_York"))
+    let start = try XCTUnwrap(cal.date("2026-03-08"))
+    let end = cal.adding(days: 1, to: start)
+    XCTAssertEqual(end.timeIntervalSince(start), 23 * 3600)
+    try repo.confirmDiet(.init(id: UUID(), localDate: cal.key(end),
+      timeZoneIdentifier: cal.timeZone.identifier, confirmedAt: end,
+      foodLogFingerprint: AnalysisFingerprint.foodLogs([])))
+    let window = AnalysisWindow(start: start, end: end)
+    XCTAssertTrue(try repo.nutrition(in: window, timeZone: cal.timeZone).isEmpty)
+    let input = try repo.analysisInput(asOf: end, window: window, timeZone: cal.timeZone,
+      health: .disconnected(window: window, asOf: end))
+    XCTAssertTrue(input.nutrition.isEmpty)
+  }
 }

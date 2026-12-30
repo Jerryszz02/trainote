@@ -1,6 +1,78 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "backup.draftTitle": {
+      "comment": "backup.draftTitle",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untitled workout"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未命名训练"
+          }
+        }
+      }
+    },
+    "backup.draftsRecovered": {
+      "comment": "backup.draftsRecovered",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup saved. Blank draft titles were filled in. Out-of-range draft values were copied to exercise notes and reset in the backup. Your original records are unchanged."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "备份已保存。备份中已补全空白训练名，超出范围的草稿数值已转存到动作备注并重置。本机原始记录未改动。"
+          }
+        }
+      }
+    },
+    "backup.recoveredCardio": {
+      "comment": "backup.recoveredCardio",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cardio draft before backup · %@ sec, %@ km, %@ kcal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "备份前有氧草稿 · %@ 秒，%@ 公里，%@ 千卡"
+          }
+        }
+      }
+    },
+    "backup.recoveredSet": {
+      "comment": "backup.recoveredSet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draft set %lld before backup · %@ kg, %@ reps, %@ sec"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "备份前第 %lld 组草稿 · %@ 公斤，%@ 次，%@ 秒"
+          }
+        }
+      }
+    },
     "catalog.count": {
       "comment": "catalog count",
       "extractionState": "manual",
@@ -21967,6 +22039,24 @@
         }
       }
     },
+    "localAI.report.notSaved": {
+      "comment": "localAI.report.notSaved",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This report is available now but could not be saved to history."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本次报告可以查看，但未能存入历史。"
+          }
+        }
+      }
+    },
     "localAI.report.source": {
       "comment": "localAI.report.source",
       "extractionState": "manual",
@@ -22183,6 +22273,24 @@
         }
       }
     },
+    "notice.deleteCachesFailed": {
+      "comment": "notice.deleteCachesFailed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report and Health cleanup did not finish. Your manual records were kept. Retry deletion."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "报告和健康数据清理未完成。手动记录已保留，请重试删除。"
+          }
+        }
+      }
+    },
     "notice.deleteFailed": {
       "comment": "notice.deleteFailed",
       "extractionState": "manual",
@@ -22197,6 +22305,60 @@
           "stringUnit": {
             "state": "translated",
             "value": "删除未完成，请重试。部分数据可能已移除。"
+          }
+        }
+      }
+    },
+    "notice.deleteHealthFailed": {
+      "comment": "notice.deleteHealthFailed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reports were deleted. Health cleanup is incomplete, so your manual records were kept. Retry deletion."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "报告已删除，健康数据清理未完成。手动记录已保留，请重试删除。"
+          }
+        }
+      }
+    },
+    "notice.deleteManualFailed": {
+      "comment": "notice.deleteManualFailed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reports and Health imports were cleared. Manual records could not be deleted. Retry deletion."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "报告和健康导入已清除，手动记录删除失败，请重试。"
+          }
+        }
+      }
+    },
+    "notice.deleteReportsFailed": {
+      "comment": "notice.deleteReportsFailed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health imports were cleared. Report deletion failed, so your manual records were kept. Retry deletion."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "健康导入已清除，报告删除失败。手动记录已保留，请重试删除。"
           }
         }
       }
@@ -24447,6 +24609,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "自由训练"
+          }
+        }
+      }
+    },
+    "workout.invalidDraftCardio": {
+      "comment": "workout.invalidDraftCardio",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check this entry. Use 0–10,080 minutes, 0–10,000 km and 0–100,000 kcal."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查有氧记录。时长范围为 0–10,080 分钟，距离为 0–10,000 公里，热量为 0–100,000 千卡。"
+          }
+        }
+      }
+    },
+    "workout.invalidDraftSet": {
+      "comment": "workout.invalidDraftSet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check this set. Use 0–10,000 kg, 0–100,000 reps or 0–604,800 seconds."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查这组数值。重量范围为 0–10,000 公斤，次数为 0–100,000，时长为 0–604,800 秒。"
           }
         }
       }

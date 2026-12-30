@@ -150,4 +150,75 @@ final class BackupArchiveTests: XCTestCase {
     }
     XCTAssertEqual(try context.fetchCount(FetchDescriptor<Workout>()), 1)
   }
+
+  func testBlankDraftTitleDoesNotBlockOtherRecordsOrMutateLocalDraft() throws {
+    let source = try container()
+    let context = source.mainContext
+    let draft = Workout(title: "  ")
+    context.insert(draft)
+    context.insert(FoodPreset(name: "Oats", caloriesPerServing: 100, carbohydratesPerServing: 10,
+      proteinPerServing: 3, fatPerServing: 2))
+    try context.save()
+    let document = try BackupArchiveService.exportDocument(context: context)
+    XCTAssertTrue(document.includesRecoveredDrafts)
+    XCTAssertEqual(draft.title, "  ")
+    let destination = try container()
+    XCTAssertEqual(try BackupArchiveService.importData(document.data, into: destination).inserted, 2)
+    XCTAssertEqual(try destination.mainContext.fetchCount(FetchDescriptor<FoodPreset>()), 1)
+    let restored = try XCTUnwrap(destination.mainContext.fetch(FetchDescriptor<Workout>()).first)
+    XCTAssertEqual(restored.id, draft.id)
+    XCTAssertEqual(restored.status, .inProgress)
+    XCTAssertFalse(restored.title.trimmed.isEmpty)
+  }
+
+  func testLegacyUnfinishedSetRoundTripsAsNotesWithStrictImportAndIntactCompletedSet() throws {
+    let source = try container()
+    let exercise = WorkoutExercise(sourceExerciseID: "0025", nameEnSnapshot: "Bench",
+      nameZhSnapshot: "卧推", orderIndex: 0, trackingMode: .strength, notes: "Original")
+    let good = StrengthSet(orderIndex: 0, weightKilograms: 60, repetitions: 8, isCompleted: true)
+    let draft = StrengthSet(orderIndex: 1, weightKilograms: 40, repetitions: 100_001)
+    good.exercise = exercise
+    draft.exercise = exercise
+    exercise.strengthSets = [draft, good]
+    let workout = Workout(title: "Bench", startedAt: .now.addingTimeInterval(-60),
+      endedAt: .now, status: .completed, exercises: [exercise])
+    exercise.workout = workout
+    source.mainContext.insert(workout)
+    XCTAssertTrue(workout.hasValidResult)
+    XCTAssertNotNil(workout.draftBoundsMessage, "Finish must point the user to the unfinished invalid row")
+    let document = try BackupArchiveService.exportDocument(context: source.mainContext)
+    XCTAssertTrue(document.includesRecoveredDrafts)
+    XCTAssertEqual(draft.repetitions, 100_001)
+    XCTAssertEqual(exercise.notes, "Original")
+    let destination = try container()
+    _ = try BackupArchiveService.importData(document.data, into: destination)
+    let restored = try XCTUnwrap(destination.mainContext.fetch(FetchDescriptor<Workout>()).first)
+    XCTAssertTrue(restored.hasValidResult)
+    let restoredExercise = try XCTUnwrap(restored.exercises.first)
+    XCTAssertTrue(restoredExercise.notes.contains("100001"))
+    XCTAssertTrue(restoredExercise.notes.contains("Original"))
+    let rows = restoredExercise.sortedStrengthSets
+    XCTAssertEqual(rows.map(\.id), [good.id, draft.id])
+    XCTAssertEqual(rows.map(\.repetitions), [8, 0])
+    XCTAssertEqual(rows.map(\.weightKilograms), [60, 40])
+    XCTAssertEqual(rows.map(\.isCompleted), [true, false])
+    var malicious = try BackupArchiveService.decode(document.data)
+    malicious.workouts[0].exercises[0].strengthSets[0].repetitions = 100_001
+    XCTAssertThrowsError(try BackupArchiveService.decode(JSONEncoder().encode(malicious)))
+    XCTAssertFalse(try BackupArchiveService.exportDocument(context: destination.mainContext).includesRecoveredDrafts)
+  }
+
+  func testDraftCardioRecoveryLeavesValidValuesAndOriginalNotesInPlace() throws {
+    let source = try container()
+    let cardio = CardioEntry(durationSeconds: 600, distanceKilometers: -3, calories: 120)
+    let exercise = WorkoutExercise(sourceExerciseID: "test", nameEnSnapshot: "Run",
+      nameZhSnapshot: "跑步", orderIndex: 0, trackingMode: .cardio, cardioEntries: [cardio])
+    source.mainContext.insert(Workout(title: "Run", exercises: [exercise]))
+    let data = try BackupArchiveService.export(context: source.mainContext)
+    let copy = try XCTUnwrap(BackupArchiveService.decode(data).workouts.first?.exercises.first)
+    XCTAssertTrue(copy.notes.contains("-3"))
+    XCTAssertEqual(copy.cardioEntries.first?.distanceKilometers, 0)
+    XCTAssertEqual(copy.cardioEntries.first?.durationSeconds, 600)
+    XCTAssertEqual(cardio.distanceKilometers, -3)
+  }
 }

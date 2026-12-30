@@ -211,6 +211,8 @@ final class BodyMapUITests: XCTestCase {
     let app = XCUIApplication()
     app.launchArguments = ["-fixture-benchmark"] + (economical ? ["-fixture-economical"] : [])
     app.launch()
+    app.segmentedControls.buttons["3D 旋转"].tap()
+    XCTAssertTrue(app.otherElements["bodyMap.scene"].waitForExistence(timeout: 10))
     let result = app.staticTexts["preview.performance"]
     let completed = expectation(
       for: NSPredicate(format: "label CONTAINS 'idle='"), evaluatedWith: result)

@@ -1,6 +1,16 @@
 import Foundation
 import SwiftData
 
+extension AnalysisPreferencesValue {
+  /// A sample UUID and its source identify data from the local Health store.
+  /// Keep only user-authored selections when crossing the device boundary.
+  var withoutHealthSamples: Self {
+    var copy = self
+    copy.weightSelections.removeAll { $0.source.kind != .manual }
+    return copy
+  }
+}
+
 /// Explicit export allowlist. Health samples, anchors, permissions, credentials and reports cannot appear here.
 struct HealthManualBackup: Codable {
   var profiles: [BodyProfileValue]
@@ -27,7 +37,7 @@ struct HealthManualBackup: Codable {
     return .init(
       profiles: records.profiles, weights: records.weights, checkIns: records.checkIns,
       dietCompleteness: records.dietCompleteness, goalRevisions: records.goalRevisions,
-      preferences: try context.fetch(FetchDescriptor<AnalysisPreferences>()).first?.value())
+      preferences: try context.fetch(FetchDescriptor<AnalysisPreferences>()).first?.value().withoutHealthSamples)
   }
   func matchingTypeIDs(_ existing: Self) -> Set<UUID> {
     var result = Set(profiles.map(\.id)).intersection(existing.profiles.map(\.id))
@@ -149,7 +159,7 @@ struct HealthManualBackup: Codable {
     for item in dietCompleteness { try add(item.id) { DietLogCompleteness(value: item) } }
     for item in goalRevisions { try add(item.id) { NutritionGoalRevision(value: item) } }
     if let preferences {
-      try add(AnalysisPreferences.singletonID) { try AnalysisPreferences(value: preferences) }
+      try add(AnalysisPreferences.singletonID) { try AnalysisPreferences(value: preferences.withoutHealthSamples) }
     }
     return (inserted, skipped)
   }

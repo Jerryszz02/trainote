@@ -20,8 +20,8 @@
     <main>
       <article id="zh" lang="zh-CN">
         <h1>Trainote 帮助与反馈</h1>
-        <p class="meta">发布候选草稿 · 2026 年 10 月 27 日 · 当前 App 需要 iOS 17 或更高版本</p>
-        <p>本页说明包含本机报告的 Trainote 候选版本；该 App 版本尚未公开发布，提交前需按最终构建核对。</p>
+        <p class="meta">2026 年 12 月 30 日 · 需要 iOS 17 或更高版本</p>
+        <p>在“今日”点齿轮打开设置，可查看隐私政策、管理健康连接、备份记录或联系支持。</p>
         <h2>Trainote 目前可以做什么？</h2>
         <p>记录训练和饮食、保存模板与常用食物、设置营养目标、查看趋势和恢复参考，并导出或恢复本地备份。界面支持简体中文和 English，可在设置中选择语言。基本功能离线可用，不要求注册账号。</p>
         <h2>资料库和设置在哪里？</h2>
@@ -29,11 +29,12 @@
         <h2>数据保存在哪里？更换手机怎么处理？</h2>
         <p>记录保存在当前设备，Trainote 没有自己的云同步服务。换机或删除 App 前，请在设置中导出 JSON 备份，并确认文件保存在你可以访问的位置。在新设备选择恢复备份即可添加记录；相同 ID 的记录会跳过，不覆盖或删除已有记录。</p>
         <p>当前导出 v2，支持恢复 v1 和 v2。导出的文件包含手动记录和目标历史，不包含 Apple 健康缓存、授权、设备凭据或派生报告。恢复后如需连接 Apple 健康，需要重新授权。设备的系统备份与迁移由 iOS 和你的设置决定。</p>
+        <p>草稿标题为空时，备份副本使用“未命名训练”。未完成的训练数值超出范围时，备份会将原始数值写入动作备注并将超限字段重置为零。本机原始记录不变。若删除过程失败，请按提示重试。报告和健康导入清理完成后才会删除手动记录。</p>
         <h2>可以不连接 Apple 健康吗？</h2>
         <p>可以。首次须知同意后即可手动记录，无需连接健康。Apple 健康为可选只读连接，也可以只共享部分类型。没有样本不一定意味着拒绝了权限；请检查是否有相应记录和共享设置。</p>
         <h2>现在有 AI 报告吗？“采用建议”会做什么？</h2>
-        <p>报告页先显示规则结果或匹配当前记录的有效缓存。点击“生成本机 AI 报告”才运行 App 内置的 Qwen3-0.6B 模型，无需模型下载或联网，不向供应商发送记录。生成可取消；失败、无效输出或资源不足时显示规则报告。普通刷新和切换日期不自动生成。AI 只选择已有事实和允许的候选建议，可能遗漏重点。</p>
-        <p>阅读报告不会自动改变目标或开始训练。营养建议由你点击“采用建议”后应用；训练建议由你选择方案并确认开始后创建训练。不需要工作人员逐份审核报告。</p>
+        <p>打开“趋势 → 回顾与报告 → 报告与历史”。点击“生成本机 AI 报告”时，随 App 提供的 Qwen3-0.6B 才会运行。生成可取消，无需联网或下载模型。刷新或切换报告类型不会触发推理。生成失败时显示规则报告，结果也可能遗漏重点。</p>
+        <p>阅读报告不会直接修改目标或开始训练。你可以手动采用营养建议，或在采用初始目标后选择每周自动调整。开始训练需要你选定方案并确认。</p>
         <h2>如何关闭 AI 或撤回须知确认？</h2>
         <p>设置中的“允许本机 AI 报告”可单独关闭，取消生成并恢复规则报告。已有历史可主动打开、只读查看或单独删除。关闭 AI 不影响手动记录。</p>
         <p>撤回须知确认会停止新同步、生成与分析并返回须知/受限页；可继续导出已有记录、删除数据、清除健康导入或重新确认。撤回不等于删除所有数据、改变 AI 偏好或撤销系统健康权限。首次须知本身也不会授予健康权限或自动开始生成。</p>
@@ -49,8 +50,8 @@
       </article>
       <article id="en" lang="en">
         <h1>Trainote Help and Support</h1>
-        <p class="meta">Release-candidate draft · October 27, 2026 · The current app requires iOS 17 or later</p>
-        <p>This page describes the on-device report release candidate, not a public release. Check it against the final package before submission.</p>
+        <p class="meta">December 30, 2026 · Requires iOS 17 or later</p>
+        <p>On Today, tap the gear to open Settings. There you can read the privacy policy, manage Apple Health, back up your records or contact support.</p>
         <h2>What can Trainote do today?</h2>
         <p>Record workouts and meals, save templates and favorite foods, set nutrition targets, review trends and recovery information, and export or restore local backups. The interface supports Simplified Chinese and English; choose a language in Settings. Basic features work offline without an account.</p>
         <h2>Where are the library and settings?</h2>
@@ -58,11 +59,12 @@
         <h2>Where are my records? How do I move to another phone?</h2>
         <p>Records are stored on your current device. Trainote does not operate its own cloud-sync service. Before changing phones or deleting the app, export a JSON backup from Settings and check that you can access the saved file. Restore it on the new device to add records. Matching IDs are skipped; existing records are not overwritten or deleted.</p>
         <p>The app exports v2 and can restore v1 or v2. Exports contain manual records and target history, not Apple Health caches, authorizations, device credentials or derived reports. Reconnect to Apple Health after restoring if desired. System backups and device migration depend on iOS and your settings.</p>
+        <p>The backup fills in blank workout titles. Out-of-range draft values are recorded in exercise notes and reset to zero in the backup. Local records stay unchanged. If deletion fails, retry as prompted. Manual records are removed only after reports and Health imports have been cleared.</p>
         <h2>Can I use Trainote without connecting Apple Health?</h2>
         <p>Yes. After accepting the first-use notice, continue with manual recording without connecting Health. Apple Health is an optional, read-only connection, and you can share only selected types. Missing samples do not necessarily mean permission was denied; check whether the relevant records exist and review your sharing settings.</p>
         <h2>Are AI reports available? What does adopting a suggestion do?</h2>
-        <p>Reports first show rules or a valid cache matching current records. Choose Generate on-device AI report to run bundled Qwen3-0.6B without a model download, network connection or sending records to a provider. You can cancel; failure, invalid output or insufficient resources shows rules. Ordinary refresh and date changes do not start generation. AI only selects existing facts and allowed suggestions and may miss relevant details.</p>
-        <p>Reading a report does not change a target or start a workout. A nutrition suggestion is applied when you choose to adopt it. A training suggestion creates a workout after you select the plan and confirm the start. Reports do not require individual review by a staff member.</p>
+        <p>Go to Trends → Reviews and reports → Reports and history. Choose Generate on-device AI report to run bundled Qwen3-0.6B. You can cancel. No network or model download is required. Refreshing or switching report types does not start inference. If generation fails, you see a rule report. AI can miss important details.</p>
+        <p>Reading a report leaves your targets and workouts unchanged. Adopt a nutrition suggestion manually or opt into weekly updates after accepting an initial target. Select a plan and confirm to start a workout.</p>
         <h2>How do I turn off AI or withdraw notice acknowledgment?</h2>
         <p>Turn off Allow on-device AI reports in Settings to cancel generation and return to rules. Existing history can be opened read-only or deleted separately. Manual recording remains available.</p>
         <p>Withdrawing notice acknowledgment stops new sync, generation and analysis and returns to the restricted notice view, where you can export existing records, delete data, clear Health imports or accept again. It does not delete all records, change the AI preference or revoke system Health permission. Accepting the notice does not itself grant Health access or start inference.</p>

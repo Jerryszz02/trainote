@@ -107,8 +107,11 @@ final class AIReportService: HealthDerivedDataInvalidating {
         try validateCurrent()
         try ReportResultValidator.validateOnDevice(result, input: input, now: clock())
         let content = AIReportContent(report: result, input: input, dependsOnHealth: Self.dependsOnHealth(input))
-        try cache.save(content)
-        failure = nil
+        // The validated result is still usable if history is full or storage is unavailable.
+        do {
+          try cache.save(content)
+          failure = nil
+        } catch { failure = .storage }
         return content
       } catch {
         if generation == capturedGeneration {

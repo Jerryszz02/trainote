@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Offline checks for copyable store fields, page links and optional PNG captures."""
 import argparse
+import hashlib
+import json
+import plistlib
 import re
 import struct
 from html.parser import HTMLParser
@@ -64,11 +67,78 @@ def png_info(path):
         return size, alpha
 
 
+def check_privacy(path, errors):
+    try:
+        info = plistlib.loads(path.read_bytes())
+        declared = {entry['NSPrivacyAccessedAPIType']: entry['NSPrivacyAccessedAPITypeReasons']
+                    for entry in info['NSPrivacyAccessedAPITypes']}
+    except (OSError, KeyError, ValueError, plistlib.InvalidFileException) as error:
+        errors.append(f'{path}: unreadable privacy manifest ({error})')
+        return
+    for category, reason in [('UserDefaults', 'CA92.1'), ('SystemBootTime', '35F9.1')]:
+        if reason not in declared.get('NSPrivacyAccessedAPICategory' + category, []):
+            errors.append(f'{path}: missing {category} reason {reason}')
+
+
+def check_app(app, errors):
+    check_privacy(app / 'PrivacyInfo.xcprivacy', errors)
+    model = json.loads((ROOT / 'Models/manifest.json').read_text())['model']
+    model_path = app / model['filename']
+    if model_path.is_file():
+        digest = hashlib.sha256()
+        with model_path.open('rb') as source:
+            for chunk in iter(lambda: source.read(8 * 1024 * 1024), b''):
+                digest.update(chunk)
+        if digest.hexdigest() != model['sha256']:
+            errors.append(f'{model_path}: wrong model SHA-256')
+    else:
+        errors.append(f'{model_path}: missing bundled model')
+    for file in ('LLAMA-LICENSE.txt', 'QWEN-LICENSE.txt', 'MODEL-PROVENANCE.md'):
+        if not (app / file).is_file() or (app / file).read_bytes() != (ROOT / 'Trainote/Resources/OnDeviceAI' / file).read_bytes():
+            errors.append(f'{app / file}: missing or changed')
+    for file in ('README.md', 'TrendHandoff.md'):
+        if (app / file).exists():
+            errors.append(f'{app / file}: unexpected internal document')
+
+
+def check_capture_manifest(folder, sizes, errors):
+    manifest = folder / 'manifest.json'
+    if not manifest.is_file():
+        errors.append(f'{manifest}: missing screenshot manifest')
+        return
+    data = json.loads(manifest.read_text())
+    if tuple(data['pixelSize']) not in sizes:
+        errors.append(f'{manifest}: invalid size class')
+    expected = {item['path']: item for item in data['files']}
+    actual = {str(p.relative_to(folder)): p for p in folder.glob('*/*.png')}
+    if set(expected) != set(actual) or len(expected) != len(data['files']):
+        errors.append(f'{manifest}: screenshot list differs from disk or contains duplicates')
+    for locale in ('zh-Hans', 'en-US'):
+        if not any(path.parent.name == locale for path in actual.values()):
+            errors.append(f'{folder}: missing {locale} screenshots')
+    for key, path in actual.items():
+        item = expected.get(key)
+        if not item:
+            continue
+        if (item['locale'] != path.parent.name or item['bytes'] != path.stat().st_size
+                or item['sha256'] != hashlib.sha256(path.read_bytes()).hexdigest()):
+            errors.append(f'{path}: capture metadata or SHA-256 mismatch')
+        try:
+            if png_info(path)[0] != tuple(data['pixelSize']):
+                errors.append(f'{path}: size differs from manifest')
+        except (ValueError, struct.error) as error:
+            errors.append(str(error))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--screenshots', type=Path)
+    parser.add_argument('--app', type=Path, help='Check the final .app inside a device archive')
     args = parser.parse_args()
     errors = []
+    check_privacy(ROOT / 'Trainote/Resources/PrivacyInfo.xcprivacy', errors)
+    if args.app:
+        check_app(args.app, errors)
     for filename, fields in FIELD_LIMITS:
         values = sections((ROOT / 'docs/app-store' / filename).read_text())
         for field, (limit, byte_limit) in fields.items():
@@ -104,6 +174,12 @@ def main():
         if not (ROOT / bundled).is_file() or (ROOT / source).read_bytes() != (ROOT / bundled).read_bytes():
             errors.append(f'{bundled}: missing or differs from source license')
     if args.screenshots:
+        # The checked-in release set has two device classes. Still accept a standalone
+        # folder of raw (unmanifested) trial captures during screenshot preparation.
+        if (args.screenshots.resolve() == (ROOT / 'docs/app-store/screenshots').resolve()
+                or any(args.screenshots.glob('*/manifest.json'))):
+            for name, sizes in [('medium', MEDIUM), ('large', LARGE)]:
+                check_capture_manifest(args.screenshots / name, sizes, errors)
         for locale in ('zh-Hans', 'en-US'):
             files = sorted(args.screenshots.glob(f'**/{locale}/*.png'))
             sizes = {}
