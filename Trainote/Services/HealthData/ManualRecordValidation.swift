@@ -62,7 +62,7 @@ enum ManualRecordValidation {
     else { throw AnalysisFailure.invalidInput }
   }
   static func validate(_ value: AnalysisPreferencesValue) throws {
-    guard value.pausedUntil.map(date) != false,
+    guard value.options.valid, value.pausedUntil.map(date) != false,
       (value.preferredWeightSourceID?.count ?? 0) <= 255,
       value.preferredHealthSourceIDs.count <= 100,
       Set(value.preferredHealthSourceIDs).count == value.preferredHealthSourceIDs.count,

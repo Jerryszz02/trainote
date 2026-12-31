@@ -6,6 +6,8 @@ extension AnalysisPreferencesValue {
   /// Keep only user-authored selections when crossing the device boundary.
   var withoutHealthSamples: Self {
     var copy = self
+    copy.options.unlinkedWorkouts = []
+    copy.options.sourceByType = [:]
     copy.weightSelections.removeAll { $0.source.kind != .manual }
     return copy
   }

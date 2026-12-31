@@ -19,6 +19,7 @@ final class TrainingAdviceIntegrationTests: XCTestCase {
   {
     let container = try PersistenceController.makeContainer(inMemory: true)
     let repository = SwiftDataAnalysisRepository(container: container)
+    try repository.saveProfile(XCTUnwrap(AnalysisFixtures.input(.manualOnly).profile))
     let context = ModelContext(container)
     let routine = Routine(name: "上肢模板")
     routine.exercises = [
@@ -122,6 +123,7 @@ final class TrainingAdviceIntegrationTests: XCTestCase {
       recordController.evaluation?.candidates.first { $0.action == .keepPlan })
     var profile = try XCTUnwrap(AnalysisFixtures.input(.manualOnly).profile)
     profile.updatedAt = baseTime
+    profile.isAdultGeneralFitness = false
     try repository.saveProfile(profile)
     XCTAssertThrowsError(try recordController.adopt(actionID: recordCandidate.id)) {
       guard case TrainingAdviceAdoptionError.recordsChanged = $0 else {

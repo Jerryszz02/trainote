@@ -294,7 +294,8 @@ final class SwiftDataAnalysisRepository: AnalysisRepository {
       weights: weights,
       health: HealthValueMerge.summary(
         health, timeZone: timeZone,
-        preferredSources: manual.preferences.preferredHealthSourceIDs, localWorkouts: workouts),
+        preferredSources: manual.preferences.preferredHealthSourceIDs, localWorkouts: workouts,
+        options: manual.preferences.options),
       checkIns: RecoveryFeedback.records(manual.checkIns, window: window, asOf: asOf),
       goalHistory: manual.goalRevisions.sorted {
         $0.effectiveAt == $1.effectiveAt

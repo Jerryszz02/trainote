@@ -417,6 +417,7 @@ private struct WorkoutExerciseEditor: View {
 private struct StrengthSetRow: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var showOptions = false
+  @State private var confirmRemoval = false
   @Bindable var strengthSet: StrengthSet
   let mode: TrackingMode
   let onComplete: () -> Void
@@ -442,8 +443,14 @@ private struct StrengthSetRow: View {
         )
         .accessibilityIdentifier("strengthSet.complete.\(strengthSet.id.uuidString)")
         Spacer()
-        Button(role: .destructive, action: onDelete) {
+        Button(role: .destructive, action: {
+          if strengthSet.isCompleted { confirmRemoval = true } else { onDelete() }
+        }) {
           Image(systemName: "trash").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+        }
+        .confirmationDialog(L10n.text("analysis.deleteSet"), isPresented: $confirmRemoval, titleVisibility: .visible) {
+          Button(L10n.text("core.delete.set"), role: .destructive, action: onDelete)
+          Button(L10n.text("core.cancel"), role: .cancel) {}
         }
         .accessibilityLabel(L10n.text("core.delete.set")).buttonStyle(.borderless)
       }

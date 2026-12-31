@@ -363,3 +363,24 @@ final class TrendCalculatorTests: XCTestCase {
     XCTAssertGreaterThan(try XCTUnwrap(result.weeklyChangePercent), 0.15)
   }
 }
+
+extension TrendCalculatorTests {
+  func testSpecialPhaseExpiresAndPersonalMacrosRemainFeasible() throws {
+    var input = TrendTestData.input(cold: true)
+    let initial = try XCTUnwrap(calculator.calculate(input).proposal)
+    let phase = AnalysisOptions.Period(phase: .travel, start: TrendTestData.date(-2),
+      end: TrendTestData.date(2), pause: true)
+    input.preferences.options.periods = [phase]
+    XCTAssertEqual(try calculator.calculate(input).holdReason, .paused)
+    XCTAssertFalse(input.preferences.options.paused(at: phase.end))
+    input.preferences.options.periods[0].pause = false
+    input.preferences.options.proteinFactor = 1.5
+    input.preferences.options.fatFraction = 0.3
+    let revised = try XCTUnwrap(calculator.calculate(input).proposal)
+    XCTAssertEqual(revised.targets.protein, 105, accuracy: 0.001)
+    XCTAssertEqual(initial.targets.calories, revised.targets.calories)
+    XCTAssertEqual(revised.targets.fat * 9, revised.targets.calories * 0.3, accuracy: 0.01)
+    input.preferences.options.fatFraction = 0.8
+    XCTAssertNil(try calculator.calculate(input).proposal)
+  }
+}

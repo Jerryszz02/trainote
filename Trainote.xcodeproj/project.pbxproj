@@ -49,6 +49,7 @@
 		31171CF603B308054E7A30F1 /* NutritionGoalRevision.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4921E7C4B324727688526C2D /* NutritionGoalRevision.swift */; };
 		323AD5F27F14FEFA861FB1B3 /* FirstUseNoticeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCD5A168EA99DA2CCDE7704C /* FirstUseNoticeStore.swift */; };
 		3359EB29320B0F1CE335CF89 /* HealthValueMerge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DC5319C02727CE30DD73DA2 /* HealthValueMerge.swift */; };
+		FC62873480FC42DBAFC69248 /* AnalysisOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55AB69AF61A34155ABED569E /* AnalysisOptions.swift */; };
 		3647D268C134DA5DF36F38FE /* PreviewSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35DDE3ACB1FCD48A7B450933 /* PreviewSupport.swift */; };
 		3A4C49740E11590F688DF840 /* HealthReportsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43D85F9A153EAE1198E9CC98 /* HealthReportsView.swift */; };
 		3A914696E266BDB65C069B1D /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 9EDF35CB8FF02BBB6F42288B /* InfoPlist.xcstrings */; };
@@ -89,6 +90,7 @@
 		615B16602F9D21A50CDFFEB3 /* HealthOnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37DAE1460DADD1D337F54111 /* HealthOnboardingView.swift */; };
 		6162927A58B00E60607B6979 /* OnDeviceReportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5B9856E6C570064D2129159 /* OnDeviceReportTests.swift */; };
 		63E4003EB8440B32E659FADF /* TrendView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBB950EAB469D424828B02B2 /* TrendView.swift */; };
+		3BD117C81599463488787857 /* AnalysisSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B502C3FB02594862A91C7AD7 /* AnalysisSettings.swift */; };
 		63E745A9E9A8551D5C5001B1 /* WorkoutInsightsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A82EC74C5771FFC38A8A1322 /* WorkoutInsightsTests.swift */; };
 		65A9109792F29181F124C90F /* HealthQueryClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B61F7A0BD9581AF043ADAFEE /* HealthQueryClient.swift */; };
 		65A9E4B6BFEA7C2A45392BFE /* NutritionUpgradeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 056F26FE79427FD0EE47A2F5 /* NutritionUpgradeTests.swift */; };
@@ -264,6 +266,7 @@
 		2877E662BC6B709088E9E1A9 /* RoutineFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutineFactory.swift; sourceTree = "<group>"; };
 		29F29EB2BF274779B8513DA9 /* TrainoteLlama */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TrainoteLlama; path = Packages/TrainoteLlama; sourceTree = SOURCE_ROOT; };
 		2DC5319C02727CE30DD73DA2 /* HealthValueMerge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthValueMerge.swift; sourceTree = "<group>"; };
+		55AB69AF61A34155ABED569E /* AnalysisOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisOptions.swift; sourceTree = "<group>"; };
 		2EA77606EE1F6C3C9A4817BA /* AnalysisValues.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisValues.swift; sourceTree = "<group>"; };
 		2F306AA36471C8F4C5FBB88F /* LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE.txt; sourceTree = "<group>"; };
 		2FB2717BC2B862C038A5F956 /* RecommendationWorkoutFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecommendationWorkoutFactory.swift; sourceTree = "<group>"; };
@@ -383,6 +386,7 @@
 		CAE360D8B622F780230EC85C /* HealthSyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthSyncTests.swift; sourceTree = "<group>"; };
 		CB65D910D4929F63F1476E2D /* RecoverySystemic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecoverySystemic.swift; sourceTree = "<group>"; };
 		CBB950EAB469D424828B02B2 /* TrendView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrendView.swift; sourceTree = "<group>"; };
+		B502C3FB02594862A91C7AD7 /* AnalysisSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisSettings.swift; sourceTree = "<group>"; };
 		CCF9AC5FEBE90782D7367811 /* ReportPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportPolicy.swift; sourceTree = "<group>"; };
 		CE0309F9788DAC169F04BA0F /* TrendCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrendCalculator.swift; sourceTree = "<group>"; };
 		D23BDDAFC578ECB07369143C /* HealthHelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthHelpView.swift; sourceTree = "<group>"; };
@@ -834,6 +838,7 @@
 			children = (
 				8372BD34DD4629BFB9C7F23C /* TrendEntryForms.swift */,
 				CBB950EAB469D424828B02B2 /* TrendView.swift */,
+				B502C3FB02594862A91C7AD7 /* AnalysisSettings.swift */,
 				5B6813EE72BE6AC83EE02408 /* TrendViewModel.swift */,
 			);
 			path = Trends;
@@ -848,6 +853,7 @@
 				C150F1E9E69F927381172FFD /* HealthManualBackup.swift */,
 				B61F7A0BD9581AF043ADAFEE /* HealthQueryClient.swift */,
 				2DC5319C02727CE30DD73DA2 /* HealthValueMerge.swift */,
+				55AB69AF61A34155ABED569E /* AnalysisOptions.swift */,
 				16689BA5DB2B0972DE9C7AA5 /* LocalConsentStore.swift */,
 				EC16B45CC0B4B502EC6A2D3D /* LocalHealthStorage.swift */,
 				FC7F8230C9378705F0C30FB1 /* ManualRecordValidation.swift */,
@@ -1237,6 +1243,7 @@
 				3A4C49740E11590F688DF840 /* HealthReportsView.swift in Sources */,
 				FF7380DA1AA465A166F801F8 /* HealthTrendIntegration.swift in Sources */,
 				3359EB29320B0F1CE335CF89 /* HealthValueMerge.swift in Sources */,
+				FC62873480FC42DBAFC69248 /* AnalysisOptions.swift in Sources */,
 				9BEA2F8F67BF23DCF9847234 /* HealthValues.swift in Sources */,
 				138E96989EBF32425143243A /* L10n.swift in Sources */,
 				123E3355F4EB008CBB93FF86 /* LibraryView.swift in Sources */,
@@ -1290,6 +1297,7 @@
 				2194D424ABF21D519311A0C6 /* TrendGoalWorkflow.swift in Sources */,
 				725C1117BD1D15900886A1D6 /* TrendRules.swift in Sources */,
 				63E4003EB8440B32E659FADF /* TrendView.swift in Sources */,
+				3BD117C81599463488787857 /* AnalysisSettings.swift in Sources */,
 				246D1AF0CEBADF55D0E2785E /* TrendViewModel.swift in Sources */,
 				D18F44BA9C802F0AC34F3FC7 /* TrendWeightSeries.swift in Sources */,
 				07CA478A7FF15238B18452AE /* WeeklyReportView.swift in Sources */,

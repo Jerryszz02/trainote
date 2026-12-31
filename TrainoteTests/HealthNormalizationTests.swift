@@ -38,11 +38,13 @@ final class HealthNormalizationTests: XCTestCase {
     duplicate.id = AnalysisFixtures.id(605)
     duplicate.source = AnalysisFixtures.phone
     snapshot.samples += [workout, duplicate]
+    snapshot.statuses.removeAll { $0.type == .workout }
+    snapshot.statuses.append(.init(type: .workout, state: .samplesAvailable, queriedAt: AnalysisFixtures.asOf))
     let summary = HealthValueMerge.summary(
       snapshot, timeZone: TimeZone(secondsFromGMT: 0)!, preferredSources: [])
     XCTAssertEqual(summary.facts.filter { $0.metric == "heartRateVariabilitySDNN" }.count, 3)
-    XCTAssertEqual(summary.externalWorkouts.count, 2)
-    XCTAssertEqual(summary.externalWorkouts.first?.possibleDuplicateIDs.count, 1)
+    XCTAssertEqual(summary.externalWorkouts.count, 1)
+    XCTAssertEqual(summary.linkedWorkouts?.first?.possibleDuplicateIDs.count, 1)
     XCTAssertFalse(summary.facts.contains { $0.metric.contains("sets") })
   }
   func testCachedActivityDoesNotSumOverlappingDevicesAndFreshDoesNotFallbackToRaw() throws {
@@ -253,4 +255,46 @@ final class HealthNormalizationTests: XCTestCase {
     ).facts
   }
 
+}
+
+extension HealthNormalizationTests {
+  func testWatchLinksOnlyMatchingSessionsAndUnlinkPreservesRawSamples() {
+    let input = AnalysisFixtures.input(.complete)
+    var local = input.workouts[0]
+    local.isCompleted = true
+    local.endedAt = local.startedAt.addingTimeInterval(1800)
+    let sample = HealthSample(id: UUID(), type: .workout, start: local.startedAt,
+      end: local.endedAt!, value: 1800, unit: .seconds, source: AnalysisFixtures.watch,
+      workoutActivityCode: 50, exerciseName: "0025")
+    func link(_ rows: [HealthSample], _ excluded: [UUID] = []) -> [ExternalWorkoutSummary] {
+      WorkoutLinker.reconcile(rows, local: [local], preferred: [], unlinked: excluded)
+    }
+    XCTAssertEqual(link([sample,sample]).count, 1)
+    XCTAssertEqual(link([sample]).first?.linkedTo, local.id)
+    XCTAssertEqual(link([sample]).first?.matchedExerciseID, "0025")
+    XCTAssertNil(link([sample], [sample.id]).first?.linkedTo)
+    var next = sample
+    next.id = UUID()
+    next.start = sample.end
+    next.end = sample.end.addingTimeInterval(1800)
+    XCTAssertNil(link([next]).first?.linkedTo)
+    next = sample
+    next.workoutActivityCode = 37
+    next.exerciseName = nil
+    XCTAssertNil(link([next]).first?.linkedTo)
+  }
+
+  func testPerTypePreferenceAndDeviceOnlySelections() {
+    var prefs = AnalysisPreferencesValue()
+    prefs.options.sourceByType["steps"] = AnalysisFixtures.phone.bundleIdentifier
+    prefs.options.unlinkedWorkouts = [UUID()]
+    XCTAssertTrue(prefs.preferred(.sleep).isEmpty)
+    XCTAssertEqual(prefs.preferred(.steps), [AnalysisFixtures.phone.bundleIdentifier])
+    XCTAssertNil(prefs.withoutHealthSamples.analysisOptions)
+    var snapshot = AnalysisFixtures.health(.duplicateHealthSources)
+    snapshot.isFresh = false
+    snapshot.statuses = [.init(type: .steps, state: .failed, queriedAt: snapshot.fetchedAt)]
+    XCTAssertFalse(HealthValueMerge.summary(snapshot, timeZone: .gmt, preferredSources: [],
+      options: prefs.options).facts.contains { $0.metric == "steps" })
+  }
 }

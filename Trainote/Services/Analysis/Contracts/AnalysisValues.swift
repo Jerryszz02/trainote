@@ -153,6 +153,7 @@ struct AnalysisPreferencesValue: Codable, Equatable, Sendable {
   var checkInPromptsEnabled: Bool = false
   var lastCheckInPromptDate: String? = nil
   var weeklyReviewEnabled: Bool = true
+  var analysisOptions: AnalysisOptions? = nil
 }
 struct AnalysisSet: Codable, Equatable, Identifiable, Sendable {
   var id: UUID

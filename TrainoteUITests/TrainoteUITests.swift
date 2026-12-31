@@ -468,7 +468,7 @@ enum UITestTextInput {
       }
       // A second tap on an already focused empty field opens AutoFill's editing menu.
       // Reacquire focus only when scrolling actually moved this form row.
-      if didScroll {
+      if didScroll && field.isHittable && field.frame.maxY < keyboard.frame.minY - 60 {
         field.tap()
       }
     }

@@ -37,10 +37,19 @@ enum HealthValueMerge {
 
   static func summary(
     _ snapshot: HealthDataSnapshot, timeZone: TimeZone,
-    preferredSources: [String], localWorkouts: [AnalysisWorkout] = []
+    preferredSources: [String], localWorkouts: [AnalysisWorkout] = [],
+    options: AnalysisOptions = .init()
   ) -> HealthSummary {
-    let samples = snapshot.samples.sorted { $0.id.uuidString < $1.id.uuidString }
-    var facts = snapshot.activityFacts
+    func priority(_ type: HealthDataType) -> [String] {
+      options.sourceByType[type.rawValue].map { [$0] } ?? preferredSources
+    }
+    let unavailable = Set(snapshot.statuses.filter {
+      [.failed, .disconnected, .unavailable, .noSamples].contains($0.state)
+    }.map(\.type))
+    let samples = snapshot.samples.filter { !unavailable.contains($0.type) }.sorted { $0.id.uuidString < $1.id.uuidString }
+    var facts = snapshot.activityFacts.filter { fact in
+      !unavailable.contains { $0.rawValue == fact.metric }
+    }
     let sleep = samples.filter { $0.type == .sleep && $0.sleepStage?.isAsleep == true }
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = timeZone
@@ -49,7 +58,7 @@ enum HealthValueMerge {
       sleep, window: snapshot.window, calendar: calendar, grouping: .sleepNight)
     for night in nights.keys.sorted() {
       let all = nights[night]!
-      let selected = selectSource(all, preferred: preferredSources)
+      let selected = selectSource(all, preferred: priority(.sleep))
       guard let first = selected.first else { continue }
       let intervals = selected.map { AnalysisWindow(start: $0.start, end: $0.end) }
       let duration = unionDuration(intervals)
@@ -91,7 +100,7 @@ enum HealthValueMerge {
           samples.filter { $0.type == type }, window: snapshot.window,
           calendar: calendar, grouping: .activityDay)
         for day in groups.keys.sorted() {
-          let chosen = selectSource(groups[day]!, preferred: preferredSources)
+          let chosen = selectSource(groups[day]!, preferred: priority(type))
           let total = nonOverlappingActivity(chosen)
           var fact = makeFact(
             metric: type.rawValue, suffix: day, value: total,
@@ -106,25 +115,13 @@ enum HealthValueMerge {
       }
     }
     let external = samples.filter { $0.type == .workout }
-    let workouts = external.map { sample in
-      let duplicates =
-        external.filter {
-          $0.id != sample.id && $0.workoutActivityCode == sample.workoutActivityCode
-            && abs($0.start.timeIntervalSince(sample.start)) <= 300
-            && abs($0.end.timeIntervalSince(sample.end)) <= 300
-        }.map(\.id)
-        + localWorkouts.filter {
-          abs($0.startedAt.timeIntervalSince(sample.start)) <= 300
-            && abs(($0.endedAt ?? $0.startedAt).timeIntervalSince(sample.end)) <= 300
-        }.map(\.id)
-      return ExternalWorkoutSummary(
-        id: sample.id, start: sample.start, end: sample.end,
-        activityCode: sample.workoutActivityCode, source: sample.source.dataSource,
-        possibleDuplicateIDs: duplicates.sorted { $0.uuidString < $1.uuidString })
-    }
+    let workouts = WorkoutLinker.reconcile(external, local: localWorkouts,
+      preferred: priority(.workout), unlinked: options.unlinkedWorkouts)
+    let linked = workouts.filter { $0.linkedTo != nil }
     return .init(
       window: snapshot.window, facts: facts.sorted { $0.id < $1.id },
-      externalWorkouts: workouts,
+      externalWorkouts: workouts.filter { $0.linkedTo == nil },
+      linkedWorkouts: linked.isEmpty ? nil : linked,
       statuses: snapshot.statuses.sorted { $0.type.rawValue < $1.type.rawValue })
   }
 

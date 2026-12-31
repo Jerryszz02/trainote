@@ -146,7 +146,7 @@ final class HealthDataService: HealthDataProviding {
       return .disconnected(window: window, asOf: clock())
     }
     let lease = try healthLease()
-    let preferred = try preferences().preferredHealthSourceIDs
+    let preferred = try preferences()
     var samples: [HealthSample] = []
     var statuses: [HealthReadStatus] = []
     var activityFacts: [MetricFact] = []
@@ -158,7 +158,7 @@ final class HealthDataService: HealthDataProviding {
         if type == .steps || type == .activeEnergy {
           var facts = try await client.activityFacts(
             type: type, window: window, timeZone: timeZone,
-            preferredSources: preferred)
+            preferredSources: preferred.preferred(type))
           guard processingAllowed, epoch == requestEpoch else { throw AnalysisFailure.cancelled }
           try consent.validate(lease)
           for index in facts.indices {

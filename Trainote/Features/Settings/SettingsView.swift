@@ -257,6 +257,7 @@ struct NutritionGoalEditor: View {
   @State private var loadedExistingGoal = false
   @State private var saved = false
   @State private var saveError: L10n.Message?
+  @State private var askEligibility = false
   @State private var staleTarget = false
 
   private var isValid: Bool {
@@ -268,6 +269,17 @@ struct NutritionGoalEditor: View {
 
   var body: some View {
     Form {
+      if askEligibility {
+        Section {
+          Picker(L10n.text("health.trendentryforms.eligibility.for.general.suggestions.99a3db"),
+                 selection: $editing.initialEligibility) {
+            Text(L10n.text("health.trendentryforms.not.confirmed.yet.0cb1a6")).tag(Optional<Bool>.none)
+            Text(L10n.text("health.trendentryforms.adult.everyday.fitness.with.no.special.705c61")).tag(Optional(true))
+            Text(L10n.text("health.trendentryforms.special.needs.or.unsure.d580ef")).tag(Optional(false))
+          }
+          Text(L10n.text("analysis.factsOnly")).font(.footnote)
+        }
+      }
       Section(L10n.text("settings.dailyTargets")) {
         nutrientField(L10n.text("settings.calories"), value: $editing.targets.calories, unit: "kcal", identifier: "goal.卡路里")
         nutrientField(L10n.text("settings.carbs"), value: $editing.targets.carbohydrates, unit: "g", identifier: "goal.碳水")
@@ -332,6 +344,9 @@ struct NutritionGoalEditor: View {
   private func loadLatestGoal() {
     do {
       try editing.load(from: foundation.repository)
+      editing.initialEligibility = nil
+      let records = try foundation.repository.manualRecords()
+      askEligibility = editing.expectedState?.currentGoal == nil && !records.profiles.contains { $0.isActive }
       saved = false
       saveError = nil
     } catch {
@@ -343,6 +358,7 @@ struct NutritionGoalEditor: View {
     guard isValid else { return }
     do {
       try editing.save(to: foundation.repository)
+      askEligibility = false
       saved = true
     } catch GoalRevisionConflict.staleState {
       saved = false

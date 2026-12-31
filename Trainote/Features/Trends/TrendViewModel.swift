@@ -5,6 +5,7 @@ import Observation
 @MainActor
 @Observable
 final class TrendViewModel {
+  private(set) var availableSources: [HealthDataType: [HealthSource]] = [:]
   private(set) var input: AnalysisInput?
   private(set) var result: TrendResult?
   private(set) var goalState: GoalRevisionState?
@@ -112,6 +113,11 @@ final class TrendViewModel {
       end: asOf.addingTimeInterval(0.001))
     let snapshot =
       try health?.localSnapshot(window: window) ?? .disconnected(window: window, asOf: asOf)
+    availableSources = Dictionary(grouping: snapshot.samples, by: \.type).mapValues { samples in
+      Dictionary(grouping: samples, by: { $0.source.bundleIdentifier }).compactMap {
+        $0.value.first?.source
+      }.sorted { $0.bundleIdentifier < $1.bundleIdentifier }
+    }
     let freshInput = try repository.analysisInput(
       asOf: asOf, window: window, timeZone: zone, health: snapshot)
     let freshResult = try calculator.calculate(freshInput)
@@ -202,6 +208,7 @@ final class TrendViewModel {
       let key = cal.key(date)
       guard key <= cal.key(now()) else { throw AnalysisFailure.invalidInput }
       let day = try nutrition(on: date, calendar: cal)
+      guard day?.has(.calories) != false else { throw AnalysisFailure.invalidInput }
       let fingerprint = try day?.logFingerprint ?? AnalysisFingerprint.foodLogs([])
       let old = try repository.manualRecords().dietCompleteness.first {
         $0.localDate == key && $0.timeZoneIdentifier == timeZone().identifier
@@ -213,6 +220,14 @@ final class TrendViewModel {
           foodLogFingerprint: fingerprint))
     }
   }
+  func saveOptions(_ options: AnalysisOptions) -> Bool {
+    mutate {
+      var preferences = try repository.manualRecords().preferences
+      preferences.options = options
+      try repository.savePreferences(preferences)
+    }
+  }
+
   func setMode(_ mode: GoalMode) {
     mutate {
       var preferences = try repository.manualRecords().preferences

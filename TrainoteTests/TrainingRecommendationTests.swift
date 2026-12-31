@@ -281,3 +281,19 @@ final class TrainingRecommendationTests: XCTestCase {
       fact.dependencies.contains(.init(kind: .manualRecord, id: feedback.id.uuidString)))
   }
 }
+
+extension TrainingRecommendationTests {
+  func testEligibilityAppliesToTrainingAndReportsEvenWithReadyPlan() throws {
+    var value = input
+    for eligible in [nil, false] as [Bool?] {
+      value.profile?.isAdultGeneralFitness = eligible
+      let result = try evaluate(input: value)
+      XCTAssertTrue(result.candidates.isEmpty)
+      XCTAssertTrue(result.plansByAction.isEmpty)
+      XCTAssertFalse(result.facts.isEmpty)
+    }
+    value.profile?.isAdultGeneralFitness = true
+    value.profile?.ageYears = 16
+    XCTAssertTrue(try evaluate(input: value).candidates.isEmpty)
+  }
+}

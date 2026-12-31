@@ -42,5 +42,129 @@
   "analysis.deleteSet": {
     "en": "Delete this completed set?",
     "zh-Hans": "删除这组已完成的训练？"
+  },
+  "analysis.settings": {
+    "en": "Measurements, phases and sources",
+    "zh-Hans": "围度、特殊阶段与来源"
+  },
+  "analysis.measurements": {
+    "en": "Body measurements",
+    "zh-Hans": "身体测量"
+  },
+  "analysis.waist": {
+    "en": "Waist (cm)",
+    "zh-Hans": "腰围（厘米）"
+  },
+  "analysis.fat": {
+    "en": "Body fat (%)",
+    "zh-Hans": "体脂率（%）"
+  },
+  "analysis.addMeasurement": {
+    "en": "Add a measurement",
+    "zh-Hans": "补录测量"
+  },
+  "analysis.phases": {
+    "en": "Special phases",
+    "zh-Hans": "特殊阶段"
+  },
+  "analysis.start": {
+    "en": "First day",
+    "zh-Hans": "开始日期"
+  },
+  "analysis.resume": {
+    "en": "First day after this phase",
+    "zh-Hans": "阶段结束后的第一天"
+  },
+  "analysis.pause": {
+    "en": "Pause automatic adjustments",
+    "zh-Hans": "暂停自动调整"
+  },
+  "analysis.addPhase": {
+    "en": "Add a phase",
+    "zh-Hans": "添加阶段"
+  },
+  "analysis.macros": {
+    "en": "Advanced nutrition preferences",
+    "zh-Hans": "高级营养偏好"
+  },
+  "analysis.proteinFactor": {
+    "en": "Protein (g/kg)",
+    "zh-Hans": "蛋白质（克/公斤）"
+  },
+  "analysis.fatShare": {
+    "en": "Fat share of energy",
+    "zh-Hans": "脂肪供能比例"
+  },
+  "analysis.preview": {
+    "en": "Preview at current energy · carbs %@ g, protein %@ g, fat %@ g",
+    "zh-Hans": "按当前热量预览 · 碳水 %@ 克、蛋白质 %@ 克、脂肪 %@ 克"
+  },
+  "analysis.noPreview": {
+    "en": "No feasible preview for the current profile, weight and goal.",
+    "zh-Hans": "根据当前资料、体重和目标，暂时无法生成可行的分配预览。"
+  },
+  "analysis.reset": {
+    "en": "Restore defaults",
+    "zh-Hans": "恢复默认"
+  },
+  "analysis.confirm": {
+    "en": "Save these changes? Past nutrition targets stay unchanged.",
+    "zh-Hans": "保存修改？过去的营养目标保持不变。"
+  },
+  "analysis.sources": {
+    "en": "Preferred health sources",
+    "zh-Hans": "健康来源优先级"
+  },
+  "analysis.default": {
+    "en": "Automatic",
+    "zh-Hans": "自动选择"
+  },
+  "analysis.linked": {
+    "en": "Count matching workouts together",
+    "zh-Hans": "合并统计相同训练"
+  },
+  "analysis.weeklyRate": {
+    "en": "Weekly weight change %@%%",
+    "zh-Hans": "每周体重变化 %@%%"
+  },
+  "phase.travel": {
+    "en": "Travel",
+    "zh-Hans": "旅行"
+  },
+  "phase.illness": {
+    "en": "Illness",
+    "zh-Hans": "生病"
+  },
+  "phase.period": {
+    "en": "Menstrual period",
+    "zh-Hans": "经期"
+  },
+  "phase.creatine": {
+    "en": "Starting creatine",
+    "zh-Hans": "开始补充肌酸"
+  },
+  "source.steps": {
+    "en": "Steps",
+    "zh-Hans": "步数"
+  },
+  "source.activeEnergy": {
+    "en": "Active energy",
+    "zh-Hans": "活动能量"
+  },
+  "source.sleep": {
+    "en": "Sleep",
+    "zh-Hans": "睡眠"
+  },
+  "source.restingHeartRate": {
+    "en": "Resting heart rate",
+    "zh-Hans": "静息心率"
+  },
+  "source.heartRateVariabilitySDNN": {
+    "en": "Heart rate variability",
+    "zh-Hans": "心率变异性"
+  },
+  "source.workout": {
+    "en": "Workouts",
+    "zh-Hans": "训练"
   }
 }

@@ -41,6 +41,7 @@ struct TrendView: View {
       dietSection
       goalSection
       historySection
+      NavigationLink(L10n.text("analysis.settings")) { AnalysisSettings(model: model) }
       Section {
         Button(L10n.text("health.trendview.body.details.and.goal.direction.ad25de")) { showProfile = true }
           .accessibilityIdentifier("trend.profile")
@@ -212,12 +213,12 @@ struct TrendView: View {
         selection: Binding(
           get: { model.input?.preferences.goalMode ?? .manual },
           set: {
-            if $0 == .automatic { showAutomaticConfirmation = true } else { model.setMode($0) }
+            if $0 == .automatic { showAutomaticConfirmation = model.input?.allowsPersonalAdvice == true } else { model.setMode($0) }
           })
       ) {
         Text(L10n.text("health.trendview.manual.2a4a4d")).tag(GoalMode.manual)
         Text(L10n.text("health.trendview.suggest.then.adopt.da8750")).tag(GoalMode.suggested)
-        Text(L10n.text("health.trendview.adopt.automatically.each.week.4096e5")).tag(GoalMode.automatic)
+        Text(L10n.text("health.trendview.adopt.automatically.each.week.4096e5")).tag(GoalMode.automatic).disabled(model.input?.allowsPersonalAdvice != true)
       }.accessibilityIdentifier("trend.goalMode")
       if let current = model.input?.currentManualTargets {
         targetRows(current, prefix: L10n.text("health.trendview.current.25e74d"))
