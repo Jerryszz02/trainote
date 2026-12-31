@@ -17,6 +17,29 @@ Mac M5 Max, 2027-01-01. Absolute errors use the original label. P95 is nearest-r
 | Single | 8 | 70.84 | 44.55 | 170.91 | +17.49 | 3 | 71.56 | 19.41 | 5.53 / 7.15 / 4.50 |
 | Mixed | 16 | 35.94 | 18.16 | 90.39 | −1.20 | 0 | 37.83 | 39.18 | 5.20 / 3.92 / 1.33 |
 
+For the 24 ungated images, loading the models took 400.16 ms and the first prediction took 192.80 ms. Subsequent predictions had a median of 21.69 ms and P95 of 23.60 ms. Peak resident memory was 447,889,408 bytes. These are Mac process measurements.
+
 Against macro-derived reference energy, MAE was 51.94 kcal. The experimental Vision food screen plus output checks accepted 19/24, rejected the additional empty plate and missed five real dishes. The gated process peaked at 484,655,104 resident bytes for this run. Food-101's top labels matched zero of the current 45 database entries on the same 24 plates. There is no paired estimate of its calorie error. This blocks a model choice. Neither the selected thresholds nor the model have been validated on handheld phone photos, packaging, everyday Chinese meals or diverse non-food scenes. Keep failed cases in future comparisons.
 
 The text library uses [USDA FoodData Central SR Legacy April 2018](https://fdc.nal.usda.gov/download-datasets/), public domain. FDC IDs are retained next to nutrient amounts. Portions are editable defaults, independent of USDA recommendations.
+
+## Isolated simulator check
+
+Use a fresh simulator and a separate derived data folder for this opt-in test. Keep the original PNGs and model packages outside the checkout. Set `ID` to that simulator, `DD` to its scratch build folder, and `TRIAL` and `BLIND` as above. The simulator uses the CPU for Vision and Core ML. Build and install only the disposable test bundle.
+
+```sh
+run_plate_test() {
+  xcodebuild -project Trainote.xcodeproj -scheme Trainote \
+    -destination "platform=iOS Simulator,id=$ID" -derivedDataPath "$DD" \
+    -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO "$@"
+}
+run_plate_test build-for-testing
+APP="$DD/Build/Products/Debug-iphonesimulator/Trainote.app"
+cp -R "$TRIAL/dpf/compiled/DepthAnythingV2SmallF16P6.mlmodelc" "$TRIAL/dpf/compiled/DPFNutritionRGBDepth.mlmodelc" "$APP/"
+mkdir "$APP/probe-plates"
+cp "$BLIND"/samples/*.png "$APP/probe-plates/"
+cp "$TRIAL/dpf/samples/dish_1557861216.png" "$APP/probe-empty.png"
+run_plate_test -only-testing:TrainoteTests/NutritionUpgradeTests/testPhotoMealCreatesOneEditableSnapshotAndCanBeUndone test-without-building
+```
+
+On 2027-01-01 the opt-in end-to-end assertion **failed** on iOS 26.4.1 and 27.3 simulators. Both rejected the empty plate and all 24 real meals. A second pass on 27.3, running just the nutritional prediction for labelled plates, yielded 24 outputs with 50.62 kcal MAE, 42.57 median absolute error, +7.89 bias and three errors over 100 kcal. These diagnostic predictions never create a log entry. The app still requires the food screen. The ordinary build tests the edit and undo flow with a synthetic estimate and does not count as visual validation. Keep the detector and the model outside release until the failures, device validation, paired baseline and license review are resolved.
