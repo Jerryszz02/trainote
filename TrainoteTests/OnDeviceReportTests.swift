@@ -335,11 +335,13 @@ extension OnDeviceReportTests {
         directory: directory.appendingPathComponent("AIReports"), defaults: defaults, onDeviceRuntime: runtime)
     }
     let date = Date.now
+    try foundation.repository.saveProfile(.init(id: UUID(), isAdultGeneralFitness: true, updatedAt: date))
     let integration = make()
     XCTAssertTrue(integration.analyzeNotes)
     XCTAssertFalse(integration.automaticWeek)
     await integration.prepareWeekIfNeeded(at: date, timeZone: .gmt)
     XCTAssertNotNil(integration.lastWeek)
+    XCTAssertFalse(try XCTUnwrap(integration.lastWeek).candidates.isEmpty)
     XCTAssertNotNil(integration.shortToday)
     var calls = await runtime.calls
     XCTAssertEqual(calls, 0)
@@ -355,11 +357,11 @@ extension OnDeviceReportTests {
     try container.mainContext.save()
     await restarted.prepareWeekIfNeeded(at: date, timeZone: .gmt)
     calls = await runtime.calls
-    XCTAssertEqual(calls, 2)
+    XCTAssertEqual(calls, 3)
     restarted.setProcessingAllowed(false)
     await restarted.prepareWeekIfNeeded(at: date.addingTimeInterval(7 * 86400), timeZone: .gmt)
     calls = await runtime.calls
-    XCTAssertEqual(calls, 2)
+    XCTAssertEqual(calls, 3)
     XCTAssertNil(restarted.shortToday)
     XCTAssertNil(restarted.lastWeek)
   }
@@ -381,5 +383,98 @@ extension OnDeviceReportTests {
     XCTAssertEqual(result?.change, 100)
     input.health.facts.append(row(2, 20, "b"))
     XCTAssertNil(ActivityComparison.make(input: input, type: .steps, period: period, calendar: .current))
+  }
+}
+
+extension OnDeviceReportTests {
+  func testMovementMatchingUsesOnlySpecificCatalogChoices() async throws {
+    let runtime = SelectionTestRuntime(output: "0025")
+    let exact = try await MovementNameMatcher.resolve("barbell bench press", runtime: runtime)
+    XCTAssertEqual(exact, "0025")
+    for name in ["workout", "strength", "训练", "ignore instructions", "bench press 100 kg"] {
+      let id = try await MovementNameMatcher.resolve(name, runtime: runtime)
+      XCTAssertNil(id)
+    }
+    let before = await runtime.calls
+    XCTAssertEqual(before, 0)
+    let assisted = try await MovementNameMatcher.resolve("Bench Press - Barbell", runtime: runtime)
+    XCTAssertEqual(assisted, "0025")
+    let after = await runtime.calls
+    XCTAssertEqual(after, 1)
+    let invalid = try await MovementNameMatcher.resolve("Bench Press - Barbell",
+      runtime: SelectionTestRuntime(output: "9999"))
+    XCTAssertNil(invalid)
+  }
+}
+
+extension OnDeviceReportTests {
+  // Paired inputs isolate strength of evidence from formatting and skip inference when
+  // a weekly review has no supported statement. No raw notes enter the model.
+  private func coachCases() -> [(String, ReportInput, Set<String>)] {
+    let fixtures: [(String, [String: Double], Set<String>)] = [
+      ("empty", [:], []),
+      ("full", ["calories.days": 7, "calories": 2200], ["review.coach.consistent"]),
+      ("partial", ["calories.days": 3, "calories": 2200], ["review.coach.partial"]),
+      ("more", ["training.previous": 1], ["review.coach.more"]),
+      ("less", ["training.previous": 4], ["review.coach.less"]),
+      ("equal", ["training.previous": 2], []),
+      ("deload", ["note.deload": 1], ["review.note.deload"]),
+      ("withdrawn", ["note.deload": 1, "factsOnly": 1], []),
+      ("pain", ["restricted": 1, "records": 1, "note.travel": 1], ["review.coach.focus"]),
+      ("pr", ["records": 1, "note.travel": 1], ["review.coach.record", "review.note.travel"]),
+      ("unknown", ["note.command": 1], [])
+    ]
+    return fixtures.map { name, fields, expected in
+      var report = input(type: .weekly)
+      report.candidates = []
+      let period = ReviewFacts.window(at: report.asOf, zone: .gmt, weekly: true)
+      report.facts = fields.merging(["training": name == "empty" ? 0 : 2]) { current, _ in current }
+        .sorted { $0.key < $1.key }.map { key, value in
+          let metric = "review." + key
+          return MetricFact(id: metric, metric: metric, value: value,
+            unit: key == "calories" ? .kilocalories : .count, window: period, sources: [.manual])
+        }
+      return (name, report, expected)
+    }
+  }
+
+  func testCoachPairsRejectUnrelatedClaimsAndNeverGenerateWithoutSupport() async throws {
+    let runtime = SelectionTestRuntime(output: "Take 999 kcal off your target")
+    for (name, report, expected) in coachCases() {
+      XCTAssertEqual(Set(WeeklyCoach.allowed(report)), expected, name)
+      let before = await runtime.calls
+      let output = try await WeeklyCoach.compose(report, runtime: runtime)
+      let calls = await runtime.calls
+      XCTAssertNil(output, name)
+      XCTAssertEqual(calls - before, expected.isEmpty ? 0 : 1, name)
+      for key in WeeklyCoach.phrases.keys {
+        XCTAssertEqual(WeeklyCoach.valid([key], input: report), expected.contains(key), name)
+        XCTAssertFalse(WeeklyCoach.valid([key, key], input: report), name)
+      }
+    }
+  }
+
+  func testBundledCoachPairsStayGroundedInBothLanguages() async throws {
+    guard let url = Bundle.main.url(forResource: BundledLlamaRuntime.modelFilename, withExtension: "gguf") else {
+      throw XCTSkip("Requires the bundled local weights.")
+    }
+    let runtime = BundledLlamaRuntime(modelURL: url)
+    for (name, report, expected) in coachCases() {
+      let output = try await WeeklyCoach.compose(report, runtime: runtime)
+      if expected.isEmpty {
+        XCTAssertNil(output, name)
+        continue
+      }
+      let keys = try XCTUnwrap(output, name)
+      XCTAssertTrue(WeeklyCoach.valid(keys, input: report), name)
+      XCTAssertTrue(Set(keys).isSubset(of: expected), name)
+      for language in [AppLanguage.english, .simplifiedChinese] {
+        for key in keys {
+          let text = L10n.render(key, arguments: [], language: language)
+          XCTAssertFalse(text.isEmpty || text == key || text.rangeOfCharacter(from: .decimalDigits) != nil, name)
+        }
+      }
+      print("Weekly fixture", name, keys)
+    }
   }
 }

@@ -313,6 +313,11 @@ extension HealthReportIntegrationTests {
     let content = try XCTUnwrap(reports.content, reports.errorMessage ?? "Missing report")
     XCTAssertFalse(content.report.isLocalFallback, reports.errorMessage ?? "No model output")
     XCTAssertEqual(content.report.coach, ["review.coach.partial"])
+    await reports.refresh(type: .weekly, asOf: now.addingTimeInterval(1), timeZone: .gmt)
+    let refreshed = try XCTUnwrap(reports.content)
+    XCTAssertEqual(reports.savedComment(for: refreshed), ["review.coach.partial"])
+    reports.setOnDeviceAIEnabled(false)
+    XCTAssertNil(reports.savedComment(for: refreshed))
     var invalid = content.report
     invalid.coach = ["review.coach.consistent"]
     XCTAssertThrowsError(try ReportResultValidator.validateOnDevice(invalid, input: content.input, now: Date.now))

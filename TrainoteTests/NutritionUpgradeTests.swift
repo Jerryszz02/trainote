@@ -458,12 +458,15 @@ extension NutritionUpgradeTests {
     reopened.edit(.protein, value: 0)
     XCTAssertEqual(reopened.totals.calories, 650)
     let source = try PersistenceController.makeContainer(inMemory: true)
-    source.mainContext.insert(reopened.makeEntry(loggedAt: .now, mealType: .dinner))
+    let edited = reopened.makeEntry(loggedAt: .now, mealType: .dinner)
+    edited.notes = "晚餐较晚"
+    source.mainContext.insert(edited)
     try source.mainContext.save()
     let data = try BackupArchiveService.export(context: source.mainContext)
     let destination = try PersistenceController.makeContainer(inMemory: true)
     _ = try BackupArchiveService.importData(data, into: destination)
     let row = try XCTUnwrap(destination.mainContext.fetch(FetchDescriptor<FoodLogEntry>()).first)
+    XCTAssertEqual(row.notes, "晚餐较晚")
     XCTAssertEqual(row.recorded(.calories), 650)
     XCTAssertEqual(row.recorded(.protein), 0)
     XCTAssertNil(row.recorded(.fat))
@@ -487,6 +490,8 @@ extension NutritionUpgradeTests {
     let preset = FoodPreset(name: "米饭", caloriesPerServing: 333, carbohydratesPerServing: 0,
                             proteinPerServing: 0, fatPerServing: 0)
     XCTAssertEqual(FoodLookup.resolve("米饭", presets: [preset])?.totals.calories, 333)
+    XCTAssertEqual(FoodLookup.resolve("米饭 250克", presets: [preset])?.amount, 250)
+    XCTAssertNil(FoodLookup.resolve("米饭1碗2份"))
     for food in FoodLookup.foods {
       XCTAssertTrue(try XCTUnwrap(FoodLookup.resolve(food.aliases[0])).isValid)
     }
@@ -505,5 +510,56 @@ extension NutritionUpgradeTests {
     XCTAssertNil(week.averageProtein)
     XCTAssertNil(WeeklySummary(date: date, workouts: [], food: [row, unknown]).averageCalories)
     XCTAssertNotEqual(try AnalysisFingerprint.foodLogs([row]), try AnalysisFingerprint.foodLogs([unknown]))
+  }
+}
+
+extension NutritionUpgradeTests {
+  @MainActor
+  func testPhotoMealCreatesOneEditableSnapshotAndCanBeUndone() throws {
+    let container = try PersistenceController.makeContainer(inMemory: true)
+    let context = ModelContext(container)
+    var estimate = PlateEstimator.Estimate(grams: 250, carbs: 50, protein: 30, fat: 10)
+    XCTAssertEqual(try estimate.entry(at: .now).calories, 410)
+    #if DEBUG
+    // Only the isolated evaluation app has these public fixtures and local compiled weights.
+    if let directory = PlateEstimator.directory,
+      let folder = Bundle.main.url(forResource: "probe-plates", withExtension: nil),
+      let empty = Bundle.main.url(forResource: "probe-empty", withExtension: "png") {
+      let estimator = try PlateEstimator(directory: directory)
+      XCTAssertThrowsError(try estimator.estimate(data: Data([0, 1, 2])))
+      XCTAssertThrowsError(try estimator.estimate(data: Data(contentsOf: empty)))
+      let images = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+        .filter { $0.pathExtension == "png" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+      XCTAssertEqual(images.count, 24)
+      var accepted = 0
+      for image in images {
+        do {
+          estimate = try estimator.estimate(data: Data(contentsOf: image))
+          let kcal = try estimate.entry(at: .now).calories
+          print("Public meal probe", image.lastPathComponent, kcal)
+          XCTAssertTrue(kcal.isFinite && kcal > 0)
+          accepted += 1
+        } catch PlateEstimator.Failure.noFood {
+          // Measure prediction error independently. Rejected photos never create entries.
+          let reference = try estimator.evaluateLabelledPlate(data: Data(contentsOf: image))
+          let kcal = NutritionMath.calories(
+            carbohydrates: reference.carbs, protein: reference.protein, fat: reference.fat)
+          print("Public meal probe", image.lastPathComponent, "rejected", kcal)
+        }
+      }
+      XCTAssertGreaterThan(accepted, 0, "No end-to-end meal estimate")
+    }
+    #endif
+    let entry = try estimate.entry(at: .now)
+    context.insert(entry)
+    try context.save()
+    XCTAssertEqual(try context.fetchCount(FetchDescriptor<FoodLogEntry>()), 1)
+    var draft = FoodNutritionDraft.fromEntry(entry)
+    XCTAssertEqual(draft.totals.calories, entry.calories, accuracy: 0.01)
+    draft.edit(.calories, value: 650, total: true)
+    XCTAssertEqual(draft.totals.calories, 650, accuracy: 0.01)
+    context.delete(entry)
+    try context.save()
+    XCTAssertEqual(try context.fetchCount(FetchDescriptor<FoodLogEntry>()), 0)
   }
 }

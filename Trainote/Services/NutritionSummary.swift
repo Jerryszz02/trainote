@@ -80,7 +80,7 @@ struct DailyNutritionSummary {
   }
 
   init(entries: [FoodLogEntry], historicalValues: NutritionValues?) {
-    coverage = .common(entries)
+    coverage = entries.isEmpty ? .init() : .common(entries)
     consumed = NutritionMath.totals(of: entries)
     goal = historicalValues
   }

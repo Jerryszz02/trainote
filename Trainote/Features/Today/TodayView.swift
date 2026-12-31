@@ -319,7 +319,7 @@ private struct NutrientProgressCard: View {
         .font(.caption)
         .foregroundStyle(remaining >= 0 ? Color.secondary : Color.orange)
       } else {
-        Text(summary.coverage.has(nutrient) ? L10n.text("core.no.goal.set.yet") : L10n.text("core.nutrition.not.recorded"))
+        Text(summary.coverage.has(nutrient) ? L10n.text("core.no.goal.set.yet") : missingText)
           .font(.caption)
           .foregroundStyle(.secondary)
       }
@@ -335,8 +335,14 @@ private struct NutrientProgressCard: View {
     (summary.displayedRemaining(for: nutrient) ?? 0) < 0
   }
 
+  private var missingText: String {
+    guard let target else { return L10n.text("core.nutrition.not.recorded") }
+    let number = target.rounded().formatted(.number.precision(.fractionLength(0)).locale(L10n.locale))
+    return L10n.text("food.unknownWithTarget", number)
+  }
+
   private var accessibilityText: String {
-    guard summary.coverage.has(nutrient) else { return nutrient.title + " · " + L10n.text("core.nutrition.not.recorded") }
+    guard summary.coverage.has(nutrient) else { return nutrient.title + " · " + missingText }
     if let target, let remaining = summary.displayedRemaining(for: nutrient) {
       return
         L10n.text("core.consumed.goal" , String(describing: nutrient.title), String(describing: consumed.rounded().formatted(.number.precision(.fractionLength(0)).locale(L10n.locale))), String(describing: nutrient.unit), String(describing: target.rounded().formatted(.number.precision(.fractionLength(0)).locale(L10n.locale))), String(describing: remaining >= 0 ? L10n.text("core.remaining.word") : L10n.text("core.over.word")), String(describing: abs(remaining).formatted(.number.precision(.fractionLength(0)).locale(L10n.locale))))

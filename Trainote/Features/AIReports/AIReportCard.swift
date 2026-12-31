@@ -5,6 +5,7 @@ struct AIReportCard: View {
   let content: AIReportContent
   var isHistory = false
   var now = Date.now
+  var savedComment: [String]?
   var factLabel: (MetricFact) -> String = { _ in L10n.text("health.aireportcard.recorded.metric.db09dd") }
   var onDetails: () -> Void = {}
 
@@ -35,8 +36,8 @@ struct AIReportCard: View {
           ForEach(Array(content.report.recommendations.prefix(3).enumerated()), id: \.offset) { _, item in
             Text(review.action(item)).font(.subheadline)
           }
-          if let keys = content.report.coach, WeeklyCoach.valid(keys, input: content.input) {
-            Text(L10n.text("review.coach")).font(.headline)
+          if let keys = content.report.coach ?? savedComment, WeeklyCoach.valid(keys, input: content.input) {
+            Text(L10n.text(savedComment == nil ? "review.coach" : "review.savedComment")).font(.headline)
             Text(keys.map { L10n.text($0) }.joined(separator: " ")).font(.subheadline)
           }
         }

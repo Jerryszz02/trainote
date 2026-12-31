@@ -170,12 +170,16 @@ struct NutritionView: View {
     }
   }
 
+  private var displayedDayCoverage: NutrientSources {
+    dayEntries.isEmpty && !confirmedToday ? .init() : .common(dayEntries)
+  }
+
   private var daySummarySection: some View {
     Section(L10n.text("core.daily.nutrition")) {
-      summaryRow(L10n.text("core.calories.284"), value: NutrientSources.common(dayEntries).has(.calories) ? dayTotals.calories : nil, unit: "kcal")
-      summaryRow(L10n.text("core.carbs"), value: NutrientSources.common(dayEntries).has(.carbohydrates) ? dayTotals.carbohydrates : nil, unit: "g")
-      summaryRow(L10n.text("core.protein"), value: NutrientSources.common(dayEntries).has(.protein) ? dayTotals.protein : nil, unit: "g")
-      summaryRow(L10n.text("core.fat"), value: NutrientSources.common(dayEntries).has(.fat) ? dayTotals.fat : nil, unit: "g")
+      summaryRow(L10n.text("core.calories.284"), value: displayedDayCoverage.has(.calories) ? dayTotals.calories : nil, unit: "kcal")
+      summaryRow(L10n.text("core.carbs"), value: displayedDayCoverage.has(.carbohydrates) ? dayTotals.carbohydrates : nil, unit: "g")
+      summaryRow(L10n.text("core.protein"), value: displayedDayCoverage.has(.protein) ? dayTotals.protein : nil, unit: "g")
+      summaryRow(L10n.text("core.fat"), value: displayedDayCoverage.has(.fat) ? dayTotals.fat : nil, unit: "g")
       if !dayEntries.isEmpty && !NutrientSources.common(dayEntries).has(.calories) {
         Text(L10n.text("core.no.nutrition.values.in.this.day.s.records"))
           .font(.caption)
@@ -370,7 +374,7 @@ private struct FoodEntryEditor: View {
   }
   private var isValid: Bool { !saved && invalidFields.isEmpty && resolved.isValid }
   private var hasChanges: Bool {
-    notes != (entry?.notes ?? "") || draft != initialDraft || mealType != initialMeal || loggedAt != initialDate || saveAsPreset
+    !invalidFields.isEmpty || notes != (entry?.notes ?? "") || draft != initialDraft || mealType != initialMeal || loggedAt != initialDate || saveAsPreset
   }
 
   var body: some View {
@@ -416,10 +420,9 @@ private struct FoodEntryEditor: View {
             }
           }
           LabeledContent(draft.inputMode.amountTitle) {
-            StableNumberField("1", value: $draft.amount, format: .number.precision(.fractionLength(0...2)).locale(L10n.locale))
-              .keyboardType(.decimalPad)
+            ValidatedDecimalField(value: $draft.amount, invalid: $invalidFields,
+              identifier: "nutrition.entry.amount", precision: 2)
               .multilineTextAlignment(.trailing)
-              .accessibilityIdentifier("nutrition.entry.amount")
           }
           Picker(L10n.text("core.meal"), selection: $mealType) {
             ForEach(MealType.allCases) { Text($0.title).tag($0) }

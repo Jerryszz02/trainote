@@ -34,6 +34,7 @@ targets:
     settings:
       configs:
         Debug:
+          INFOPLIST_KEY_NSCameraUsageDescription: Use the camera to estimate a meal on this device. Trainote does not retain the photo.
           TRAINOTE_RULES_ONLY_BUILD: YES
         Release:
           TRAINOTE_RULES_ONLY_BUILD: NO
@@ -41,7 +42,6 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.jerryszz.trainote
         PRODUCT_NAME: Trainote
         CODE_SIGN_ENTITLEMENTS: Trainote/Trainote.entitlements
-        INFOPLIST_KEY_NSCameraUsageDescription: Use the camera to estimate a meal on this device. Trainote does not retain the photo.
         INFOPLIST_KEY_NSHealthShareUsageDescription: Read the weight, sleep, resting heart rate, heart rate variability, steps, active energy and workouts you choose to share for on-device trend and recovery analysis.
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES

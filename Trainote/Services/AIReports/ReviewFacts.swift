@@ -35,7 +35,7 @@ enum ReviewFacts {
       predicate: #Predicate { $0.startedAt < end })).filter { $0.status == .completed && ($0.endedAt ?? $0.startedAt) <= end }
     let food = try context.fetch(FetchDescriptor<FoodLogEntry>(
       predicate: #Predicate { $0.loggedAt >= earliest && $0.loggedAt < end }))
-    let currentFood = food.filter { period.contains($0.loggedAt) }
+    let currentFood = food.filter { period.contains($0.loggedAt) }.sorted { $0.id.uuidString < $1.id.uuidString }
     let currentWorkouts = workouts.filter { period.contains($0.startedAt) }
     var results: [MetricFact] = []
     func append(_ key: String, _ value: Double?, _ unit: MetricUnit = .count,
@@ -139,7 +139,7 @@ enum ReviewFacts {
       append("readiness." + lowest.muscleID.rawValue, lowest.score, .score)
     }
     let healthContext = input.health.facts.filter {
-      ["sleep.duration", "restingHeartRate", "heartRateVariabilitySDNN"].contains($0.metric)
+      $0.window.end >= earliest && ["sleep.duration", "restingHeartRate", "heartRateVariabilitySDNN"].contains($0.metric)
     }
     append("systemic." + recovery.systemicState.rawValue, 1, health: healthContext)
     if !input.allowsPersonalAdvice { append("factsOnly", 1) }
@@ -176,7 +176,10 @@ extension ReviewFacts {
     return try AnalysisFingerprint.digest(Key(
       facts: input.facts.filter { $0.metric.hasPrefix("review.") }.sorted { $0.id < $1.id },
       versions: input.calculationVersions + [OnDeviceReportPolicy.promptVersion],
-      notes: notes, goal: input.goalDirection, preferences: input.reviewPreferences, zone: input.reviewTimeZone, actions: input.candidates.map(\.actionID).sorted()))
+      notes: notes, goal: input.goalDirection, preferences: input.reviewPreferences, zone: input.reviewTimeZone, actions: input.candidates.map {
+        // Action IDs contain a timestamped snapshot fingerprint. Compare their semantics instead.
+        $0.action.rawValue + "|" + $0.muscleIDs.map(\.rawValue).sorted().joined(separator: ",")
+      }.sorted()))
   }
 }
 

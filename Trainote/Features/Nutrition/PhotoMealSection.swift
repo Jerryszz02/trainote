@@ -24,7 +24,11 @@ struct PhotoMealSection: View {
             request = Task {
               defer { request = nil }
               guard UIImagePickerController.isSourceTypeAvailable(.camera),
-                    await AVCaptureDevice.requestAccess(for: .video) else { failed = true; return }
+                await AVCaptureDevice.requestAccess(for: .video)
+              else {
+                failed = true
+                return
+              }
               if !Task.isCancelled && enabled { camera = true }
             }
           }
@@ -37,11 +41,19 @@ struct PhotoMealSection: View {
           Button(L10n.text("core.log.food")) { edit(nil) }
         }
         if let last, last.modelContext != nil {
-          Button(L10n.text("core.edit.food.record")) { edit(last); self.last = nil }
+          Button(L10n.text("core.edit.food.record")) {
+            edit(last)
+            self.last = nil
+          }
           Button(L10n.text("photo.undo"), role: .destructive) {
             context.delete(last)
-            do { try context.save(); self.last = nil }
-            catch { context.rollback(); failed = true }
+            do {
+              try context.save()
+              self.last = nil
+            } catch {
+              context.rollback()
+              failed = true
+            }
           }
         }
       }
@@ -57,7 +69,10 @@ struct PhotoMealSection: View {
         process { try await item.loadTransferable(type: Data.self) }
       }
       .onDisappear { if !camera { request?.cancel() } }
-      .onChange(of: date) { request?.cancel(); last = nil }
+      .onChange(of: date) {
+        request?.cancel()
+        last = nil
+      }
     }
   }
 
@@ -73,25 +88,22 @@ struct PhotoMealSection: View {
         let estimate = try await Self.predict(data, directory)
         try Task.checkCancellation()
         guard enabled else { return }
-        let quantity = estimate.grams / 100
-        let values = NutritionValues(
-          calories: NutritionMath.calories(carbohydrates: estimate.carbs, protein: estimate.protein, fat: estimate.fat),
-          carbohydrates: estimate.carbs, protein: estimate.protein, fat: estimate.fat)
-        var sources = NutrientSources(all: .estimated)
-        sources[.calories] = .computed
-        let entry = FoodLogEntry(loggedAt: timestamp, mealType: .defaultForTime(timestamp),
-          name: L10n.text("photo.meal"), servingDescription: FoodPortionMath.per100gServingDescription,
-          quantity: quantity, calories: values.calories, carbohydrates: values.carbohydrates,
-          protein: values.protein, fat: values.fat, nutritionSources: sources.raw)
-        guard entry.isValid else { throw PlateEstimator.Failure.invalid }
+        let entry = try estimate.entry(at: timestamp)
         context.insert(entry)
-        do { try context.save(); last = entry }
-        catch { context.delete(entry); throw error }
+        do {
+          try context.save()
+          last = entry
+        } catch {
+          context.delete(entry)
+          throw error
+        }
       } catch { if !Task.isCancelled { failed = true } }
     }
   }
 
-  private nonisolated static func predict(_ data: Data, _ directory: URL) async throws -> PlateEstimator.Estimate {
+  private nonisolated static func predict(_ data: Data, _ directory: URL) async throws
+    -> PlateEstimator.Estimate
+  {
     try PlateEstimator(directory: directory).estimate(data: data)
   }
 }
@@ -106,13 +118,36 @@ private struct MealCamera: UIViewControllerRepresentable {
     return picker
   }
   func updateUIViewController(_ controller: UIImagePickerController, context: Context) {}
-  final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+  final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate
+  {
     let finish: (Data?) -> Void
     init(_ finish: @escaping (Data?) -> Void) { self.finish = finish }
     func imagePickerControllerDidCancel(_ picker: UIImagePickerController) { finish(nil) }
-    func imagePickerController(_ picker: UIImagePickerController,
-      didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
+    func imagePickerController(
+      _ picker: UIImagePickerController,
+      didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
+    ) {
       finish((info[.originalImage] as? UIImage)?.jpegData(compressionQuality: 0.95) ?? Data())
     }
+  }
+}
+
+extension PlateEstimator.Estimate {
+  @MainActor
+  func entry(at timestamp: Date) throws -> FoodLogEntry {
+    let quantity = self.grams / 100
+    let values = NutritionValues(
+      calories: NutritionMath.calories(
+        carbohydrates: self.carbs, protein: self.protein, fat: self.fat),
+      carbohydrates: self.carbs, protein: self.protein, fat: self.fat)
+    var sources = NutrientSources(all: .estimated)
+    sources[.calories] = .computed
+    let entry = FoodLogEntry(
+      loggedAt: timestamp, mealType: .defaultForTime(timestamp),
+      name: L10n.text("photo.meal"), servingDescription: FoodPortionMath.per100gServingDescription,
+      quantity: quantity, calories: values.calories, carbohydrates: values.carbohydrates,
+      protein: values.protein, fat: values.fat, nutritionSources: sources.raw)
+    guard entry.isValid else { throw PlateEstimator.Failure.invalid }
+    return entry
   }
 }

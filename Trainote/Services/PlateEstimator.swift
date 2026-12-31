@@ -32,13 +32,17 @@ struct PlateEstimator {
   }
 
   init(directory: URL) throws {
+    let configuration = MLModelConfiguration()
+    #if targetEnvironment(simulator)
+      configuration.computeUnits = .cpuOnly
+    #endif
     depthModel = try MLModel(
-      contentsOf: directory.appendingPathComponent(Self.depthName + ".mlmodelc"))
+      contentsOf: directory.appendingPathComponent(Self.depthName + ".mlmodelc"), configuration: configuration)
     plateModel = try MLModel(
-      contentsOf: directory.appendingPathComponent(Self.plateName + ".mlmodelc"))
+      contentsOf: directory.appendingPathComponent(Self.plateName + ".mlmodelc"), configuration: configuration)
   }
 
-  func estimate(data: Data) throws -> Estimate {
+  private func decode(_ data: Data) throws -> CGImage {
     guard let source = CGImageSourceCreateWithData(data as CFData, nil),
       let image = CGImageSourceCreateThumbnailAtIndex(
         source, 0,
@@ -48,13 +52,35 @@ struct PlateEstimator {
           kCGImageSourceThumbnailMaxPixelSize: 1536,
         ] as CFDictionary)
     else { throw Failure.invalid }
+    return image
+  }
+
+  #if DEBUG
+    // Isolate nutrition error on labelled test images from the food detector's recall.
+    func evaluateLabelledPlate(data: Data) throws -> Estimate {
+      try nutrition(for: decode(data))
+    }
+  #endif
+
+  func estimate(data: Data) throws -> Estimate {
+    let image = try decode(data)
     let request = VNClassifyImageRequest()
+    #if targetEnvironment(simulator)
+      for case let .cpu(device) in MLComputeDevice.allComputeDevices {
+        request.setComputeDevice(.cpu(device), for: .main)
+        break
+      }
+    #endif
     try VNImageRequestHandler(cgImage: image).perform([request])
     guard
       request.results?.prefix(12).contains(where: {
         $0.identifier == "food" && $0.confidence >= 0.1
       }) == true
     else { throw Failure.noFood }
+    return try nutrition(for: image)
+  }
+
+  private func nutrition(for image: CGImage) throws -> Estimate {
     try Task.checkCancellation()
     let input = try MLDictionaryFeatureProvider(dictionary: [
       "image": MLFeatureValue(pixelBuffer: try scaled(image, 518, 392))

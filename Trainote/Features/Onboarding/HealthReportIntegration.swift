@@ -68,7 +68,7 @@ final class HealthReportIntegration: AIReportLifecycle {
   func setAutomaticWeek(_ enabled: Bool) {
     automaticWeek = enabled
     defaults.set(enabled, forKey: "analysis.autoWeek")
-    if !enabled && isGenerating { cancelGeneration() }
+    if !enabled && (isGenerating || isRefreshing) { cancelGeneration() }
   }
 
   var isGenerating: Bool { service?.isGenerating == true }
@@ -148,6 +148,20 @@ final class HealthReportIntegration: AIReportLifecycle {
     return (service?.history() ?? []).filter { item in
       (onDeviceAIEnabled && analyzeNotes) || !item.input.facts.contains { $0.metric.hasPrefix("review.note.") }
     }
+  }
+
+  /// Reuse only the words of a validated weekly comment. Never revive stored actions,
+  /// dates or quantities when the live report was refreshed at a different instant.
+  func savedComment(for current: AIReportContent) -> [String]? {
+    guard processingAllowed, onDeviceAIEnabled, current.input.reportType == .weekly,
+      current.report.coach == nil, let key = try? ReviewFacts.weekKey(current.input, notes: analyzeNotes)
+    else { return nil }
+    return history.first { item in
+      guard item.input.reportType == .weekly, item.report.model == OnDeviceReportPolicy.model,
+        !item.isExpired(at: .now), let keys = item.report.coach,
+        WeeklyCoach.valid(keys, input: current.input) else { return false }
+      return (try? ReviewFacts.weekKey(item.input, notes: analyzeNotes)) == key
+    }?.report.coach
   }
 
   /// A new explicit refresh fixes one evaluation time; SwiftUI recomputation never changes it.
@@ -241,6 +255,11 @@ final class HealthReportIntegration: AIReportLifecycle {
     await refresh(type: lastRequestedType)
   }
 
+  func matchExternalMovements() async {
+    guard canGenerateOnDevice, let runtime, !isGenerating else { return }
+    await foundation.healthData?.matchMovements(using: runtime)
+  }
+
   func updatePreviews(at date: Date = .now, timeZone: TimeZone = .current) {
     guard processingAllowed else { return }
     let window = AnalysisWindow(start: date.addingTimeInterval(-Double(RecoveryParameters.inputDays) * 86_400), end: date)
@@ -275,6 +294,7 @@ final class HealthReportIntegration: AIReportLifecycle {
   func setOnDeviceAIEnabled(_ enabled: Bool) {
     guard onDeviceAIEnabled != enabled else { return }
     onDeviceAIEnabled = enabled
+    if !enabled { foundation.healthData?.clearMovementMatches() }
     cancelGeneration()
   }
 
@@ -363,7 +383,10 @@ final class HealthReportIntegration: AIReportLifecycle {
     )
     if !review.isEmpty {
       report.reviewTimeZone = timeZone.identifier
-      report.reviewPreferences = try AnalysisFingerprint.digest(input.preferences)
+      report.reviewPreferences = try AnalysisFingerprint.digest([
+        AnalysisFingerprint.digest(input.preferences), AnalysisFingerprint.digest(input.profile),
+        recommendations.contextFingerprint ?? ""
+      ])
     }
     report.inputFingerprint = try AnalysisFingerprint.digest(
       LocalReportIdentity(

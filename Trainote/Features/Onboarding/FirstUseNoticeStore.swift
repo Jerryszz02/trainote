@@ -5,7 +5,7 @@ import Observation
 @MainActor
 @Observable
 final class FirstUseNoticeStore {
-  nonisolated static let currentVersion = "local-processing-v1"
+  nonisolated static let currentVersion = "local-processing-v2"
   struct Acceptance: Codable, Equatable {
     let noticeVersion: String
     let acceptedAt: Date

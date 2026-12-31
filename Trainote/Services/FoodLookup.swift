@@ -147,13 +147,16 @@ enum FoodLookup {
       if ["克", "g"].contains(text.substring(with: match.range(at: 2))) {
         guard grams == nil else { return nil }
         grams = value
-      } else { count = value }
+      } else {
+        guard count == nil else { return nil }
+        count = value
+      }
     }
     let key = (regex?.stringByReplacingMatches(in: parts, range: range, withTemplate: "") ?? parts).trimmed
     guard !key.isEmpty else { return nil }
     func same(_ name: String) -> Bool { [key, normalized].contains(name.trimmed.lowercased()) }
     var draft: FoodNutritionDraft
-    if let preset = presets.first(where: { same($0.name) && FoodNutritionDraft.fromPreset($0).isValid }) {
+    if let preset = presets.first(where: { same($0.name) && (grams == nil || FoodPortionMath.isPer100g($0.servingDescription)) && FoodNutritionDraft.fromPreset($0).isValid }) {
       draft = .fromPreset(preset)
     } else if let meal = meals.first(where: { same($0.name) && $0.isValid }), grams == nil {
       let rows = FoodLogFactory.entries(from: meal, mealType: .snack, loggedAt: .now)
@@ -161,12 +164,13 @@ enum FoodLookup {
       for key in NutrientKind.allCases where sources.has(key) { sources[key] = .estimated }
       draft = .init(name: meal.name, perUnit: NutritionMath.totals(of: rows), sourceMealTemplateID: meal.id,
                     preservingRecordedCalories: true, nutritionSources: sources.raw)
-    } else if let entry = history.first(where: { same($0.name) && $0.sources.has(.calories) }) {
+    } else if let entry = history.first(where: { same($0.name) && (grams == nil || FoodPortionMath.isPer100g($0.servingDescription)) && $0.sources.has(.calories) }) {
       draft = .fromEntry(entry)
     } else if let food = foods.first(where: { $0.aliases.contains(key) }) {
       var sources = NutrientSources(all: .estimated)
       sources[.calories] = .computed
       let amount = grams ?? food.grams * (count ?? 1)
+      guard amount.isFinite, amount > 0 else { return nil }
       return .init(name: key, inputMode: .per100g, amount: amount, perUnit: food.values,
                    preservingRecordedCalories: true, nutritionSources: sources.raw)
     } else { return nil }

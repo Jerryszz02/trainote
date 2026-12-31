@@ -195,6 +195,8 @@ struct TrainoteApp: App {
     defer { resumeInProgress = false }
     await foundation.resume()
     guard firstUseNotice.accepted, !Task.isCancelled else { return }
+    await reports.matchExternalMovements()
+    guard firstUseNotice.accepted, !Task.isCancelled else { return }
     recovery.reloadToday()
     trend.refreshAfterHealthSync()
     advice.loadRoutines()

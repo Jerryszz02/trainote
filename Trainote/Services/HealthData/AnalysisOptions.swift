@@ -68,7 +68,7 @@ extension AnalysisInput {
 }
 
 enum WorkoutLinker {
-  private static let index: [String: String] = {
+  fileprivate static let index: [String: String] = {
     guard let url = Bundle.main.url(forResource: "ExerciseCatalog", withExtension: "json"),
           let data = try? Data(contentsOf: url),
           let catalog = try? JSONDecoder().decode(ExerciseCatalogDocument.self, from: data)
@@ -91,14 +91,28 @@ enum WorkoutLinker {
       min(b,y).timeIntervalSince(max(a,x)) >= longer * 0.8 &&
       abs(a.timeIntervalSince(x)) <= 300 && abs(b.timeIntervalSince(y)) <= 300
   }
+  // Match a Watch activity to logged cardio only when the catalogue identifies its modality.
+  // Generic durations and calisthenics are insufficient evidence of running or cycling.
+  private static let cardioTypes: [String: HKWorkoutActivityType] = [
+    "0685": .running, "0684": .running, "3656": .running,
+    "2138": .cycling, "0798": .cycling, "2141": .elliptical,
+    "3666": .walking, "2311": .stairClimbing, "2331": .elliptical
+  ]
+
   static func compatible(_ local: AnalysisWorkout, _ sample: HealthSample) -> Bool {
     guard local.isCompleted, let end = local.endedAt, let code = sample.workoutActivityCode,
           same(local.startedAt, end, sample.start, sample.end) else { return false }
+    if let exercise = match(sample.exerciseName) {
+      if let modality = cardioTypes[exercise], modality.rawValue != code { return false }
+      return local.exercises.contains { $0.sourceExerciseID == exercise }
+    }
+    if !local.exercises.isEmpty && local.exercises.allSatisfy({ $0.trackingMode == "cardio" }) {
+      return local.exercises.allSatisfy { cardioTypes[$0.sourceExerciseID]?.rawValue == code }
+    }
     let strength = [HKWorkoutActivityType.traditionalStrengthTraining, .functionalStrengthTraining]
     if strength.contains(where: { $0.rawValue == code }) {
       return local.exercises.contains { ["strength", "repetitions"].contains($0.trackingMode) }
     }
-    if let id = match(sample.exerciseName) { return local.exercises.contains { $0.sourceExerciseID == id } }
     return false
   }
 
@@ -128,5 +142,63 @@ enum WorkoutLinker {
         matchedExerciseID: match(sample.exerciseName), linkedTo: linked))
     }
     return results
+  }
+}
+
+/// A constrained second pass for specific movement names. Generic activity types, numbers,
+/// unknown words and very ambiguous matches never enter inference.
+enum MovementNameMatcher {
+  struct Choice: Equatable {
+    let id: String
+    let name: String
+  }
+
+  static func candidates(for name: String) -> [Choice] {
+    let text = name.trimmed.lowercased()
+    guard text.count <= 60, text.count >= 3, WorkoutLinker.match(text) == nil,
+      text.allSatisfy({ $0.isLetter || $0 == " " || $0 == "-" }) else { return [] }
+    let chinese = text.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }
+    func words(_ string: String) -> Set<String> {
+      if chinese { return Set(string.filter(\.isLetter).map(String.init)) }
+      return Set(string.split(whereSeparator: { !$0.isLetter }).map(String.init))
+    }
+    let query = words(text)
+    guard query.count >= 2 else { return [] }
+    var ranked: [(Choice, Int)] = []
+    for (title, id) in WorkoutLinker.index {
+      let tokens = words(title)
+      guard query.isSubset(of: tokens) else { continue }
+      ranked.append((Choice(id: id, name: title), tokens.count - query.count))
+    }
+    let sorted = ranked.sorted { $0.1 == $1.1 ? $0.0.id < $1.0.id : $0.1 < $1.1 }
+    guard let best = sorted.first, best.1 == 0, sorted.filter({ $0.1 == 0 }).count == 1 else { return [] }
+    return sorted.prefix(6).map(\.0)
+  }
+
+  static func resolve(_ name: String, runtime: any OnDeviceModelRuntime) async throws -> String? {
+    if let exact = WorkoutLinker.match(name) { return exact }
+    let options = candidates(for: name)
+    guard !options.isEmpty else { return nil }
+    let ids = options.map(\.id)
+    let grammar = "root ::= " + (ids + ["unknown"]).map { "\"\($0)\"" }.joined(separator: " | ")
+    let prompt = """
+    <|im_start|>system
+    Match the movement to one exact equivalent exercise. Return its ID or unknown. Never infer missing equipment, angle or variation. /no_think
+    <|im_end|>
+    <|im_start|>user
+    \(name.trimmed.lowercased())
+    \(options.map { $0.id + " " + $0.name }.joined(separator: "\n"))
+    <|im_end|>
+    <|im_start|>assistant
+    <think>
+
+    </think>
+
+    """
+    let selection = try await runtime.generate(prompt: prompt, grammar: grammar, maximumTokens: 16).trimmed
+    try Task.checkCancellation()
+    guard ids.contains(selection), let selected = options.first(where: { $0.id == selection }),
+      options.first == selected else { return nil }
+    return selection
   }
 }

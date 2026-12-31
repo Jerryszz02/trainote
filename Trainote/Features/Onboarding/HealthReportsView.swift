@@ -40,7 +40,7 @@ struct HealthReportsView: View {
       }
       if let content = integration.content, content.input.reportType == type {
         Section {
-          AIReportCard(content: content, factLabel: HealthReportCopy.label) { showDetails = true }
+          AIReportCard(content: content, savedComment: integration.savedComment(for: content), factLabel: HealthReportCopy.label) { showDetails = true }
             .accessibilityIdentifier("reports.current")
         }
         if let message = integration.errorMessage {
@@ -179,6 +179,7 @@ private struct HealthReportEvidenceView: View {
 
 enum HealthReportCopy {
   static func label(_ fact: MetricFact) -> String {
+    if let label = ReviewCopy.evidenceLabel(fact) { return label }
     let trendLabel = fact.trendTitle
     if trendLabel != fact.metric { return trendLabel }
     let labels: [String: String] = [

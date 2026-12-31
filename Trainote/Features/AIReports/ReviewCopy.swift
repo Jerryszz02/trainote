@@ -92,3 +92,41 @@ struct ReviewCopy {
     return result
   }
 }
+
+extension ReviewCopy {
+  static func evidenceLabel(_ fact: MetricFact) -> String? {
+    guard fact.metric.hasPrefix("review.") else { return nil }
+    let path = fact.metric.split(separator: ".").dropFirst().map(String.init)
+    guard let key = path.first else { return nil }
+    let suffix = path.count > 1 ? path[1] : ""
+    let name: String
+    if let nutrient = NutrientKind(rawValue: key) {
+      name = nutrient.title
+    } else {
+      switch key {
+      case "readiness":
+        return MuscleID(rawValue: suffix)?.displayName
+      case "systemic":
+        return RecoveryState(rawValue: suffix).map { L10n.text("review.status.\($0.rawValue)") }
+      case "phase": return AnalysisOptions.Phase(rawValue: suffix).map { L10n.text("phase.\($0.rawValue)") }
+      case "note": return WeeklyCoach.phrases[fact.metric] != nil ? L10n.text(fact.metric) : nil
+      case "factsOnly": return L10n.text("analysis.factsOnly")
+      case "restricted": return L10n.text("review.limits")
+      case "today": return L10n.text("review.training")
+      case "goalDays", "goalDifference": return L10n.text("review.goalLabel")
+      case "daysSinceTraining": return L10n.text("review.sinceLabel")
+      case "training", "volume", "records", "external", "steps", "activeEnergy", "weightDelta",
+           "waist", "waistDelta", "bodyFat", "bodyFatDelta":
+        name = L10n.text("review.\(key)")
+      default: return nil
+      }
+    }
+    switch suffix {
+    case "days", "paired": return name + " · " + L10n.text("review.dayCount")
+    case "previous": return name + " · " + L10n.text("review.prior")
+    case "baseline": return name + " · " + L10n.text("review.mean")
+    case "change": return name + " · " + L10n.text("review.delta")
+    default: return name
+    }
+  }
+}

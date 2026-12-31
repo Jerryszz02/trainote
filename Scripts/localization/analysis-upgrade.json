@@ -370,5 +370,41 @@
   "analysis.undoMacros": {
     "en": "Undo macro preference change",
     "zh-Hans": "撤销宏量营养偏好更改"
+  },
+  "analysis.discard": {
+    "en": "Discard unsaved changes?",
+    "zh-Hans": "放弃未保存的更改？"
+  },
+  "food.unknownWithTarget": {
+    "en": "Not logged · Goal %@",
+    "zh-Hans": "未记录 · 目标 %@"
+  },
+  "review.savedComment": {
+    "en": "Saved on-device coaching note",
+    "zh-Hans": "已保存的本机 AI 点评"
+  },
+  "review.goalLabel": {
+    "en": "Daily energy difference from target",
+    "zh-Hans": "日均热量与目标的差值"
+  },
+  "review.sinceLabel": {
+    "en": "Days since last workout",
+    "zh-Hans": "距上次训练天数"
+  },
+  "review.dayCount": {
+    "en": "Recorded days",
+    "zh-Hans": "记录天数"
+  },
+  "review.prior": {
+    "en": "Previous week",
+    "zh-Hans": "前一周"
+  },
+  "review.mean": {
+    "en": "Prior four-week mean",
+    "zh-Hans": "此前四周均值"
+  },
+  "review.delta": {
+    "en": "Change on matched days",
+    "zh-Hans": "对应日变化"
   }
 }

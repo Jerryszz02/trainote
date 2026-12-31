@@ -235,13 +235,13 @@
     "comment": "HealthHelpView display text"
   },
   "health.healthhelpview.backups.v1.v2.582936": {
-    "en": "Backups v1 / v2",
-    "zh-Hans": "备份 v1 / v2",
+    "en": "Backups v1 / v2 / v3",
+    "zh-Hans": "备份 v1 / v2 / v3",
     "comment": "HealthHelpView display text"
   },
   "health.healthhelpview.exports.use.v2.json.both.v1.a5b92c": {
-    "en": "Exports use v2 JSON. Both v1 and v2 can be restored; unknown future versions are rejected. Older app versions may not read v2. Exports include manual health details, target history, workouts and food records. They exclude imported health cache, sync anchors, health or AI consent, device credentials and derived reports.",
-    "zh-Hans": "当前导出 v2 JSON，可恢复 v1 和 v2，未来未知版本会被拒绝。旧版 App 不保证能读 v2。导出包括手动健康资料、目标历史、训练和饮食记录，不包括健康导入缓存、同步锚点、健康或 AI 同意、设备凭据和派生报告。",
+    "en": "Exports use v3 JSON. Versions v1, v2 and v3 can be restored; unknown future versions are rejected. Older app versions may not read v3. Exports include manual health details, target history, workouts and food records. They exclude imported health cache, sync anchors, health or AI consent, device credentials and derived reports.",
+    "zh-Hans": "当前导出 v3 JSON，可恢复 v1、v2 和 v3，未来未知版本会被拒绝。旧版 App 不保证能读 v3。导出包括手动健康资料、目标历史、训练和饮食记录，不包括健康导入缓存、同步锚点、健康或 AI 同意、设备凭据和派生报告。",
     "comment": "HealthHelpView display text"
   },
   "health.healthhelpview.restore.checks.ids.and.skips.records.302a0e": {

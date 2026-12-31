@@ -28,13 +28,13 @@ MEALS
 • Record breakfast, lunch, dinner and snacks
 • Save favorite foods and meals, or copy a meal
 • Adjust portions or amounts per 100 grams and review nutrients
-• Set daily calorie and macronutrient targets
+• Edit local food estimates, log calories alone or set daily calorie and macro goals
 
 REVIEWS AND REFERENCE
 • Review weekly activity, personal records, weight trends and target history
 • See muscle readiness estimates based on records, with unknown results when evidence is missing
-• Read rule-based reports or choose to generate an on-device AI report
-• The bundled model selects existing facts and allowed suggestions without sending records to an AI provider
+• Read daily briefings and last week’s review, with optional automatic on-device reports
+• Get highlights and bounded comments on device, with separate controls for note analysis
 • Reading a report leaves your targets and workouts unchanged. Weekly nutrition adjustments are opt-in
 
 YOUR CHOICES

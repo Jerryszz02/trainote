@@ -78,7 +78,7 @@ struct AnalysisSettings: View {
         }
       }
     }
-    .confirmationDialog(L10n.text("recording.discard.food.draft.question"), isPresented: $discard) {
+    .confirmationDialog(L10n.text("analysis.discard"), isPresented: $discard) {
       Button(L10n.text("recording.discard.draft"), role: .destructive) { dismiss() }
     }
     .confirmationDialog(L10n.text("analysis.confirm"), isPresented: $preview, titleVisibility: .visible) {

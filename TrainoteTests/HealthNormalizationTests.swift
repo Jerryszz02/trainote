@@ -1,3 +1,4 @@
+import HealthKit
 import XCTest
 
 @testable import Trainote
@@ -282,6 +283,26 @@ extension HealthNormalizationTests {
     next.workoutActivityCode = 37
     next.exerciseName = nil
     XCTAssertNil(link([next]).first?.linkedTo)
+  }
+
+  func testWatchCardioNeedsMatchingModalityAndKnownMovementMustAgree() {
+    var workout = AnalysisFixtures.input(.complete).workouts[0]
+    workout.isCompleted = true
+    workout.endedAt = workout.startedAt.addingTimeInterval(1800)
+    workout.exercises = [.init(id: UUID(), sourceExerciseID: "0685", trackingMode: "cardio", sets: [])]
+    var watch = HealthSample(id: UUID(), type: .workout, start: workout.startedAt,
+      end: workout.endedAt!, value: 1800, unit: .seconds, source: AnalysisFixtures.watch,
+      workoutActivityCode: HKWorkoutActivityType.running.rawValue)
+    XCTAssertTrue(WorkoutLinker.compatible(workout, watch))
+    watch.workoutActivityCode = HKWorkoutActivityType.cycling.rawValue
+    XCTAssertFalse(WorkoutLinker.compatible(workout, watch))
+    workout.exercises[0].sourceExerciseID = "2138"
+    XCTAssertTrue(WorkoutLinker.compatible(workout, watch))
+    watch.exerciseName = "0685"
+    XCTAssertFalse(WorkoutLinker.compatible(workout, watch))
+    watch.exerciseName = nil
+    workout.exercises.append(.init(id: UUID(), sourceExerciseID: "0685", trackingMode: "cardio", sets: []))
+    XCTAssertFalse(WorkoutLinker.compatible(workout, watch))
   }
 
   func testPerTypePreferenceAndDeviceOnlySelections() {

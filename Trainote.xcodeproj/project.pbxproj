@@ -1376,7 +1376,6 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Trainote;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Use the camera to estimate a meal on this device. Trainote does not retain the photo.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Read the weight, sleep, resting heart rate, heart rate variability, steps, active energy and workouts you choose to share for on-device trend and recovery analysis.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

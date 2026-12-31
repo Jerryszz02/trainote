@@ -132,7 +132,8 @@ struct WeeklySummary {
     nutritionDays = days.count
     let groups = Dictionary(grouping: entries) { calendar.startOfDay(for: $0.loggedAt) }
     func daily(_ key: NutrientKind) -> [Double] {
-      groups.values.compactMap { rows in
+      groups.keys.sorted().compactMap { day in
+        let rows = groups[day]!.sorted { $0.id.uuidString < $1.id.uuidString }
         guard NutrientSources.common(rows).has(key) else { return nil }
         return NutritionMath.totals(of: rows).value(for: key)
       }

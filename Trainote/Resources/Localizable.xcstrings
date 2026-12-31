@@ -91,6 +91,24 @@
         }
       }
     },
+    "analysis.discard": {
+      "comment": "analysis.discard",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard unsaved changes?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放弃未保存的更改？"
+          }
+        }
+      }
+    },
     "analysis.factsOnly": {
       "comment": "analysis.factsOnly",
       "extractionState": "manual",
@@ -12361,6 +12379,24 @@
         }
       }
     },
+    "food.unknownWithTarget": {
+      "comment": "food.unknownWithTarget",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not logged · Goal %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未记录 · 目标 %@"
+          }
+        }
+      }
+    },
     "health.aireportcard.ai.reports.9885c1": {
       "comment": "AIReportCard display text",
       "extractionState": "manual",
@@ -14180,13 +14216,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Backups v1 / v2"
+            "value": "Backups v1 / v2 / v3"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "备份 v1 / v2"
+            "value": "备份 v1 / v2 / v3"
           }
         }
       }
@@ -14324,13 +14360,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exports use v2 JSON. Both v1 and v2 can be restored; unknown future versions are rejected. Older app versions may not read v2. Exports include manual health details, target history, workouts and food records. They exclude imported health cache, sync anchors, health or AI consent, device credentials and derived reports."
+            "value": "Exports use v3 JSON. Versions v1, v2 and v3 can be restored; unknown future versions are rejected. Older app versions may not read v3. Exports include manual health details, target history, workouts and food records. They exclude imported health cache, sync anchors, health or AI consent, device credentials and derived reports."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "当前导出 v2 JSON，可恢复 v1 和 v2，未来未知版本会被拒绝。旧版 App 不保证能读 v2。导出包括手动健康资料、目标历史、训练和饮食记录，不包括健康导入缓存、同步锚点、健康或 AI 同意、设备凭据和派生报告。"
+            "value": "当前导出 v3 JSON，可恢复 v1、v2 和 v3，未来未知版本会被拒绝。旧版 App 不保证能读 v3。导出包括手动健康资料、目标历史、训练和饮食记录，不包括健康导入缓存、同步锚点、健康或 AI 同意、设备凭据和派生报告。"
           }
         }
       }
@@ -23090,13 +23126,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only this button runs the model. Your records stay on your device."
+            "value": "Reports run on device. In Settings you can enable automatic weekly reports or disable note analysis."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "仅点击生成时运行模型，记录留在你的设备上。"
+            "value": "报告在本机生成。可在设置中单独开启自动周报或关闭备注分析。"
           }
         }
       }
@@ -23252,13 +23288,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Generation starts only when you choose it. Turning this off cancels generation and shows rule reports. Saved AI reports remain available only when you open history and can be deleted. This does not authorize cloud AI or Apple Health."
+            "value": "Turning this off stops the model and note analysis. Rule reports remain available. Automatic weekly reports and Health are separate settings."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "仅在主动生成时运行。关闭会取消生成并显示规则报告；保存的 AI 报告仍可主动打开历史查看或删除。此开关不授权云端 AI 或 Apple 健康。"
+            "value": "关闭后停止本机模型和备注分析，仍可看基础报告。自动周报与 Apple 健康连接分别设置。"
           }
         }
       }
@@ -23288,13 +23324,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "JSON v2 backup includes manual records, templates, goals and revision history; v1 and v2 restore adds missing IDs without overwriting existing records. It excludes Health imports, read progress, Health/cloud consent, notice acknowledgment, AI preference, credentials and derived reports. A new device requires acknowledgment again. You choose the export destination; iCloud Drive or other storage then handles that copy. Trainote does not automatically upload it. Keep backups private. Opening a resource or support link visits that service under its own policy. GitHub Issues feedback can be public; share only redacted reproduction information, never health records, full backups, passwords or credentials. Support: shen20060206@163.com or https://github.com/Jerryszz02/trainote/issues."
+            "value": "JSON v3 backup includes manual records, templates, goals and revision history; v1, v2 and v3 restore adds missing IDs without overwriting existing records. It excludes Health imports, read progress, Health/cloud consent, notice acknowledgment, AI preference, credentials and derived reports. A new device requires acknowledgment again. You choose the export destination; iCloud Drive or other storage then handles that copy. Trainote does not automatically upload it. Keep backups private. Opening a resource or support link visits that service under its own policy. GitHub Issues feedback can be public; share only redacted reproduction information, never health records, full backups, passwords or credentials. Support: shen20060206@163.com or https://github.com/Jerryszz02/trainote/issues."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "v2 JSON 备份包含手动记录、模板、目标及变更历史；恢复支持 v1/v2，仅添加缺少的 ID，不覆盖已有记录。备份不含健康导入、读取进度、健康/云端同意、须知确认、AI 偏好、凭据或派生报告，新设备须重新确认。导出位置由你选择，iCloud Drive 等服务随后处理该副本；Trainote 不自动上传，请私密保管。主动打开资源或支持链接会访问相应服务并适用对方政策。GitHub Issues 反馈可能公开，请只提供脱敏复现信息，不提交健康记录、完整备份、密码或凭据。支持邮箱：shen20060206@163.com；问题反馈：https://github.com/Jerryszz02/trainote/issues。"
+            "value": "v3 JSON 备份包含手动记录、模板、目标及变更历史；恢复支持 v1/v2/v3，仅添加缺少的 ID，不覆盖已有记录。备份不含健康导入、读取进度、健康/云端同意、须知确认、AI 偏好、凭据或派生报告，新设备须重新确认。导出位置由你选择，iCloud Drive 等服务随后处理该副本；Trainote 不自动上传，请私密保管。主动打开资源或支持链接会访问相应服务并适用对方政策。GitHub Issues 反馈可能公开，请只提供脱敏复现信息，不提交健康记录、完整备份、密码或凭据。支持邮箱：shen20060206@163.com；问题反馈：https://github.com/Jerryszz02/trainote/issues。"
           }
         }
       }
@@ -23558,13 +23594,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Workouts, meals, templates, nutrition goals, body information, weight and check-ins you enter are stored on your device. No account is required. Trainote has no advertising, tracking, third-party analytics or developer cloud-sync service and does not sell your records. Device migration and system backups depend on your iOS and Apple Account settings; the developer cannot access them."
+            "value": "Workouts, meals, templates, nutrition goals, body information, weight and check-ins you enter are stored on your device. No account is required. Trainote has no advertising, tracking, third-party analytics or developer cloud-sync service and does not sell your records. Device migration and system backups depend on your iOS and Apple Account settings; the developer cannot access them. Food estimates are on by default and can be turned off in Settings. Name and portion lookups run locally. Estimates are editable. Entering only calories leaves macros blank. Logs, measurements, phase tags and notes stay on your device. Personal adjustments require confirmed adult everyday fitness eligibility. You can skip confirmation, set manual goals and view facts."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你填写的训练、饮食、模板、营养目标、身体资料、体重和体感保存在设备上，无须账号。Trainote 没有广告、追踪、第三方分析或开发者云同步服务，不出售记录。设备迁移与系统备份取决于 iOS 和 Apple Account 设置，开发者无法访问这些备份。"
+            "value": "你填写的训练、饮食、模板、营养目标、身体资料、体重和体感保存在设备上，无须账号。Trainote 没有广告、追踪、第三方分析或开发者云同步服务，不出售记录。设备迁移与系统备份取决于 iOS 和 Apple Account 设置，开发者无法访问这些备份。 自动估算默认开启，可在设置关闭。食物名称和份量用于本机查表，估算可编辑。只填热量时，三项营养素留空。记录、测量、阶段标签和备注保存在设备上。个人建议限已确认适用的日常健身成年人。跳过确认仍可手动设目标和查看事实。"
           }
         }
       }
@@ -23594,13 +23630,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rules calculate facts and permitted suggestions locally. Only an explicit generation action loads the bundled model to select from those facts and suggestions. Records are not sent to an AI provider. Invalid output, cancellation or unavailable resources fall back to rules. AI can omit relevant details; check original records. Reading or generating a report never changes goals or starts a workout: adopting a suggestion and confirming a workout are separate actions. Settings has an independent AI switch. Turning it off cancels generation and shows rules; historical AI reports are read-only when opened and may be deleted. This notice does not authorize cloud AI. Any future third-party sharing requires a new explanation of data, purpose and recipient and applicable consent."
+            "value": "Weekly reviews cover the last full Monday through Sunday in local time. Generate an on-device AI report manually or enable automatic weekly generation in Settings for the next time you open the app. With on-device AI enabled, the model can also match specific imported workout names. Note analysis is on by default and can be disabled separately. Known phrases such as travel or tired are matched locally. The model receives only topic labels. Turning this off stops note analysis and hides affected reports. Rules supply facts and permitted actions. The model selects highlights and composes bounded comments. Reports never change goals or start workouts. Cancel at any time. Failures fall back to rules. Check your original records. There is no cloud inference. Delete history in Settings."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "规则在本机计算事实及允许的建议。仅主动生成时加载内置模型，从这些事实和建议中选择，不向 AI 供应商发送记录。输出无效、取消或资源不可用时回退规则。AI 可能遗漏重点，请核对原始记录。阅读或生成报告不会修改目标或开始训练，采用建议与确认训练是独立动作。设置有独立 AI 开关；关闭会取消生成并显示规则，历史 AI 报告仅在主动打开时只读查看，可删除。本须知不授权云端 AI。未来如向第三方分享，须重新说明数据、用途、接收方并取得相应同意。"
+            "value": "基础周报按本地周一至周日回顾上个完整周。可手动生成本机 AI 报告，也可在设置中单独开启自动周报，下次打开时补生成。启用本机 AI 后，模型还可辅助匹配健康导入中的具体动作名称。备注分析默认开启，可单独关闭。仅在本机提取出差、疲惫等已知短语，模型只接收对应主题。关闭后停止使用备注，相关报告不再显示。规则提供事实和允许的建议，模型选择重点并组合受限点评。报告不会修改目标或开始训练。可取消生成，失败时显示规则结果。请核对原始记录。无云端推理，可在设置中单独删除报告历史。"
           }
         }
       }
@@ -23666,13 +23702,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Welcome to Trainote. Your records stay on your device. Apple Health is optional. On-device AI runs only when you choose to generate a report and does not send records to a model provider. Reports are everyday fitness information and may miss relevant details. Read the full policy and use instructions below before continuing."
+            "value": "Welcome to Trainote. Records stay on your device. Apple Health is optional. On-device AI does not send records to model providers. Review food estimates, reports and controls below."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "欢迎使用 Trainote。记录保存在设备上，Apple 健康为可选连接。本机 AI 仅在主动生成报告时运行，不把记录发送给模型供应商。报告提供日常健身参考，可能遗漏重点。继续前请阅读下方完整政策与使用说明。"
+            "value": "欢迎使用 Trainote。记录保存在设备上。Apple 健康可选，本机 AI 不向模型供应商发送记录。请先阅读下方须知，了解食物估算、报告和独立开关。"
           }
         }
       }
@@ -24631,6 +24667,24 @@
         }
       }
     },
+    "review.dayCount": {
+      "comment": "review.dayCount",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recorded days"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录天数"
+          }
+        }
+      }
+    },
     "review.days": {
       "comment": "review.days",
       "extractionState": "manual",
@@ -24645,6 +24699,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "记录 %@ 天"
+          }
+        }
+      }
+    },
+    "review.delta": {
+      "comment": "review.delta",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change on matched days"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对应日变化"
           }
         }
       }
@@ -24703,6 +24775,24 @@
         }
       }
     },
+    "review.goalLabel": {
+      "comment": "review.goalLabel",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily energy difference from target"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日均热量与目标的差值"
+          }
+        }
+      }
+    },
     "review.limits": {
       "comment": "review.limits",
       "extractionState": "manual",
@@ -24735,6 +24825,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "饮食备注（可选）"
+          }
+        }
+      }
+    },
+    "review.mean": {
+      "comment": "review.mean",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prior four-week mean"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此前四周均值"
           }
         }
       }
@@ -24937,6 +25045,24 @@
         }
       }
     },
+    "review.prior": {
+      "comment": "review.prior",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous week"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前一周"
+          }
+        }
+      }
+    },
     "review.records": {
       "comment": "review.records",
       "extractionState": "manual",
@@ -24973,6 +25099,24 @@
         }
       }
     },
+    "review.savedComment": {
+      "comment": "review.savedComment",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved on-device coaching note"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保存的本机 AI 点评"
+          }
+        }
+      }
+    },
     "review.since": {
       "comment": "review.since",
       "extractionState": "manual",
@@ -24987,6 +25131,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "距上次训练 %@ 天"
+          }
+        }
+      }
+    },
+    "review.sinceLabel": {
+      "comment": "review.sinceLabel",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days since last workout"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "距上次训练天数"
           }
         }
       }
@@ -25394,13 +25556,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exports v2 and restores v1 / v2; older app versions may not read v2. Includes manual health records, goal history, training and nutrition. Excludes imported health caches, permissions, device credentials and derived reports. Backups are saved only to the location you choose. Keep them safe."
+            "value": "Exports v3 and restores v1 / v2 / v3; older app versions may not read v3. Includes manual health records, goal history, training and nutrition. Excludes imported health caches, permissions, device credentials and derived reports. Backups are saved only to the location you choose. Keep them safe."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "导出 v2，支持恢复 v1 / v2；旧版 App 不保证能读 v2。包含手动健康资料、目标历史、训练和饮食；不包含健康导入缓存、授权、设备凭据或派生报告。备份只保存在你选择的位置，请妥善保管。"
+            "value": "导出 v3，支持恢复 v1 / v2 / v3；旧版 App 不保证能读 v3。包含手动健康资料、目标历史、训练和饮食；不包含健康导入缓存、授权、设备凭据或派生报告。备份只保存在你选择的位置，请妥善保管。"
           }
         }
       }
