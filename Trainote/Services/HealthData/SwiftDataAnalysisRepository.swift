@@ -295,17 +295,7 @@ final class SwiftDataAnalysisRepository: AnalysisRepository {
       health: HealthValueMerge.summary(
         health, timeZone: timeZone,
         preferredSources: manual.preferences.preferredHealthSourceIDs, localWorkouts: workouts),
-      checkIns: manual.checkIns.filter {
-        $0.localDate
-          >= AnalysisFingerprint.localDate(
-            window.start, timeZone: TimeZone(identifier: $0.timeZoneIdentifier)!)
-          && $0.localDate
-            <= AnalysisFingerprint.localDate(
-              window.end, timeZone: TimeZone(identifier: $0.timeZoneIdentifier)!)
-      }.sorted {
-        $0.localDate == $1.localDate
-          ? $0.id.uuidString < $1.id.uuidString : $0.localDate < $1.localDate
-      },
+      checkIns: RecoveryFeedback.records(manual.checkIns, window: window, asOf: asOf),
       goalHistory: manual.goalRevisions.sorted {
         $0.effectiveAt == $1.effectiveAt
           ? $0.id.uuidString < $1.id.uuidString : $0.effectiveAt < $1.effectiveAt
