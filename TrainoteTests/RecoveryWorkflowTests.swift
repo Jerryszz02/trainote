@@ -127,6 +127,13 @@ final class RecoveryWorkflowTests: XCTestCase {
     let repo = SwiftDataAnalysisRepository(
       container: try PersistenceController.makeContainer(inMemory: true))
     let now = Date.now
+    XCTAssertFalse(
+      try RecoveryCheckInPrompt.offer(
+        repository: repo, records: repo.manualRecords(), date: now, timeZone: .gmt))
+    var preferences = try repo.manualRecords().preferences
+    XCTAssertNil(preferences.lastCheckInPromptDate)
+    preferences.checkInPromptsEnabled = true
+    try repo.savePreferences(preferences)
     XCTAssertTrue(
       try RecoveryCheckInPrompt.offer(
         repository: repo, records: repo.manualRecords(), date: now, timeZone: .gmt))
@@ -138,7 +145,7 @@ final class RecoveryWorkflowTests: XCTestCase {
       try RecoveryCheckInPrompt.offer(
         repository: repo, records: repo.manualRecords(), date: now.addingTimeInterval(9 * 86_400),
         timeZone: .gmt))
-    var preferences = try repo.manualRecords().preferences
+    preferences = try repo.manualRecords().preferences
     preferences.checkInPromptsEnabled = false
     try repo.savePreferences(preferences)
     XCTAssertFalse(
@@ -192,4 +199,60 @@ final class RecoveryWorkflowTests: XCTestCase {
     XCTAssertEqual(health.freshRequests, 2)
   }
 
+  func testCheckInChangesIgnoreDraftMetadataAndDistinguishExplicitNoFromMissing() {
+    let now = Date.now
+    let initial = CheckInValue(
+      id: UUID(), localDate: "2027-01-01", timeZoneIdentifier: "GMT", updatedAt: now)
+    var edited = initial
+    edited.muscleFeedback = [
+      .init(id: UUID(), muscleID: .chest, recordedAt: now.addingTimeInterval(5))
+    ]
+    XCTAssertTrue(RecoveryCheckInWriter.sameAnswers(initial, edited))
+    edited.muscleFeedback[0].hasPain = false
+    XCTAssertFalse(RecoveryCheckInWriter.sameAnswers(initial, edited))
+    edited.muscleFeedback[0].hasPain = nil
+    XCTAssertTrue(RecoveryCheckInWriter.sameAnswers(initial, edited))
+    edited.sleepFeeling = .poor
+    XCTAssertFalse(RecoveryCheckInWriter.sameAnswers(initial, edited))
+  }
+
+  func testWindowCarriesOnlyUnresolvedFlagsUntilAnExplicitAnswerClearsThem() throws {
+    let helper = RecoveryCalculatorTests()
+    let now = helper.now
+    let repo = SwiftDataAnalysisRepository(
+      container: try PersistenceController.makeContainer(inMemory: true))
+    let window = AnalysisWindow(start: now.addingTimeInterval(-90 * 86_400), end: now)
+    func record(_ days: Double, pain: Bool?, limited: Bool?, feeling: OverallFeeling? = nil) throws
+    {
+      let date = now.addingTimeInterval(-days * 86_400)
+      let feedback = MuscleFeedbackValue(
+        id: UUID(), muscleID: .chest, soreness: .significant, hasPain: pain,
+        hasMovementLimitation: limited, recordedAt: date)
+      try repo.saveCheckIn(
+        .init(
+          id: UUID(), localDate: AnalysisFingerprint.localDate(date, timeZone: .gmt),
+          timeZoneIdentifier: "GMT", feeling: feeling, muscleFeedback: [feedback], updatedAt: date))
+    }
+    func input() throws -> AnalysisInput {
+      try repo.analysisInput(
+        asOf: now, window: window, timeZone: .gmt,
+        health: .disconnected(window: window, asOf: now))
+    }
+    try record(130, pain: true, limited: true, feeling: .tired)
+    try record(120, pain: nil, limited: false)
+    try record(100, pain: nil, limited: nil)
+    let carried = try input()
+    XCTAssertEqual(carried.checkIns.count, 1)
+    let answer = try XCTUnwrap(carried.checkIns.first?.muscleFeedback.first)
+    XCTAssertEqual(answer.hasPain, true)
+    XCTAssertNil(answer.hasMovementLimitation)
+    XCTAssertNil(answer.soreness)
+    XCTAssertNil(carried.checkIns.first?.feeling)
+    XCTAssertEqual(try helper.chest(helper.calculator().calculate(carried)).state, .limited)
+    try record(2, pain: false, limited: nil)
+    let cleared = try input()
+    XCTAssertNotEqual(cleared.inputFingerprint, carried.inputFingerprint)
+    XCTAssertEqual(try helper.chest(helper.calculator().calculate(cleared)).state, .unknown)
+    XCTAssertEqual(try repo.manualRecords().checkIns.count, 4)
+  }
 }

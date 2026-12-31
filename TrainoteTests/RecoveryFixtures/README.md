@@ -1,6 +1,6 @@
-# Recovery C handoff
+# Recovery calculation and validation
 
-Based on official `main` at `60c02d7b9e4a5a0bb9f118eb162caadf7c0e38f5`, incorporated by an ordinary two-parent merge with the released A/B/D/E modules. PR #8 targets `main`. This module does not wire AppShell, Settings, AI transport, the shared schema or D's renderer. F owns production navigation and candidate generation; no unmerged F patch is included.
+Current engineering version `recovery-v0.2` uses the v1.0 exercise map. The tested v0.1 effort and time-decay curve remains the production curve. The alternative fatigue models are for offline comparison only. Historical CI results below refer to their original commits.
 
 ## Consumer assembly
 
@@ -21,13 +21,14 @@ F's candidate rules must exclude a muscle when `hasPain || hasMovementLimitation
 
 Facts:
 - `recovery.<muscle>.score`: unrounded readiness; `load`: residual weighted sets; `lastLoad`: latest session weighted sets; `tau`: seconds.
-- `recovery.unallocatedRecords`: workout records with invalid/unreviewed/unsupported set data or unallocated external resistance activity. Any such workout in the 28-day local window makes complete local readiness unknown. Known load facts remain inspectable.
+- `recovery.unallocatedRecords`: workout records with invalid/unreviewed/unsupported set data or unallocated external resistance activity. Such workouts leave visible coverage gaps. Scores use known working sets only. Without known load a muscle remains unknown, and a gap rules out an unrestricted keep-plan recommendation.
+- `recovery.region.<region>.score` estimates readiness from the region’s own resistance sets. `recovery.region.<region>.activity` counts distinct workouts with other activity in this region, including timed exercise or matched external activity without working sets. No duration-to-set conversion is used.
 - `recovery.<muscle>.soreness`: 0 none / 1 mild / 2 significant; `pain`, `movementLimitation`: 0 false / 1 true. A missing fact means unanswered, never false.
 - `recovery.feeling` / `sleepFeeling`: 0 tired/poor, 1 normal, 2 good; optional.
 - `recovery.systemic.<metric>.latest/baseline/deviationPercent/sustainedDeviation`; sleep also has `endTimeShift` in seconds. The latter compares sleep-window end times, not sleep architecture.
 - `recovery.systemic.externalWorkout`: most recent imported workout duration in seconds, with duplicate/coverage quality. It is activity context and never creates muscle sets.
 
-Every derived fact carries raw manual/sample dependencies or resolvable `metricFact` dependencies. Baseline/latest/deviation facts include all selected source samples, not just today's. HRV/sleep never subtract from local muscle scores. Imported resistance/core/cross-training with no confirmed local set association makes local readiness unknown and excludes affected calibration pairs; those coverage dependencies are retained too. The reset boundary is reflected in calculationVersion to invalidate derived report reuse.
+Every derived fact carries raw manual/sample dependencies or resolvable `metricFact` dependencies. Baseline/latest/deviation facts include all selected source samples, not just today's. HRV/sleep never subtract from local muscle scores. Imported resistance/core/cross-training with no confirmed local set association provides background and excludes affected calibration pairs. Coverage dependencies remain traceable. The reset boundary is reflected in calculationVersion to invalidate derived report reuse.
 
 ### Existing DTO limits and suggested single-owner follow-up
 
@@ -37,13 +38,15 @@ The model can only distinguish equipment/technique using the existing catalog ID
 
 ## P parameters and evidence boundary
 
-The source plan section 7 formula is unchanged: primary 1, secondary 0.5, same muscle uses max; RIR 0/1/2/3/4/5+ = 1.25/1.15/1.05/1/0.85/0.70; missing RIR = 1 with quality flag; unknown historical role = working prior; warmups excluded. F = sum(load × exp(-hours/tau)); R = 100 × exp(-F/6); tau starts at 36 h. Raw score is preserved, displayed rounded to 5; displayed 80+ ready, 50–75 moderate, below 50 low. Soreness can cap the state; pain/limitation overrides state and color without rewriting the base score.
+A working set counts 1 for a primary muscle and 0.5 for a secondary muscle. Each parent receives the maximum weight of any of its children. RIR 0/1/2/3/4/5+ scales fatigue by 1.25/1.15/1.05/1/0.85/0.70. Weekly volume uses the unscaled counts. Missing RIR uses the upper median of up to five recorded working sets from earlier sessions of the same exercise and recording mode within 90 days (±2 reps and ±10% weight, or just reps for bodyweight sets), falling back to RIR 3. Estimates never write back to the log or serve as measured performance labels. Unknown historical roles count as working sets. Warmups are excluded.
+
+Residual load F = sum(load × exp(-hours/tau)). Readiness R = 100 × exp(-F/6). The initial tau is 36 hours. Scores are displayed to the nearest 5 points. Displayed 80+ is ready, 50–75 moderate, below 50 low. Soreness can cap the state. Pain or limitation overrides state and color without rewriting the base score.
 
 Additional explicit v0 engineering choices, requiring coordinator/professional review before release:
 - A recent local window is 28 days; absent local history is unknown. Invalid completed sessions and unsupported/unreviewed movements create a coverage gap, never zero load.
 - Whole-body baseline: at least 14 distinct valid days in the 28 days before the latest observation, excluding the latest three evaluation days. Source/product/definition/context/version streams stay separate; latest must be today/yesterday. Three consecutive days of sleep <85%, RHR >110% or HRV <80% of baseline plus current subjective fatigue gives systemic low. A one-day deviation alone never lowers a muscle score.
-- Calibration requires at least **6 fit pairs plus 4 later holdout pairs**. It uses later repetitions at the same catalog ID, strength mode, set order, exact weight and RIR 0–4 relative to the preceding three comparable performances; no e1RM formula, changed mode, missing RIR, unknown set role or duration conversion. Pretraining feedback within 24 h must answer soreness, pain=false and limitation=false. Multiple sets in one workout form one pair. Unallocated preceding training excludes calibration.
-- The most recent four outcomes are never used to select the fitted candidate in that evaluation. Holdout MSE must improve by at least 5% and more than 1 squared point versus both 36 h and the current parameter. Evaluate at most once per 7 days, change tau at most 10%, clamp 24–72 h. Replaying current input makes edits/deletions invalidate parameters. Synthetic tests verify gates, not forecasting accuracy.
+- Calibration requires at least **6 fit pairs plus 4 later holdout pairs**. It uses later repetitions at the same catalog ID, strength mode, set order, exact weight and RIR 0–4 relative to the preceding three comparable performances; no e1RM formula, changed mode, missing RIR, unknown set role or duration conversion. Only the first completed non-warm-up set may supply an observed outcome, and its role must be explicit. A repeated exercise with ambiguous order is skipped. Check-ins are optional. An outstanding pain or movement limit on a primary or secondary muscle excludes that lift until explicitly cleared. Multiple matched exercises form at most one pair per muscle and workout. Unallocated preceding training excludes calibration.
+- The most recent four outcomes are never used to select the fitted candidate in that evaluation. Holdout MSE must improve by at least 5% and more than 1 squared point versus both 36 h and the current parameter, without increasing false-ready calls on clear declines. Evaluate at most once per 7 days, change tau at most 10%, clamp 24–72 h. Replaying current input makes edits/deletions invalidate parameters. Synthetic tests verify gates, not forecasting accuracy.
 - Reset stores only a versioned timestamp in UserDefaults, no derived values. `control.reset(at:)` excludes earlier observations/load from calibration only; raw training and base readiness remain. `control.clear()` is the hook for delete-all. There is no persisted health-dependent calibration/cache to register for disconnect. Eligibility uses currently supplied external-training coverage, so each new report must recompute; any future persisted health-dependent derivative would require A's invalidator hook.
 
 All parameters are engineering initial values. Main/secondary weights are not EMG ratios; scores are not measured tissue recovery. F's methods/help flow should present these boundaries rather than repeating disclaimers in every daily row.
@@ -58,7 +61,25 @@ The 29 regions aggregate to the 11 existing feedback and renderer IDs where poss
 
 Run `python3 TrainoteTests/RecoveryFixtures/generate_muscle_map.py` to audit, and add `--write` after reviewing catalog changes and updating the pinned digest and explicit families. Run `python3 Scripts/audit_tracking_modes.py` separately. The `ExerciseMuscleMapTests` simulator suite checks the bundled catalog and localized regions. For comparison or rollback, `try ExerciseMuscleMap.load(revision: .baseline)` restores all v0.1 statuses and parent assignments from a7289ca (38 reviewed, 1,175 pending, 111 excluded). Pass the selected mapping to a fresh calculator and rebuild derived results. Do not rewrite workouts, feedback or archived reports. The mapping revision and fatigue model are independent.
 
-## Verification
+## Forward comparison and switching decision
+
+Use `RecoveryCalibrationTests` to repeat the synthetic comparisons. The checks use the R01 and R02 directions from the [evidence matrix](../../docs/planning/health-analysis-evidence.md), without deriving absolute recovery times from group studies. At fixed load and equal total repetitions, the old curve assigns 3.75 units to 3 × 10 at RIR 0 and 4.20 to 6 × 5 at RIR 5. The repetition/intensity candidate multiplies the original effort by repetitions capped at 24 divided by 8, and by weight relative to the previous ten working sets of the same exercise and mode (upper median, multiplier bounded to 0.5–1.5, neutral 1 without a reference). Its readiness estimates before display rounding in that direction test were 45.78 vs 64.56 immediately, 66.96 vs 79.88 at 24 hours and 81.39 vs 89.11 at 48 hours. The separate RIR 0, 1, 3 test checks ordering with all other inputs fixed. These are synthetic checks of engineering hypotheses.
+
+`RecoveryComparison.evaluate` takes separate, authorized snapshots per person, a muscle, both map revisions and a cutoff fixed before the comparison. The reference is the median repetitions of the preceding three comparable sessions. Performance is the observed proportion of that reference, capped at 100 points. A decrease of at least 10% is a clear decline. A false-ready call occurs when such a decline is classified as ready by the display rule. Only sessions with both reference and candidate predictions count in the paired evaluation. The denominator includes completed sessions with a strength exercise targeting this muscle and at least one completed non-warm-up set in the evaluation window. The comparison never fits these outcomes. Earlier observed performances can enter later rolling references. Session volume in kg × reps, optional soreness and self-reported overall feeling remain separate. The current log has no dedicated subjective readiness measure.
+
+The fixed synthetic test uses two artificial histories. One has 16 bench workouts 48 hours apart and the other only one. Of five sessions at or after the first history’s 13th workout, three were comparable, one had missing RIR and one had insufficient history. That gives one paired participant, three pairs and 40% uncovered. The independent 6+4 regression tests exercise the personal calibration gate separately.
+
+| Model | Mean absolute error, performance points | False-ready calls on one decline |
+| --- | ---: | ---: |
+| Previous map and effort curve | 15.90 | 0 |
+| Time since last session, four reference sets | 13.84 | 1 |
+| Repetitions and relative intensity | 15.60 | 0 |
+| Fitness minus fatigue | 12.42 | 1 |
+| Fast and slow fatigue | 15.18 | 1 |
+
+No candidate passes both comparisons. Keep the production curve. There were zero real participant pairs and no expert validation. A future comparison needs authorized histories from additional people, three earlier comparable first sets to establish each reference, enough later comparable sessions including declines to measure false-ready risk, and a separate untouched forward window after any calibration. Recheck all missing-data, abnormal-input and pain cases. A lower error alone does not trigger a switch.
+
+## Historical verification
 
 Test fixtures are synthetic. Dedicated Simulator: `56CCDE13-528E-4012-AABA-D0559816F5AB` (Trainote Recovery C, iOS 26.5). DerivedData: `/tmp/trainote-recovery-c-derived`; Xcode 26.6. After merging official `main` at `60c02d7b9e4a5a0bb9f118eb162caadf7c0e38f5`, the Simulator Debug build, **39 focused unit tests and 1 UI test** passed with 0 failures: `/tmp/trainote-recovery-c-main-60c02d7-focused.xcresult` (matching `.log`). The selected suites cover all recovery calculations/workflows, training factories, the captured recovery/report contract and trend/report boundaries; the UI test covers RIR/history/repeat. No previous-head CI result is implied for the new merge head.
 

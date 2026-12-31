@@ -46,12 +46,11 @@ struct RecoveryCalculator: RecoveryCalculating {
       let residual = sessions.reduce(0.0) {
         $0 + ($1.load[muscle] ?? 0) * exp(-input.asOf.timeIntervalSince($1.endedAt) / 3600 / tau)
       }
-      let score =
-        sessions.isEmpty || !gaps.isEmpty
-        ? nil
-        : RecoveryParameters.score(residualLoad: residual)
+      // Unallocated activity is a coverage gap, not evidence that every known set vanished.
+      let score = sessions.isEmpty ? nil : RecoveryParameters.score(residualLoad: residual)
       var quality = RecoveryEvidence.quality(
         [.estimated] + sessions.flatMap(\.quality) + gapQuality
+          + (sessions.contains { $0.effortEstimatedFor.contains(muscle) } ? [.unknownRIR] : [])
           + (sessions.isEmpty ? [.insufficientHistory] : []))
       if score == nil { quality = RecoveryEvidence.quality(quality + [.missing]) }
       let prefix = "recovery.\(muscle.rawValue)"
@@ -89,7 +88,11 @@ struct RecoveryCalculator: RecoveryCalculating {
           factIDs: ["\(prefix).score", "\(prefix).load"])
       ]
       if quality.contains(.unknownRIR) {
-        influences.append(.init(code: "unknownRIRPrior", factIDs: ["\(prefix).load"]))
+        let usedHistory = sessions.contains { $0.historicalEffortFor.contains(muscle) }
+        influences.append(
+          .init(
+            code: usedHistory ? "historicalRIR" : "unknownRIRPrior",
+            factIDs: ["\(prefix).load"]))
       }
       if quality.contains(.unknownSetRole) {
         influences.append(.init(code: "historicalRolePrior", factIDs: ["\(prefix).load"]))
@@ -132,6 +135,39 @@ struct RecoveryCalculator: RecoveryCalculating {
               expectedDays: RecoveryParameters.historyDays, quality: quality)
           ]))
     }
+    // Child scores are computed from their own sets. Parent scores above already count
+    // each participating set once, regardless of how many children were recruited.
+    for region in MuscleRegionID.allCases {
+      let sessions = recent.filter { $0.regionLoad[region] != nil }
+      guard !sessions.isEmpty else { continue }
+      let tau = region.parent.flatMap { calibrations[$0]?.tauHours } ?? RecoveryParameters.tauHours
+      let residual = sessions.reduce(0.0) {
+        $0 + ($1.regionLoad[region] ?? 0)
+          * exp(-input.asOf.timeIntervalSince($1.endedAt) / 3600 / tau)
+      }
+      var dependencies = sessions.flatMap(\.dependencies) + gapDependencies
+      if let parent = region.parent {
+        dependencies.append(.init(kind: .metricFact, id: "recovery.\(parent.rawValue).tau"))
+      }
+      facts.append(
+        .init(
+          id: "recovery.region.\(region.rawValue).score", metric: "recovery.regionReadiness",
+          value: RecoveryParameters.score(residualLoad: residual), unit: .score, window: window,
+          sources: gapSources, dependencies: RecoveryEvidence.dependencies(dependencies),
+          quality: RecoveryEvidence.quality([.estimated] + sessions.flatMap(\.quality) + gapQuality)
+        ))
+    }
+    for (region, events) in extraction.participation {
+      let recentEvents = events.filter { $0.endedAt >= recentStart }
+      guard !recentEvents.isEmpty else { continue }
+      facts.append(
+        .init(
+          id: "recovery.region.\(region.rawValue).activity", metric: "recovery.regionActivity",
+          value: Double(Set(recentEvents.map(\.workoutID)).count), unit: .count, window: window,
+          sources: RecoveryEvidence.sortedSources(recentEvents.flatMap(\.sources)),
+          dependencies: RecoveryEvidence.dependencies(recentEvents.flatMap(\.dependencies)),
+          quality: [.partial]))
+    }
     let systemic = RecoverySystemic.calculate(input, feedback: feedback)
     facts += systemic.facts.filter { fact in !facts.contains(where: { $0.id == fact.id }) }
     return .init(
@@ -145,9 +181,28 @@ struct RecoveryCalculator: RecoveryCalculating {
   struct Extraction {
     var sessions: [RecoveryLoadSession] = []
     var gaps: [RecoveryLoadSession] = []
+    var participation: [MuscleRegionID: [RecoveryLoadSession]] = [:]
+
+    mutating func recordActivity(_ entry: ExerciseMuscleMap.Entry, event: RecoveryLoadSession) {
+      for region in entry.primaryRegions + entry.secondaryRegions {
+        participation[region, default: []].append(event)
+      }
+    }
+
+    /// Calendar-week volume has no RIR multiplier or time decay.
+    func volume(in window: AnalysisWindow) -> [MuscleID: Double] {
+      var counts: [MuscleID: Double] = [:]
+      for session in sessions where window.contains(session.endedAt) {
+        for (muscle, sets) in session.volume { counts[muscle, default: 0] += sets }
+      }
+      return counts
+    }
   }
-  func extract(_ input: AnalysisInput) -> Extraction {
+
+  enum LoadModel { case legacy, current, repetitionIntensity }
+  func extract(_ input: AnalysisInput, model: LoadModel = .current) -> Extraction {
     var result = Extraction()
+    var history = RecoveryEffortHistory()
     let byID = mapping.byID
     for workout in input.workouts.sorted(by: {
       let a = $0.endedAt ?? $0.startedAt
@@ -174,56 +229,80 @@ struct RecoveryCalculator: RecoveryCalculating {
       for exercise in workout.exercises.sorted(by: { $0.id.uuidString < $1.id.uuidString }) {
         let sets = exercise.sets.filter { $0.isCompleted && $0.role != .warmup }
           .sorted { $0.id.uuidString < $1.id.uuidString }
-        guard !sets.isEmpty, exercise.trackingMode != TrackingMode.cardio.rawValue else { continue }
-        let entry = byID[exercise.sourceExerciseID]
-        let deps =
-          [
-            .init(kind: SourceDependency.Kind.manualRecord, id: workout.id.uuidString),
-            .init(kind: .manualRecord, id: exercise.id.uuidString),
-          ]
-          + sets.map { SourceDependency(kind: .manualRecord, id: $0.id.uuidString) }
-        guard
-          [TrackingMode.strength.rawValue, TrackingMode.repetitions.rawValue].contains(
-            exercise.trackingMode),
-          let entry, entry.status == .mapped
-        else {
-          // No duration, stretch or unknown movement is silently converted into zero work.
-          result.gaps.append(
-            .init(
-              workoutID: workout.id, endedAt: end, load: [:],
-              quality: [.unknownExercise], dependencies: deps))
+        let cardio = exercise.trackingMode == TrackingMode.cardio.rawValue
+        guard cardio ? exercise.cardioDurationSeconds > 0 : !sets.isEmpty else { continue }
+        let deps = [workout.id, exercise.id] + sets.map(\.id)
+        let event = RecoveryLoadSession(
+          workoutID: workout.id, endedAt: end, load: [:], quality: [.partial],
+          dependencies: deps.map { .init(kind: .manualRecord, id: $0.uuidString) })
+        guard let entry = byID[exercise.sourceExerciseID], entry.status == .mapped else {
+          if !cardio { result.gaps.append(event) }
           continue
         }
-        session.dependencies += deps
+        guard entry.isResistance,
+          [TrackingMode.strength.rawValue, TrackingMode.repetitions.rawValue].contains(
+            exercise.trackingMode)
+        else {
+          result.recordActivity(entry, event: event)
+          continue
+        }
+        session.dependencies += event.dependencies
+        let weights = entry.weights
+        let regions = entry.regionWeights
         for set in sets {
-          for (muscle, weight) in entry.weights {
-            session.load[muscle, default: 0] += weight * RecoveryParameters.effort(rir: set.rir)
+          let estimate = history.estimate(set, exercise: exercise, before: workout.startedAt)
+          var effort = RecoveryParameters.effort(rir: model == .legacy ? set.rir : estimate.rir)
+          if model == .repetitionIntensity {
+            // Candidate only. Normalize to an eight-rep set and bound outliers.
+            effort *= Double(min(24, set.repetitions)) / 8
+            effort *= history.relativeWeight(set, exercise: exercise, before: workout.startedAt)
           }
-          if set.rir == nil { session.quality.append(.unknownRIR) }
+          for (muscle, weight) in weights {
+            session.volume[muscle, default: 0] += weight
+            session.load[muscle, default: 0] += weight * effort
+          }
+          for (region, weight) in regions {
+            session.regionLoad[region, default: 0] += weight * effort
+          }
+          if set.rir == nil {
+            session.effortEstimatedFor.formUnion(weights.keys)
+            if model != .legacy, !estimate.sourceSetIDs.isEmpty {
+              session.historicalEffortFor.formUnion(weights.keys)
+              session.dependencies += estimate.sourceSetIDs.map {
+                .init(kind: .manualRecord, id: $0.uuidString)
+              }
+            }
+          }
           if set.role == .unknown { session.quality.append(.unknownSetRole) }
         }
+        history.record(exercise, endedAt: end)
       }
       session.dependencies = RecoveryEvidence.dependencies(session.dependencies)
       session.quality = RecoveryEvidence.quality(session.quality)
-      if !session.load.isEmpty { result.sessions.append(session) }
+      if !session.load.isEmpty || !session.regionLoad.isEmpty { result.sessions.append(session) }
     }
     for external in input.health.externalWorkouts.sorted(by: { $0.id.uuidString < $1.id.uuidString }
     ) {
-      guard external.activityCode.map(RecoveryParameters.resistanceActivityCodes.contains) == true,
-        external.start.timeIntervalSince1970.isFinite, external.end.timeIntervalSince1970.isFinite,
-        external.start <= external.end, external.end <= input.asOf
+      guard external.start.timeIntervalSince1970.isFinite,
+        external.end.timeIntervalSince1970.isFinite,
+        external.start < external.end, external.end <= input.asOf
       else { continue }
-      // A possible duplicate is not a confirmed match to a fully recorded local workout.
-      // Retain the uncertainty; never infer sets from duration or allocate it as zero work.
-      result.gaps.append(
-        .init(
-          workoutID: external.id, endedAt: external.end, load: [:],
-          quality: external.possibleDuplicateIDs.isEmpty
-            ? [.partial] : [.partial, .sourceConflict],
-          dependencies: [
-            .init(kind: .healthSample, id: external.id.uuidString, healthType: .workout)
-          ],
-          sources: [external.source]))
+      let event = RecoveryLoadSession(
+        workoutID: external.id, endedAt: external.end, load: [:],
+        quality: external.possibleDuplicateIDs.isEmpty ? [.partial] : [.partial, .sourceConflict],
+        dependencies: [
+          .init(kind: .healthSample, id: external.id.uuidString, healthType: .workout)
+        ],
+        sources: [external.source])
+      let entry = external.matchedExerciseID.flatMap { byID[$0] }
+      if let entry, entry.status == .mapped {
+        result.recordActivity(entry, event: event)
+      }
+      if entry?.isResistance == true
+        || external.activityCode.map(RecoveryParameters.resistanceActivityCodes.contains) == true
+      {
+        result.gaps.append(event)
+      }
     }
     return result
   }

@@ -9,6 +9,9 @@ enum RecoveryCalibration {
     var observedPerformance: Double
     var priorLoads: [RecoveryLoadSession]
     var dependencies: [SourceDependency]
+    var sessionVolumeKilograms: Double? = nil
+    var soreness: SorenessLevel? = nil
+    var feeling: OverallFeeling? = nil
   }
   struct Result {
     var tauHours: Double = RecoveryParameters.tauHours
@@ -76,8 +79,16 @@ enum RecoveryCalibration {
       result.holdoutCount = holdout.count
       result.baselineError = baseline
       result.candidateError = candidate
-      // Predeclared product gate: >=5% and >=1 squared point better than BOTH priors.
-      if candidate <= min(baseline, current) * 0.95 && candidate + 1 < min(baseline, current) {
+      // Do not trade more false ready calls on clear performance drops for a lower mean error.
+      func falseReady(_ hours: Double) -> Int {
+        holdout.filter {
+          $0.observedPerformance <= clearDecline
+            && RecoveryParameters.state(score: prediction($0, tau: hours, muscle: muscle)) == .ready
+        }.count
+      }
+      if candidate <= min(baseline, current) * 0.95 && candidate + 1 < min(baseline, current),
+        falseReady(tau) <= min(falseReady(RecoveryParameters.tauHours), falseReady(result.tauHours))
+      {
         result.tauHours = tau
         result.isAdopted = true
       }
@@ -103,11 +114,14 @@ enum RecoveryCalibration {
     } / Double(observations.count)
   }
 
+  static let clearDecline = 90.0
+
   static func observations(
     input: AnalysisInput, sessions: [RecoveryLoadSession],
     mapping: ExerciseMuscleMap, resetAt: Date?, unallocated: [RecoveryLoadSession] = []
   ) -> [MuscleID: [Observation]] {
     struct Performance {
+      var endedAt: Date
       var repetitions: Double
       var dependencies: [SourceDependency]
     }
@@ -124,65 +138,83 @@ enum RecoveryCalibration {
           $0.endedAt <= (workout.endedAt ?? workout.startedAt)
             && workout.startedAt.timeIntervalSince($0.endedAt) <= 28 * 86_400
         }), validIDs.contains(workout.id), let end = workout.endedAt,
-        end <= input.asOf, resetAt.map({ workout.startedAt > $0 }) ?? true,
+        end <= input.asOf, end >= workout.startedAt,
+        resetAt.map({ workout.startedAt > $0 }) ?? true,
         workout.exercises.allSatisfy({ exercise in
           exercise.sets.allSatisfy { !$0.isCompleted || $0.role == .warmup }
             || byID[exercise.sourceExerciseID]?.status == .mapped
         })
       else { continue }
-      let checks = input.checkIns.filter {
-        $0.updatedAt <= workout.startedAt
-          && workout.startedAt.timeIntervalSince($0.updatedAt) <= 86_400
-          && $0.feeling != nil
-      }.sorted {
+      let checks = input.checkIns.filter { $0.updatedAt <= workout.startedAt }.sorted {
         $0.updatedAt == $1.updatedAt
           ? $0.id.uuidString < $1.id.uuidString : $0.updatedAt < $1.updatedAt
       }
-      guard let check = checks.last else { continue }
+      let feeling = checks.last {
+        $0.feeling != nil && workout.startedAt.timeIntervalSince($0.updatedAt) <= 86_400
+      }
+      let responses = checks.flatMap(\.muscleFeedback).filter { $0.recordedAt <= workout.startedAt }
+        .sorted {
+          $0.recordedAt == $1.recordedAt
+            ? $0.id.uuidString < $1.id.uuidString : $0.recordedAt < $1.recordedAt
+        }
+      let prior = sessions.filter { session in
+        session.endedAt < workout.startedAt
+          && workout.startedAt.timeIntervalSince(session.endedAt) <= 28 * 86_400
+          && (resetAt.map { session.endedAt > $0 } ?? true)
+      }
+      let strength = workout.exercises.filter {
+        $0.trackingMode == TrackingMode.strength.rawValue
+          && byID[$0.sourceExerciseID]?.isResistance == true
+      }
+      let volume = strength.flatMap(\.sets).filter { $0.isCompleted && $0.role == .working }
+        .reduce(0.0) { $0 + $1.weightKilograms * Double($1.repetitions) }
       var candidates: [MuscleID: [Observation]] = [:]
-      for exercise in workout.exercises.sorted(by: { $0.id.uuidString < $1.id.uuidString }) {
-        guard exercise.trackingMode == TrackingMode.strength.rawValue,
-          let entry = byID[exercise.sourceExerciseID], entry.status == .mapped
+      // When the same lift appears twice, the snapshot has no exercise order. Do not
+      // choose a supposed first set by UUID or treat those repeats as independent days.
+      let grouped = Dictionary(grouping: strength, by: \.sourceExerciseID)
+      for id in grouped.keys.sorted() {
+        guard let exercises = grouped[id], exercises.count == 1, let exercise = exercises.first,
+          let entry = byID[id]
         else { continue }
-        for set in exercise.sets.sorted(by: { $0.orderIndex < $1.orderIndex }) {
-          guard set.isCompleted, set.role == .working, let rir = set.rir, (0...4).contains(rir),
-            set.weightKilograms > 0, RecoveryCalculator.valid(set, mode: exercise.trackingMode)
-          else { continue }
-          // Same catalog ID fixes nominal equipment; exact load, row and RIR avoid an e1RM conversion.
-          let key =
-            "\(exercise.sourceExerciseID)|\(exercise.trackingMode)|\(set.orderIndex)|\(rir)|\(set.weightKilograms)"
-          let previous = Array((history[key] ?? []).suffix(3))
-          let deps: [SourceDependency] = [workout.id, exercise.id, set.id, check.id].map {
-            .init(kind: .manualRecord, id: $0.uuidString)
+        let sets = exercise.sets.filter { $0.isCompleted && $0.role != .warmup }
+        guard let set = sets.min(by: { $0.orderIndex < $1.orderIndex }),
+          sets.filter({ $0.orderIndex == set.orderIndex }).count == 1,
+          set.role == .working, let rir = set.rir, (0...4).contains(rir),
+          set.weightKilograms > 0, RecoveryCalculator.valid(set, mode: exercise.trackingMode)
+        else { continue }
+        let feedback = responses.filter { entry.primary.contains($0.muscleID) }
+        var evidence = [workout.id, exercise.id, set.id]
+        var restricted = false
+        for muscle in entry.primary + entry.secondary {
+          let records = responses.filter { $0.muscleID == muscle }
+          let pain = records.last { $0.hasPain != nil }
+          let limit = records.last { $0.hasMovementLimitation != nil }
+          evidence += [pain?.id, limit?.id].compactMap { $0 }
+          if pain?.hasPain == true || limit?.hasMovementLimitation == true { restricted = true }
+        }
+        guard !restricted else { continue }
+        // The catalog ID fixes nominal equipment. Exact load, row and recorded RIR avoid
+        // estimating another repetition maximum or treating an imputed effort as a label.
+        let key = "\(id)|\(exercise.trackingMode)|\(set.orderIndex)|\(rir)|\(set.weightKilograms)"
+        let previous = (history[key] ?? []).filter { $0.endedAt < workout.startedAt }.suffix(3)
+        let deps = evidence.map { SourceDependency(kind: .manualRecord, id: $0.uuidString) }
+        history[key, default: []].append(
+          .init(endedAt: end, repetitions: Double(set.repetitions), dependencies: deps))
+        guard previous.count == 3 else { continue }
+        let reference = previous.map(\.repetitions).sorted()[1]
+        let performance = min(100, 100 * Double(set.repetitions) / reference)
+        for muscle in entry.primary where prior.contains(where: { $0.load[muscle] != nil }) {
+          let soreness = feedback.last {
+            $0.muscleID == muscle && $0.soreness != nil
+              && workout.startedAt.timeIntervalSince($0.recordedAt) <= 86_400
           }
-          defer {
-            history[key, default: []].append(
-              .init(repetitions: Double(set.repetitions), dependencies: deps))
-          }
-          guard previous.count == 3 else { continue }
-          let reference = previous.map(\.repetitions).sorted()[1]
-          let performance = min(100, 100 * Double(set.repetitions) / reference)
-          let prior = sessions.filter { session in
-            session.endedAt < workout.startedAt
-              && workout.startedAt.timeIntervalSince(session.endedAt) <= 28 * 86_400
-              && (resetAt.map { session.endedAt > $0 } ?? true)
-          }
-          for muscle in entry.primary {
-            guard
-              let response = check.muscleFeedback.first(where: {
-                $0.muscleID == muscle && $0.soreness != nil
-                  && $0.recordedAt <= workout.startedAt && $0.hasPain == false
-                  && $0.hasMovementLimitation == false
-              }), prior.contains(where: { $0.load[muscle] != nil })
-            else { continue }
-            candidates[muscle, default: []].append(
-              .init(
-                workoutID: workout.id, date: workout.startedAt, observedPerformance: performance,
-                priorLoads: prior,
-                dependencies: RecoveryEvidence.dependencies(
-                  deps + previous.flatMap(\.dependencies)
-                    + [.init(kind: .manualRecord, id: response.id.uuidString)])))
-          }
+          candidates[muscle, default: []].append(
+            .init(
+              workoutID: workout.id, date: workout.startedAt, observedPerformance: performance,
+              priorLoads: prior,
+              dependencies: RecoveryEvidence.dependencies(deps + previous.flatMap(\.dependencies)),
+              sessionVolumeKilograms: volume, soreness: soreness?.soreness,
+              feeling: feeling?.feeling))
         }
       }
       // Multiple sets from one workout are one paired observation, not six samples.

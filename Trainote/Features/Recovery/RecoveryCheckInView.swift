@@ -8,6 +8,14 @@ struct RecoveryCheckInView: View {
   @State var draft: CheckInValue
   @State private var error: String?
   @State private var showAllMuscles = false
+  @State private var original: CheckInValue?
+  @State private var confirmingDiscard = false
+  @State private var saving = false
+
+  private var hasChanges: Bool {
+    guard let original else { return false }
+    return !RecoveryCheckInWriter.sameAnswers(original, draft)
+  }
 
   var body: some View {
     NavigationStack {
@@ -46,12 +54,21 @@ struct RecoveryCheckInView: View {
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button(L10n.text("health.recoverycheckinview.skip.31a985")) { dismiss() }.accessibilityIdentifier("recovery.checkIn.skip")
+          Button(L10n.text("health.recoverycheckinview.skip.31a985")) {
+            if hasChanges { confirmingDiscard = true } else { dismiss() }
+          }.accessibilityIdentifier("recovery.checkIn.skip")
         }
         ToolbarItem(placement: .confirmationAction) {
-          Button(L10n.text("health.recoverycheckinview.save.fadf24")) { save() }.accessibilityIdentifier("recovery.checkIn.save")
+          Button(L10n.text("health.recoverycheckinview.save.fadf24")) { save() }
+            .disabled(saving).accessibilityIdentifier("recovery.checkIn.save")
         }
       }
+    }
+    .onAppear { if original == nil { original = draft } }
+    .interactiveDismissDisabled(hasChanges)
+    .alert(L10n.text("health.recoveryview.discardCheckIn"), isPresented: $confirmingDiscard) {
+      Button(L10n.text("core.discard"), role: .destructive) { dismiss() }
+      Button(L10n.text("core.keep.editing"), role: .cancel) {}
     }
     #if DEBUG
       .onAppear { HealthUITestTrace.record("checkIn.appear") }
@@ -86,16 +103,32 @@ struct RecoveryCheckInView: View {
       })
   }
   private func save() {
+    guard !saving else { return }
+    saving = true
     do {
       try RecoveryCheckInWriter.save(draft, repository: repository, at: .now)
       dismiss()
-    } catch { self.error = "health.recoverycheckinview.check.in.has.not.been.saved.f6b8d2" }
+    } catch {
+      saving = false
+      self.error = "health.recoverycheckinview.check.in.has.not.been.saved.f6b8d2"
+    }
   }
 
 }
 
 @MainActor
 enum RecoveryCheckInWriter {
+  /// Timestamps, draft UUIDs and newly opened unanswered rows are not edits.
+  static func sameAnswers(_ lhs: CheckInValue, _ rhs: CheckInValue) -> Bool {
+    guard lhs.feeling == rhs.feeling, lhs.sleepFeeling == rhs.sleepFeeling else { return false }
+    return MuscleID.allCases.allSatisfy { muscle in
+      let a = lhs.muscleFeedback.first { $0.muscleID == muscle }
+      let b = rhs.muscleFeedback.first { $0.muscleID == muscle }
+      return a?.soreness == b?.soreness && a?.hasPain == b?.hasPain
+        && a?.hasMovementLimitation == b?.hasMovementLimitation
+    }
+  }
+
   /// First-time empty drafts are skipped; clearing an existing answer must persist the empty value.
   @discardableResult
   static func save(_ draft: CheckInValue, repository: any AnalysisRepository, at date: Date) throws

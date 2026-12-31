@@ -125,8 +125,8 @@
     "comment": "HealthHelpView display text"
   },
   "health.healthhelpview.only.completed.mapped.working.sets.are.d45810": {
-    "en": "Only completed, mapped working sets are used; warm-up sets are excluded. Historical sets with an unknown type are treated as working sets. Missing RIR uses default effort and retains a missing-data flag. Primary muscles have weight 1, secondary muscles 0.5; the maximum weight is used for each muscle. These weights are not EMG proportions.",
-    "zh-Hans": "仅使用已完成、可映射的工作组；热身组不计入。历史组类型未知时暂按工作组，未填 RIR 使用默认努力程度，并保留缺失标记。主肌群权重 1、次肌群 0.5，同一肌群取最大权重；这些权重不是肌电比例。",
+    "en": "Only completed, mapped working sets count. Warm-ups are excluded. Older sets without a type count as working sets. A missing RIR uses the median of up to five recent similar sets for the same exercise, or 3 if unavailable. The estimate never changes your log. Each set counts once per muscle, with a weight of 1 for primary and 0.5 for secondary muscles.",
+    "zh-Hans": "仅使用已完成、可映射的工作组。热身组不计入，历史组类型未知时暂按工作组计入。未填 RIR 时，参考同动作最近最多五个相似组的中位数，缺少参考时按 3 次估计。估计值不会写回记录。每组对同一肌群只计算一次，主肌群权重为 1，辅助肌群为 0.5。",
     "comment": "HealthHelpView display text"
   },
   "health.healthhelpview.local.load.uses.the.last.28.5cb351": {
@@ -135,8 +135,8 @@
     "comment": "HealthHelpView display text"
   },
   "health.healthhelpview.the.exercise.catalog.contains.1.324.a9b89d": {
-    "en": "The exercise catalog contains 1,324 entries: 38 have engineering text mappings, 1,175 await review and 111 are not applicable. Unreviewed exercises, unsupported recording modes and external strength activities without exercise-level records leave coverage gaps. Duration is not converted to working sets.",
-    "zh-Hans": "当前动作表共 1,324 项，其中 38 项完成工程文本映射、1,175 项待核查、111 项不适用。未核查动作、未支持的记录方式或没有逐动作记录的外部力量活动都会留下覆盖缺口；时长不会换算成工作组。",
+    "en": "All 1,324 exercises list participating regions and activity types. Timed exercise, stretching and cardio are shown as activity. Workouts without set details can provide context, but duration is never converted into working sets.",
+    "zh-Hans": "1,324 个动作均标有参与部位和活动类型。计时、拉伸和有氧训练作为活动展示。缺少组数的训练仅供参考，不按时长推算工作组。",
     "comment": "HealthHelpView display text"
   },
   "health.healthhelpview.sleep.resting.heart.rate.and.hrv.32467a": {
@@ -150,8 +150,8 @@
     "comment": "HealthHelpView display text"
   },
   "health.healthhelpview.calibration.reads.the.last.90.days.44bf37": {
-    "en": "Calibration reads the last 90 days and requires at least 6 fitting pairs followed by 4 independent validation pairs. Comparisons require the same exercise, recording mode, set order, weight and recorded RIR, plus pre-workout check-ins. Data gaps exclude unsuitable comparisons.",
-    "zh-Hans": "校准读取最近 90 天，至少需要 6 对拟合记录和随后独立的 4 对验证记录。仅比较相同动作、记录方式、组顺序、重量和已填写 RIR 的表现；还需训练前体感回答，数据缺口会排除不合格的比较。",
+    "en": "Calibration uses 90 days of records. It needs at least 6 matching performances and 4 later checks. It compares the first working set with the preceding three at the same exercise, mode, set order, weight and recorded RIR. Check-ins are optional. Pain, limited movement and gaps in relevant training records exclude comparisons.",
+    "zh-Hans": "校准使用最近 90 天记录，至少需要 6 条可比表现和随后 4 条验证记录。首个工作组与此前三次相同动作、记录方式、组序、重量和实填 RIR 的表现比较。体感可选。相关部位疼痛、活动受限或训练记录有缺口时排除该次比较。",
     "comment": "HealthHelpView display text"
   },
   "health.healthhelpview.candidate.parameters.must.outperform.both.baseline.b85e6a": {
@@ -1976,13 +1976,13 @@
     "comment": "RecoveryView display text"
   },
   "health.recoveryview.train.moderately.726903": {
-    "en": "Train moderately",
-    "zh-Hans": "适度安排",
+    "en": "Moderate readiness",
+    "zh-Hans": "状态一般",
     "comment": "RecoveryView display text"
   },
   "health.recoveryview.prioritize.recovery.41ef55": {
-    "en": "Prioritize recovery",
-    "zh-Hans": "优先恢复",
+    "en": "Low readiness",
+    "zh-Hans": "准备度较低",
     "comment": "RecoveryView display text"
   },
   "health.recoveryview.training.limited.e1184e": {
@@ -1991,8 +1991,8 @@
     "comment": "RecoveryView display text"
   },
   "health.recoveryview.waiting.for.records.dda84c": {
-    "en": "Waiting for records",
-    "zh-Hans": "待建立记录",
+    "en": "No data",
+    "zh-Hans": "暂无数据",
     "comment": "RecoveryView display text"
   },
   "health.recoveryview.current.check.ins.or.personal.baselines.409d9e": {
@@ -2006,8 +2006,8 @@
     "comment": "RecoveryView display text"
   },
   "health.recoveryview.sustained.changes.with.fatigue.reduce.training.adfa04": {
-    "en": "Sustained changes with fatigue; reduce training today",
-    "zh-Hans": "连续变化伴随疲惫，今天适当减量",
+    "en": "Sustained changes and reported fatigue",
+    "zh-Hans": "近期持续变化，体感疲惫",
     "comment": "RecoveryView display text"
   },
   "health.recoveryview.not.enough.systemic.status.records.yet.6961a5": {
@@ -2021,8 +2021,8 @@
     "comment": "RecoveryView display text"
   },
   "health.recoveryview.some.sets.have.no.rir.default.04f5f5": {
-    "en": "Some sets have no RIR; default effort is used.",
-    "zh-Hans": "部分组未填 RIR，采用默认努力程度。",
+    "en": "Missing RIR is estimated at 3 when similar sets are unavailable.",
+    "zh-Hans": "部分组未填 RIR，缺少相似记录时按 3 次估计。",
     "comment": "RecoveryView display text"
   },
   "health.recoveryview.historical.set.types.are.unknown.counted.2c7f90": {
@@ -2031,18 +2031,18 @@
     "comment": "RecoveryView display text"
   },
   "health.recoveryview.unreviewed.exercises.unsupported.recording.modes.or.e7db9c": {
-    "en": "Unreviewed exercises, unsupported recording modes or external strength training without exercise records prevent a complete readiness estimate.",
-    "zh-Hans": "存在待核查动作、未支持的记录方式或未逐动作记录的外部力量训练，暂不计算完整准备度。",
+    "en": "Some activity could not be assigned to working sets. Scores only reflect recorded sets.",
+    "zh-Hans": "部分活动缺少可用的工作组记录，分数仅反映已有的工作组。",
     "comment": "RecoveryView display text"
   },
   "health.recoveryview.significant.soreness.reduce.related.training.volume.0a6eb7": {
-    "en": "Significant soreness: reduce related training volume first.",
-    "zh-Hans": "明显酸痛：优先减少相关训练量。",
+    "en": "Significant soreness recorded today.",
+    "zh-Hans": "今天记录了明显酸痛。",
     "comment": "RecoveryView display text"
   },
   "health.recoveryview.mild.soreness.recorded.adjust.training.based.2492f9": {
-    "en": "Mild soreness recorded. Adjust training based on this session's performance.",
-    "zh-Hans": "已记录轻微酸痛，结合本次表现安排训练。",
+    "en": "Mild soreness recorded today.",
+    "zh-Hans": "今天记录了轻微酸痛。",
     "comment": "RecoveryView display text"
   },
   "health.recoveryview.pain.and.limited.movement.are.independent.ce3fea": {
@@ -2126,8 +2126,8 @@
     "comment": "BodyMapPreviewFixtures display text"
   },
   "health.bodymaprendererview.muscle.recovery.index.a6164e": {
-    "en": "Muscle recovery index",
-    "zh-Hans": "肌群恢复指数",
+    "en": "Muscle groups",
+    "zh-Hans": "肌群状态",
     "comment": "BodyMapRendererView display text"
   },
   "health.bodymaprendererview.body.map.f7851a": {
@@ -2141,8 +2141,8 @@
     "comment": "BodyMapRendererView display text"
   },
   "health.bodymaprendererview.waiting.for.records.dda84c": {
-    "en": "Waiting for records",
-    "zh-Hans": "待建立记录",
+    "en": "No data",
+    "zh-Hans": "暂无数据",
     "comment": "BodyMapRendererView display text"
   },
   "health.bodymaprendererview.muscle.status.appears.here.after.you.18800f": {
@@ -2206,8 +2206,8 @@
     "comment": "BodyMapRendererView display text"
   },
   "health.bodymaprendererview.unknown.d9c32a": {
-    "en": "Unknown",
-    "zh-Hans": "未知",
+    "en": "No data",
+    "zh-Hans": "暂无数据",
     "comment": "BodyMapRendererView display text"
   },
   "health.bodymaprendererview.pain.or.limited.movement.amber.indicator.1dac3f": {
@@ -2281,13 +2281,13 @@
     "comment": "BodyMapRenderInput display text"
   },
   "health.bodymaprenderinput.waiting.for.records.e0d73f": {
-    "en": "%@ · Waiting for records",
-    "zh-Hans": "%@ · 待建立记录",
+    "en": "%@ · No data",
+    "zh-Hans": "%@ · 暂无数据",
     "comment": "BodyMapRenderInput display text"
   },
   "health.bodymaprenderinput.waiting.for.records.dda84c": {
-    "en": "Waiting for records",
-    "zh-Hans": "待建立记录",
+    "en": "No data",
+    "zh-Hans": "暂无数据",
     "comment": "BodyMapRenderInput display text"
   },
   "health.bodymaprenderinput.points.af77b9": {
@@ -2297,8 +2297,8 @@
     "enOne": "%lld point"
   },
   "health.bodymaprenderinput.unknown.d9c32a": {
-    "en": "Unknown",
-    "zh-Hans": "未知",
+    "en": "No data",
+    "zh-Hans": "暂无数据",
     "comment": "BodyMapRenderInput display text"
   },
   "health.bodymaprenderinput.pain.limited.27f305": {
@@ -2317,13 +2317,13 @@
     "comment": "BodyMapRenderInput display text"
   },
   "health.bodymaprenderinput.prioritize.recovery.41ef55": {
-    "en": "Prioritize recovery",
-    "zh-Hans": "优先恢复",
+    "en": "Low readiness",
+    "zh-Hans": "准备度较低",
     "comment": "BodyMapRenderInput display text"
   },
   "health.bodymaprenderinput.train.moderately.726903": {
-    "en": "Train moderately",
-    "zh-Hans": "适度安排",
+    "en": "Moderate readiness",
+    "zh-Hans": "状态一般",
     "comment": "BodyMapRenderInput display text"
   },
   "health.bodymaprenderinput.good.readiness.d4d8e0": {
@@ -2766,5 +2766,35 @@
     "en": "%@: %@%@",
     "zh-Hans": "%@：%@%@",
     "comment": "Training parameter name, formatted value and unit"
+  },
+  "health.recoveryview.estimatedReadiness": {
+    "en": "Estimated training readiness",
+    "zh-Hans": "预计训练准备度",
+    "comment": "RecoveryView display text"
+  },
+  "health.recoveryview.regions": {
+    "en": "Muscle regions",
+    "zh-Hans": "细分部位",
+    "comment": "RecoveryView display text"
+  },
+  "health.recoveryview.otherRegions": {
+    "en": "Other muscle regions",
+    "zh-Hans": "其他参与部位",
+    "comment": "RecoveryView display text"
+  },
+  "health.recoveryview.participation": {
+    "en": "Activity in %@ workouts over 28 days did not include working-set data.",
+    "zh-Hans": "近 28 天另有 %@ 次活动涉及该部位，未折算为力量组。",
+    "comment": "RecoveryView display text"
+  },
+  "health.recoveryview.historicalRIR": {
+    "en": "Missing RIR is estimated from similar sets when available, otherwise 3.",
+    "zh-Hans": "部分组未填 RIR，参考以往相似组估计。没有相似记录时按 3 次估计。",
+    "comment": "RecoveryView display text"
+  },
+  "health.recoveryview.discardCheckIn": {
+    "en": "Discard changes to your check-in?",
+    "zh-Hans": "放弃这次体感修改？",
+    "comment": "RecoveryCheckInView display text"
   }
 }

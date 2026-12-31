@@ -45,6 +45,7 @@
       pain.tap()
       app.buttons["无"].tap()
       app.buttons["recovery.checkIn.skip"].tap()
+      app.alerts.buttons["放弃"].tap()
       reveal(warning)
       XCTAssertTrue(warning.exists)
       reveal(feedback)
@@ -74,6 +75,7 @@
       feeling.tap()
       app.buttons["疲惫"].tap()
       app.buttons["recovery.checkIn.skip"].tap()
+      app.alerts.buttons["放弃"].tap()
       reveal(open)
       open.tap()
       XCTAssertTrue(feeling.label.contains("未回答"))
@@ -82,7 +84,7 @@
     func testEmptyRecordingIsUnknownAndCheckInCanBeSkipped() {
       app.launchArguments = ["-fixture-empty"]
       app.launch()
-      XCTAssertTrue(app.staticTexts["待建立记录"].waitForExistence(timeout: 5))
+      XCTAssertTrue(app.staticTexts["暂无数据"].waitForExistence(timeout: 5))
       let button = app.buttons["recovery.checkIn.open"]
       reveal(button)
       button.tap()

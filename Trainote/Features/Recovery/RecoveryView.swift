@@ -14,7 +14,6 @@ struct RecoveryView: View {
   @State private var manual: ManualHealthRecords?
   @State private var error: String?
   @State private var healthReadFailed = false
-  @State private var showPrompt = false
   @State private var confirmingReset = false
 
   var body: some View {
@@ -28,7 +27,7 @@ struct RecoveryView: View {
             Button(L10n.text("health.recoveryview.retry.e2d53a")) { reload() }
           } else if let result {
             VStack(alignment: .leading, spacing: 8) {
-              Text(L10n.text("interaction.help.recoveryEstimate")).font(.title2.bold())
+              Text(L10n.text("health.recoveryview.estimatedReadiness")).font(.title2.bold())
               Text(L10n.text("health.recoveryview.select.a.muscle.to.review.recent.415cc4")).foregroundStyle(.secondary)
             }
             BodyMapView(presentation: result.bodyMapPresentation(selected: selected)) { muscle in
@@ -45,20 +44,10 @@ struct RecoveryView: View {
               )
               .id(detailAnchor(for: muscle.muscleID))
             }
+            RecoveryRegionDetails(result: result, parent: nil)
             RecoverySystemicCard(result: result)
             if healthReadFailed {
               Text(L10n.text("health.recoveryview.health.data.could.not.be.read.d10ecc")).font(.caption).foregroundStyle(.secondary)
-            }
-            if showPrompt {
-              HStack {
-                VStack(alignment: .leading) {
-                  Text(L10n.text("health.recoveryview.how.do.you.feel.today.7be6f0")).font(.headline)
-                  Text(L10n.text("health.recoveryview.add.a.quick.check.in.or.db5806")).font(.caption).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Button(L10n.text("health.recoveryview.fill.in.a2272f")) { openCheckIn() }
-                Button(L10n.text("health.recoveryview.skip.31a985")) { showPrompt = false }
-              }
             }
             Button(L10n.text("health.recoveryview.record.or.edit.today.s.check.268c2c")) { openCheckIn() }
               .accessibilityIdentifier("recovery.checkIn.open")
@@ -131,11 +120,6 @@ struct RecoveryView: View {
         asOf: now, window: window, timeZone: .current, health: health)
       result = try calculator.calculate(input)
       manual = try repository.manualRecords()
-      if let manual {
-        showPrompt =
-          (try? RecoveryCheckInPrompt.offer(
-            repository: repository, records: manual, date: now, timeZone: .current)) ?? false
-      }
       error = nil
     } catch {
       result = nil
@@ -193,10 +177,53 @@ private struct RecoveryMuscleDetail: View {
           .font(.caption).foregroundStyle(.secondary)
       }
       Button(L10n.text("health.recoveryview.update.this.muscle.s.check.in.016fd6"), action: onFeedback)
+      RecoveryRegionDetails(result: result, parent: muscle.muscleID)
       if let onShowMethods { Button(L10n.text("health.recoveryview.about.the.score.2e7f5a"), action: onShowMethods) }
     }
     .padding().background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
     .accessibilityIdentifier("recovery.detail.\(muscle.muscleID.rawValue)")
+  }
+}
+
+private struct RecoveryRegionDetails: View {
+  let result: RecoveryResult
+  let parent: MuscleID?
+
+  private var regions: [MuscleRegionID] {
+    MuscleRegionID.allCases.filter { region in
+      region.parent == parent && (score(region) != nil || activity(region) != nil)
+    }
+  }
+
+  private func score(_ region: MuscleRegionID) -> Double? {
+    result.facts.first { $0.id == "recovery.region.\(region.rawValue).score" }?.value
+  }
+
+  private func activity(_ region: MuscleRegionID) -> Double? {
+    result.facts.first { $0.id == "recovery.region.\(region.rawValue).activity" }?.value
+  }
+
+  var body: some View {
+    if !regions.isEmpty {
+      let restricted = result.muscles.first { $0.muscleID == parent }?.state == .limited
+      VStack(alignment: .leading, spacing: 8) {
+        Text(L10n.text(parent == nil ? "health.recoveryview.otherRegions" : "health.recoveryview.regions"))
+          .font(.headline)
+        ForEach(regions) { region in
+          let value = score(region)
+          let label = restricted
+            ? RecoveryCopy.state(.limited)
+            : value.map { "\(RecoveryParameters.displayedScore($0))/100" } ?? RecoveryCopy.state(.unknown)
+          LabeledContent(region.displayName, value: label)
+            .monospacedDigit()
+            .accessibilityIdentifier("recovery.region.\(region.rawValue)")
+          if let count = activity(region) {
+            Text(L10n.text("health.recoveryview.participation", String(Int(count))))
+              .font(.caption).foregroundStyle(.secondary)
+          }
+        }
+      }
+    }
   }
 }
 
@@ -276,6 +303,7 @@ enum RecoveryCopy {
   static func influence(_ code: String) -> String {
     switch code {
     case "recordedLoad": L10n.text("health.recoveryview.estimated.from.recorded.working.sets.rir.9fb233")
+    case "historicalRIR": L10n.text("health.recoveryview.historicalRIR")
     case "unknownRIRPrior": L10n.text("health.recoveryview.some.sets.have.no.rir.default.04f5f5")
     case "historicalRolePrior": L10n.text("health.recoveryview.historical.set.types.are.unknown.counted.2c7f90")
     case "unallocatedExercise": L10n.text("health.recoveryview.unreviewed.exercises.unsupported.recording.modes.or.e7db9c")
