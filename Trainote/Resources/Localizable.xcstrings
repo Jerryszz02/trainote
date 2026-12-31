@@ -1,6 +1,42 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "analysis.deleteSet": {
+      "comment": "analysis.deleteSet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this completed set?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除这组已完成的训练？"
+          }
+        }
+      }
+    },
+    "analysis.factsOnly": {
+      "comment": "analysis.factsOnly",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only your records are shown. Personal adjustments require eligibility for adult everyday fitness in your profile."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前仅展示记录。个性化调整需要在个人资料中确认适用于成年日常健身。"
+          }
+        }
+      }
+    },
     "backup.draftTitle": {
       "comment": "backup.draftTitle",
       "extractionState": "manual",
@@ -8191,6 +8227,528 @@
         }
       }
     },
+    "domain.region.abdominals": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rectus abdominis"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "腹直肌"
+          }
+        }
+      }
+    },
+    "domain.region.adductors": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hip adductors"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大腿内收肌群"
+          }
+        }
+      }
+    },
+    "domain.region.anteriorDeltoid": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Front deltoid"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三角肌前束"
+          }
+        }
+      }
+    },
+    "domain.region.biceps": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biceps"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "肱二头肌"
+          }
+        }
+      }
+    },
+    "domain.region.brachialis": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brachialis"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "肱肌"
+          }
+        }
+      }
+    },
+    "domain.region.forearmRotators": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forearm rotators"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前臂旋转肌群"
+          }
+        }
+      }
+    },
+    "domain.region.gastrocnemius": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gastrocnemius"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "腓肠肌"
+          }
+        }
+      }
+    },
+    "domain.region.gluteusMaximus": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gluteus maximus"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "臀大肌"
+          }
+        }
+      }
+    },
+    "domain.region.hamstrings": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hamstrings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "腘绳肌"
+          }
+        }
+      }
+    },
+    "domain.region.hipAbductors": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hip abductors"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "髋外展肌群"
+          }
+        }
+      }
+    },
+    "domain.region.hipFlexors": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hip flexors"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "髋屈肌群"
+          }
+        }
+      }
+    },
+    "domain.region.lateralDeltoid": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Side deltoid"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三角肌中束"
+          }
+        }
+      }
+    },
+    "domain.region.lats": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lats"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背阔肌"
+          }
+        }
+      }
+    },
+    "domain.region.lowerLeg": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other lower leg muscles"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小腿其他肌群"
+          }
+        }
+      }
+    },
+    "domain.region.neck": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neck"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "颈部"
+          }
+        }
+      }
+    },
+    "domain.region.obliques": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obliques"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "腹斜肌"
+          }
+        }
+      }
+    },
+    "domain.region.pectorals": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pectorals"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "胸大肌"
+          }
+        }
+      }
+    },
+    "domain.region.posteriorDeltoid": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rear deltoid"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三角肌后束"
+          }
+        }
+      }
+    },
+    "domain.region.quads": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quadriceps"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "股四头肌"
+          }
+        }
+      }
+    },
+    "domain.region.rotatorCuff": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotator cuff"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "肩袖"
+          }
+        }
+      }
+    },
+    "domain.region.serratus": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serratus anterior"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前锯肌"
+          }
+        }
+      }
+    },
+    "domain.region.soleus": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soleus"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "比目鱼肌"
+          }
+        }
+      }
+    },
+    "domain.region.spinalErectors": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spinal erectors"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "竖脊肌"
+          }
+        }
+      }
+    },
+    "domain.region.traps": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trapezius"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "斜方肌"
+          }
+        }
+      }
+    },
+    "domain.region.triceps": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Triceps"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "肱三头肌"
+          }
+        }
+      }
+    },
+    "domain.region.upperBack": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upper back"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上背部"
+          }
+        }
+      }
+    },
+    "domain.region.upperPectorals": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upper chest"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上胸"
+          }
+        }
+      }
+    },
+    "domain.region.wristExtensors": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forearm extensors"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前臂伸肌群"
+          }
+        }
+      }
+    },
+    "domain.region.wristFlexors": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forearm flexors"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前臂屈肌群"
+          }
+        }
+      }
+    },
     "domain.report.absent": {
       "comment": "domain.report.absent",
       "extractionState": "manual",
@@ -11810,13 +12368,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Muscle recovery index"
+            "value": "Muscle groups"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "肌群恢复指数"
+            "value": "肌群状态"
           }
         }
       }
@@ -11918,13 +12476,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unknown"
+            "value": "No data"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "未知"
+            "value": "暂无数据"
           }
         }
       }
@@ -11954,13 +12512,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Waiting for records"
+            "value": "No data"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "待建立记录"
+            "value": "暂无数据"
           }
         }
       }
@@ -12236,13 +12794,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prioritize recovery"
+            "value": "Low readiness"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "优先恢复"
+            "value": "准备度较低"
           }
         }
       }
@@ -12290,13 +12848,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Train moderately"
+            "value": "Moderate readiness"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "适度安排"
+            "value": "状态一般"
           }
         }
       }
@@ -12326,13 +12884,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unknown"
+            "value": "No data"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "未知"
+            "value": "暂无数据"
           }
         }
       }
@@ -12344,13 +12902,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Waiting for records"
+            "value": "No data"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "待建立记录"
+            "value": "暂无数据"
           }
         }
       }
@@ -12362,13 +12920,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · Waiting for records"
+            "value": "%@ · No data"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · 待建立记录"
+            "value": "%@ · 暂无数据"
           }
         }
       }
@@ -13262,13 +13820,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Calibration reads the last 90 days and requires at least 6 fitting pairs followed by 4 independent validation pairs. Comparisons require the same exercise, recording mode, set order, weight and recorded RIR, plus pre-workout check-ins. Data gaps exclude unsuitable comparisons."
+            "value": "Calibration uses 90 days of records. It needs at least 6 matching performances and 4 later checks. It compares the first working set with the preceding three at the same exercise, mode, set order, weight and recorded RIR. Check-ins are optional. Pain, limited movement and gaps in relevant training records exclude comparisons."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "校准读取最近 90 天，至少需要 6 对拟合记录和随后独立的 4 对验证记录。仅比较相同动作、记录方式、组顺序、重量和已填写 RIR 的表现；还需训练前体感回答，数据缺口会排除不合格的比较。"
+            "value": "校准使用最近 90 天记录，至少需要 6 条可比表现和随后 4 条验证记录。首个工作组与此前三次相同动作、记录方式、组序、重量和实填 RIR 的表现比较。体感可选。相关部位疼痛、活动受限或训练记录有缺口时排除该次比较。"
           }
         }
       }
@@ -13532,13 +14090,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only completed, mapped working sets are used; warm-up sets are excluded. Historical sets with an unknown type are treated as working sets. Missing RIR uses default effort and retains a missing-data flag. Primary muscles have weight 1, secondary muscles 0.5; the maximum weight is used for each muscle. These weights are not EMG proportions."
+            "value": "Only completed, mapped working sets count. Warm-ups are excluded. Older sets without a type count as working sets. A missing RIR uses the median of up to five recent similar sets for the same exercise, or 3 if unavailable. The estimate never changes your log. Each set counts once per muscle, with a weight of 1 for primary and 0.5 for secondary muscles."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "仅使用已完成、可映射的工作组；热身组不计入。历史组类型未知时暂按工作组，未填 RIR 使用默认努力程度，并保留缺失标记。主肌群权重 1、次肌群 0.5，同一肌群取最大权重；这些权重不是肌电比例。"
+            "value": "仅使用已完成、可映射的工作组。热身组不计入，历史组类型未知时暂按工作组计入。未填 RIR 时，参考同动作最近最多五个相似组的中位数，缺少参考时按 3 次估计。估计值不会写回记录。每组对同一肌群只计算一次，主肌群权重为 1，辅助肌群为 0.5。"
           }
         }
       }
@@ -13676,13 +14234,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The exercise catalog contains 1,324 entries: 38 have engineering text mappings, 1,175 await review and 111 are not applicable. Unreviewed exercises, unsupported recording modes and external strength activities without exercise-level records leave coverage gaps. Duration is not converted to working sets."
+            "value": "All 1,324 exercises list participating regions and activity types. Timed exercise, stretching and cardio are shown as activity. Workouts without set details can provide context, but duration is never converted into working sets."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "当前动作表共 1,324 项，其中 38 项完成工程文本映射、1,175 项待核查、111 项不适用。未核查动作、未支持的记录方式或没有逐动作记录的外部力量活动都会留下覆盖缺口；时长不会换算成工作组。"
+            "value": "1,324 个动作均标有参与部位和活动类型。计时、拉伸和有氧训练作为活动展示。缺少组数的训练仅供参考，不按时长推算工作组。"
           }
         }
       }
@@ -16153,6 +16711,24 @@
         }
       }
     },
+    "health.recoveryview.discardCheckIn": {
+      "comment": "RecoveryCheckInView display text",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard changes to your check-in?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放弃这次体感修改？"
+          }
+        }
+      }
+    },
     "health.recoveryview.estimated.from.recorded.working.sets.rir.9fb233": {
       "comment": "RecoveryView display text",
       "extractionState": "manual",
@@ -16167,6 +16743,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "根据已记录工作组、RIR 和经过时间估计。"
+          }
+        }
+      }
+    },
+    "health.recoveryview.estimatedReadiness": {
+      "comment": "RecoveryView display text",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated training readiness"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预计训练准备度"
           }
         }
       }
@@ -16275,6 +16869,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "历史组类型未区分，暂按工作组计入。"
+          }
+        }
+      }
+    },
+    "health.recoveryview.historicalRIR": {
+      "comment": "RecoveryView display text",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missing RIR is estimated from similar sets when available, otherwise 3."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分组未填 RIR，参考以往相似组估计。没有相似记录时按 3 次估计。"
           }
         }
       }
@@ -16412,13 +17024,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mild soreness recorded. Adjust training based on this session's performance."
+            "value": "Mild soreness recorded today."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已记录轻微酸痛，结合本次表现安排训练。"
+            "value": "今天记录了轻微酸痛。"
           }
         }
       }
@@ -16495,6 +17107,24 @@
         }
       }
     },
+    "health.recoveryview.otherRegions": {
+      "comment": "RecoveryView display text",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other muscle regions"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他参与部位"
+          }
+        }
+      }
+    },
     "health.recoveryview.pain.and.limited.movement.are.independent.ce3fea": {
       "comment": "RecoveryView display text",
       "extractionState": "manual",
@@ -16527,6 +17157,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "已标记疼痛：相关训练暂不列入建议"
+          }
+        }
+      }
+    },
+    "health.recoveryview.participation": {
+      "comment": "RecoveryView display text",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activity in %@ workouts over 28 days did not include working-set data."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "近 28 天另有 %@ 次活动涉及该部位，未折算为力量组。"
           }
         }
       }
@@ -16610,13 +17258,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prioritize recovery"
+            "value": "Low readiness"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "优先恢复"
+            "value": "准备度较低"
           }
         }
       }
@@ -16729,6 +17377,24 @@
         }
       }
     },
+    "health.recoveryview.regions": {
+      "comment": "RecoveryView display text",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muscle regions"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "细分部位"
+          }
+        }
+      }
+    },
     "health.recoveryview.reset.calibration.1892ea": {
       "comment": "RecoveryView display text",
       "extractionState": "manual",
@@ -16826,13 +17492,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Significant soreness: reduce related training volume first."
+            "value": "Significant soreness recorded today."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "明显酸痛：优先减少相关训练量。"
+            "value": "今天记录了明显酸痛。"
           }
         }
       }
@@ -16862,13 +17528,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Some sets have no RIR; default effort is used."
+            "value": "Missing RIR is estimated at 3 when similar sets are unavailable."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "部分组未填 RIR，采用默认努力程度。"
+            "value": "部分组未填 RIR，缺少相似记录时按 3 次估计。"
           }
         }
       }
@@ -16898,13 +17564,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sustained changes with fatigue; reduce training today"
+            "value": "Sustained changes and reported fatigue"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "连续变化伴随疲惫，今天适当减量"
+            "value": "近期持续变化，体感疲惫"
           }
         }
       }
@@ -16970,13 +17636,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Train moderately"
+            "value": "Moderate readiness"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "适度安排"
+            "value": "状态一般"
           }
         }
       }
@@ -17006,13 +17672,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unreviewed exercises, unsupported recording modes or external strength training without exercise records prevent a complete readiness estimate."
+            "value": "Some activity could not be assigned to working sets. Scores only reflect recorded sets."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "存在待核查动作、未支持的记录方式或未逐动作记录的外部力量训练，暂不计算完整准备度。"
+            "value": "部分活动缺少可用的工作组记录，分数仅反映已有的工作组。"
           }
         }
       }
@@ -17042,13 +17708,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Waiting for records"
+            "value": "No data"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "待建立记录"
+            "value": "暂无数据"
           }
         }
       }
@@ -22755,6 +23421,114 @@
           "stringUnit": {
             "state": "translated",
             "value": "撤回会暂停记录、健康同步和分析，保留已有记录、健康设置及本机 AI 偏好。你仍可在受限页导出或删除数据。"
+          }
+        }
+      }
+    },
+    "photo.camera": {
+      "comment": "photo.camera",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photograph a meal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拍照记餐"
+          }
+        }
+      }
+    },
+    "photo.failed": {
+      "comment": "photo.failed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No meal was saved. Check camera access or try another photo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有记入餐食。请检查相机权限，或换一张照片重试。"
+          }
+        }
+      }
+    },
+    "photo.meal": {
+      "comment": "photo.meal",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photographed meal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拍照餐食"
+          }
+        }
+      }
+    },
+    "photo.pick": {
+      "comment": "photo.pick",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a meal photo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择餐食照片"
+          }
+        }
+      }
+    },
+    "photo.progress": {
+      "comment": "photo.progress",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analyzing on this device…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在本机分析…"
+          }
+        }
+      }
+    },
+    "photo.undo": {
+      "comment": "photo.undo",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo photo entry"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撤销拍照记录"
           }
         }
       }

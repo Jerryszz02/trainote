@@ -1,5 +1,46 @@
 {
-  "food.automatic": {"en":"Automatically estimate nutrition", "zh-Hans":"自动估算营养"},
-  "food.adjust": {"en":"Adjust estimate", "zh-Hans":"调整估算结果"},
-  "food.incomplete": {"en":"Enter calories or all three macros if there is no match.", "zh-Hans":"未匹配时，请填写热量或全部三项营养素。"}
+  "food.automatic": {
+    "en": "Automatically estimate nutrition",
+    "zh-Hans": "自动估算营养"
+  },
+  "food.adjust": {
+    "en": "Adjust estimate",
+    "zh-Hans": "调整估算结果"
+  },
+  "food.incomplete": {
+    "en": "Enter calories or all three macros if there is no match.",
+    "zh-Hans": "未匹配时，请填写热量或全部三项营养素。"
+  },
+  "photo.progress": {
+    "en": "Analyzing on this device…",
+    "zh-Hans": "正在本机分析…"
+  },
+  "photo.camera": {
+    "en": "Photograph a meal",
+    "zh-Hans": "拍照记餐"
+  },
+  "photo.pick": {
+    "en": "Choose a meal photo",
+    "zh-Hans": "选择餐食照片"
+  },
+  "photo.failed": {
+    "en": "No meal was saved. Check camera access or try another photo.",
+    "zh-Hans": "没有记入餐食。请检查相机权限，或换一张照片重试。"
+  },
+  "photo.meal": {
+    "en": "Photographed meal",
+    "zh-Hans": "拍照餐食"
+  },
+  "photo.undo": {
+    "en": "Undo photo entry",
+    "zh-Hans": "撤销拍照记录"
+  },
+  "analysis.factsOnly": {
+    "en": "Only your records are shown. Personal adjustments require eligibility for adult everyday fitness in your profile.",
+    "zh-Hans": "当前仅展示记录。个性化调整需要在个人资料中确认适用于成年日常健身。"
+  },
+  "analysis.deleteSet": {
+    "en": "Delete this completed set?",
+    "zh-Hans": "删除这组已完成的训练？"
+  }
 }

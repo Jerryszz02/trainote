@@ -86,6 +86,7 @@ struct NutritionView: View {
         .accessibilityValue(selectedDayKey)
       }
 
+      PhotoMealSection(date: selectedDate) { presentedSheet = .entry($0) }
       daySummarySection
 
       ForEach(MealType.allCases) { mealType in

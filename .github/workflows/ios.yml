@@ -18,7 +18,9 @@ jobs:
       - name: Prepare pinned on-device engine (no model weights)
         run: python3 Scripts/on-device-ai/prepare.py --engine-only
       - name: Check exercise recording modes
-        run: python3 Scripts/audit_tracking_modes.py
+        run: |
+          python3 Scripts/audit_tracking_modes.py
+          python3 TrainoteTests/RecoveryFixtures/generate_muscle_map.py
       - name: Check localization catalog
         run: |
           python3 -m unittest discover -s Scripts/localization -p 'test_*.py'
