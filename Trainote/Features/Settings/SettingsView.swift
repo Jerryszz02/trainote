@@ -65,6 +65,14 @@ struct SettingsView: View {
           ))
           .accessibilityIdentifier("settings.localAI")
           Text(L10n.text("notice.aiHelp")).font(.footnote).foregroundStyle(.secondary)
+          if let reports = healthAccess.reports as? HealthReportIntegration {
+            Toggle(L10n.text("review.notes"), isOn: Binding(
+              get: { reports.analyzeNotes }, set: reports.setNotes))
+              .disabled(!firstUseNotice.localAIEnabled).accessibilityIdentifier("settings.notes")
+            Toggle(L10n.text("review.autoWeek"), isOn: Binding(
+              get: { reports.automaticWeek }, set: reports.setAutomaticWeek))
+              .disabled(!firstUseNotice.localAIEnabled).accessibilityIdentifier("settings.autoWeek")
+          }
           if firstUseNotice.storageFailed {
             Text(L10n.text("notice.saveError")).font(.footnote).foregroundStyle(.secondary)
           }
@@ -277,6 +285,7 @@ struct NutritionGoalEditor: View {
             Text(L10n.text("health.trendentryforms.adult.everyday.fitness.with.no.special.705c61")).tag(Optional(true))
             Text(L10n.text("health.trendentryforms.special.needs.or.unsure.d580ef")).tag(Optional(false))
           }
+          .accessibilityIdentifier("goal.eligibility")
           Text(L10n.text("analysis.factsOnly")).font(.footnote)
         }
       }

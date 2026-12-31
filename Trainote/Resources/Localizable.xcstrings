@@ -379,6 +379,24 @@
         }
       }
     },
+    "analysis.undoMacros": {
+      "comment": "analysis.undoMacros",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo macro preference change"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撤销宏量营养偏好更改"
+          }
+        }
+      }
+    },
     "analysis.waist": {
       "comment": "analysis.waist",
       "extractionState": "manual",
@@ -16322,13 +16340,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This week"
+            "value": "Last full week"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "本周"
+            "value": "上个完整周"
           }
         }
       }
@@ -24339,6 +24357,906 @@
           "stringUnit": {
             "state": "translated",
             "value": "训练设置与备注"
+          }
+        }
+      }
+    },
+    "review.activeEnergy": {
+      "comment": "review.activeEnergy",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active energy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "活动能量"
+          }
+        }
+      }
+    },
+    "review.activityChange": {
+      "comment": "review.activityChange",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change on %@ matched days from the same source · %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同来源对应 %@ 天，日均变化 %@"
+          }
+        }
+      }
+    },
+    "review.autoWeek": {
+      "comment": "review.autoWeek",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generate weekly reports automatically on device"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动生成本机智能周报"
+          }
+        }
+      }
+    },
+    "review.baseline": {
+      "comment": "review.baseline",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prior four-week mean %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此前四周均值 %@"
+          }
+        }
+      }
+    },
+    "review.body": {
+      "comment": "review.body",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body measurements"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身体变化"
+          }
+        }
+      }
+    },
+    "review.bodyFat": {
+      "comment": "review.bodyFat",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body fat"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "体脂率"
+          }
+        }
+      }
+    },
+    "review.bodyFatDelta": {
+      "comment": "review.bodyFatDelta",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body fat change (percentage points)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "体脂率变化（百分点）"
+          }
+        }
+      }
+    },
+    "review.coach": {
+      "comment": "review.coach",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coach’s note"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "教练点评"
+          }
+        }
+      }
+    },
+    "review.coach.consistent": {
+      "comment": "review.coach.consistent",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your meal log covers the whole week."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这周每天都有饮食记录。"
+          }
+        }
+      }
+    },
+    "review.coach.focus": {
+      "comment": "review.coach.focus",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pain or movement limits stand out in this week’s log."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这周的记录里，疼痛或活动受限尤其值得留意。"
+          }
+        }
+      }
+    },
+    "review.coach.less": {
+      "comment": "review.coach.less",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You logged fewer training sessions than the week before."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这周记录的训练次数比前一周少。"
+          }
+        }
+      }
+    },
+    "review.coach.more": {
+      "comment": "review.coach.more",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You logged more training sessions than the week before."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这周记录的训练次数比前一周多。"
+          }
+        }
+      }
+    },
+    "review.coach.partial": {
+      "comment": "review.coach.partial",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your energy average covers only part of the week."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这次的日均热量只反映了部分日期。"
+          }
+        }
+      }
+    },
+    "review.coach.record": {
+      "comment": "review.coach.record",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A new personal record stands out in your training log."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这周的训练记录里，有一项值得留意的突破。"
+          }
+        }
+      }
+    },
+    "review.day": {
+      "comment": "review.day",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today’s briefing"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日简报"
+          }
+        }
+      }
+    },
+    "review.days": {
+      "comment": "review.days",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ days recorded"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录 %@ 天"
+          }
+        }
+      }
+    },
+    "review.diet": {
+      "comment": "review.diet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily averages on recorded days"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有记录日的日均摄入"
+          }
+        }
+      }
+    },
+    "review.external": {
+      "comment": "review.external",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other workouts from Health"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "健康中另有的训练"
+          }
+        }
+      }
+    },
+    "review.goal": {
+      "comment": "review.goal",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily difference from the goals in effect · %@ kcal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与当日生效目标的日均差值 %@ kcal"
+          }
+        }
+      }
+    },
+    "review.limits": {
+      "comment": "review.limits",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pain or limited movement was reported."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录中有疼痛或活动受限。"
+          }
+        }
+      }
+    },
+    "review.mealNote": {
+      "comment": "review.mealNote",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meal note (optional)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "饮食备注（可选）"
+          }
+        }
+      }
+    },
+    "review.muscle": {
+      "comment": "review.muscle",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ readiness · %@/100"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@预计准备度 %@/100"
+          }
+        }
+      }
+    },
+    "review.next": {
+      "comment": "review.next",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggestions for this week"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本周建议"
+          }
+        }
+      }
+    },
+    "review.noData": {
+      "comment": "review.noData",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No data"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无数据"
+          }
+        }
+      }
+    },
+    "review.note.deload": {
+      "comment": "review.note.deload",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your notes describe a lighter training week."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你把这周记作了减量周。"
+          }
+        }
+      }
+    },
+    "review.note.lateMeal": {
+      "comment": "review.note.lateMeal",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your notes mention a late dinner."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你记下了晚餐时间偏晚。"
+          }
+        }
+      }
+    },
+    "review.note.rest": {
+      "comment": "review.note.rest",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You marked a rest day in your notes."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你在备注中标记了休息日。"
+          }
+        }
+      }
+    },
+    "review.note.tired": {
+      "comment": "review.note.tired",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You noted feeling tired."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你在备注里提到了疲惫。"
+          }
+        }
+      }
+    },
+    "review.note.travel": {
+      "comment": "review.note.travel",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Travel was mentioned in your notes."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你在备注里提到了出行。"
+          }
+        }
+      }
+    },
+    "review.notes": {
+      "comment": "review.notes",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analyze workout and meal notes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许分析训练和饮食备注"
+          }
+        }
+      }
+    },
+    "review.plan": {
+      "comment": "review.plan",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected plan · %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已选计划 · %@"
+          }
+        }
+      }
+    },
+    "review.previous": {
+      "comment": "review.previous",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous week %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前一周 %@"
+          }
+        }
+      }
+    },
+    "review.records": {
+      "comment": "review.records",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal records"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "个人纪录"
+          }
+        }
+      }
+    },
+    "review.recovery": {
+      "comment": "review.recovery",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Readiness at week end"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "周末准备度"
+          }
+        }
+      }
+    },
+    "review.since": {
+      "comment": "review.since",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days since your last workout · %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "距上次训练 %@ 天"
+          }
+        }
+      }
+    },
+    "review.status.limited": {
+      "comment": "review.status.limited",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overall readiness is limited"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全身准备度受限"
+          }
+        }
+      }
+    },
+    "review.status.low": {
+      "comment": "review.status.low",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overall readiness is low"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全身准备度偏低"
+          }
+        }
+      }
+    },
+    "review.status.moderate": {
+      "comment": "review.status.moderate",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overall readiness is moderate"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全身准备度一般"
+          }
+        }
+      }
+    },
+    "review.status.ready": {
+      "comment": "review.status.ready",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overall readiness looks good"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全身准备度较好"
+          }
+        }
+      }
+    },
+    "review.status.unknown": {
+      "comment": "review.status.unknown",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overall readiness · no data"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全身准备度暂无数据"
+          }
+        }
+      }
+    },
+    "review.steps": {
+      "comment": "review.steps",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steps"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "步数"
+          }
+        }
+      }
+    },
+    "review.todayCount": {
+      "comment": "review.todayCount",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workouts completed today · %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天已完成 %@ 次训练"
+          }
+        }
+      }
+    },
+    "review.training": {
+      "comment": "review.training",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logged workouts"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "训练次数"
+          }
+        }
+      }
+    },
+    "review.volume": {
+      "comment": "review.volume",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume (kg × reps)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "训练容量（千克 × 次）"
+          }
+        }
+      }
+    },
+    "review.waist": {
+      "comment": "review.waist",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waist"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "腰围"
+          }
+        }
+      }
+    },
+    "review.waistDelta": {
+      "comment": "review.waistDelta",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waist change"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "腰围变化"
+          }
+        }
+      }
+    },
+    "review.week": {
+      "comment": "review.week",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last full week"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上个完整周"
+          }
+        }
+      }
+    },
+    "review.weekLead": {
+      "comment": "review.weekLead",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Logged workouts %@, daily energy %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · 记录训练 %@ 次，日均热量 %@。"
+          }
+        }
+      }
+    },
+    "review.weightDelta": {
+      "comment": "review.weightDelta",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight change"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "体重变化"
+          }
+        }
+      }
+    },
+    "review.work": {
+      "comment": "review.work",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Training"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "训练"
           }
         }
       }

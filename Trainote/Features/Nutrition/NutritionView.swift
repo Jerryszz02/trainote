@@ -331,11 +331,13 @@ private struct FoodEntryEditor: View {
   @State private var draft: FoodNutritionDraft
   @State private var mealType: MealType
   @State private var loggedAt: Date
+  @State private var notes: String
   @State private var saveAsPreset = false
   @State private var errorMessage: L10n.Message?
 
   init(date: Date, entry: FoodLogEntry?, onSaved: @escaping (Date) -> Void = { _ in }) {
     self.entry = entry
+    _notes = State(initialValue: entry?.notes ?? "")
     self.onSaved = onSaved
     let seedDraft = entry.map(FoodNutritionDraft.fromEntry) ?? FoodNutritionDraft()
     let seedMeal = entry?.mealType ?? MealType.defaultForTime()
@@ -368,7 +370,7 @@ private struct FoodEntryEditor: View {
   }
   private var isValid: Bool { !saved && invalidFields.isEmpty && resolved.isValid }
   private var hasChanges: Bool {
-    draft != initialDraft || mealType != initialMeal || loggedAt != initialDate || saveAsPreset
+    notes != (entry?.notes ?? "") || draft != initialDraft || mealType != initialMeal || loggedAt != initialDate || saveAsPreset
   }
 
   var body: some View {
@@ -460,6 +462,8 @@ private struct FoodEntryEditor: View {
           Text(L10n.text("recording.entry.totals"))
         }
 
+        TextField(L10n.text("review.mealNote"), text: $notes, axis: .vertical)
+          .accessibilityIdentifier("nutrition.entry.notes")
         if entry == nil {
           Section {
             Toggle(L10n.text("core.also.save.as.a.favorite.food"), isOn: $saveAsPreset)
@@ -547,6 +551,7 @@ private struct FoodEntryEditor: View {
 
     if let entry {
       let original = FoodLogEditorSnapshot(entry: entry)
+      entry.notes = notes.trimmed.isEmpty ? nil : notes.trimmed
       entry.loggedAt = loggedAt
       entry.mealType = mealType
       entry.name = draft.name.trimmed
@@ -568,6 +573,7 @@ private struct FoodEntryEditor: View {
       }
     } else {
       let newEntry = draft.makeEntry(loggedAt: loggedAt, mealType: mealType)
+      newEntry.notes = notes.trimmed.isEmpty ? nil : notes.trimmed
       modelContext.insert(newEntry)
       var insertedPreset: FoodPreset?
       if saveAsPreset {
@@ -606,6 +612,7 @@ private struct FoodLogEditorSnapshot {
   let carbohydrates: Double
   let protein: Double
   let fat: Double
+  let notes: String?
   let nutritionSources: Int?
 
   init(entry: FoodLogEntry) {
@@ -618,6 +625,7 @@ private struct FoodLogEditorSnapshot {
     carbohydrates = entry.carbohydrates
     protein = entry.protein
     fat = entry.fat
+    notes = entry.notes
     nutritionSources = entry.nutritionSources
   }
 
@@ -631,6 +639,7 @@ private struct FoodLogEditorSnapshot {
     entry.carbohydrates = carbohydrates
     entry.protein = protein
     entry.fat = fat
+    entry.notes = notes
     entry.nutritionSources = nutritionSources
   }
 }

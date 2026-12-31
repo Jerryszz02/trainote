@@ -49,6 +49,16 @@ final class HealthAdviceReportsUITests: XCTestCase {
   }
 
   func testExplicitAdviceAdoptionStartsANewReducedWorkout() {
+    app.buttons["today.settings"].tap()
+    reveal(app.buttons["每日营养目标"])
+    app.buttons["每日营养目标"].tap()
+    app.buttons["goal.eligibility"].tap()
+    app.buttons["成年日常健身，无特殊营养需求"].tap()
+    app.buttons["goal.save"].tap()
+    XCTAssertTrue(app.buttons["已保存"].waitForExistence(timeout: 3))
+    app.navigationBars.buttons.element(boundBy: 0).tap()
+    app.navigationBars["设置"].buttons["完成"].tap()
+    XCTAssertTrue(app.buttons["today.library"].waitForExistence(timeout: 4))
     app.buttons["today.library"].tap()
     app.buttons["训练模板"].tap()
     app.buttons["routine.create"].tap()
@@ -106,5 +116,24 @@ final class HealthAdviceReportsUITests: XCTestCase {
     attachment.name = name
     attachment.lifetime = .keepAlways
     add(attachment)
+  }
+}
+
+extension HealthAdviceReportsUITests {
+  func testTodayOpensLastFullWeekAndNotesAreIndependent() {
+    let weekly = app.buttons["today.lastWeek"]
+    reveal(weekly)
+    weekly.tap()
+    XCTAssertTrue(app.descendants(matching: .any)["reports.current"].firstMatch.waitForExistence(timeout: 6))
+    XCTAssertTrue(app.staticTexts["基础报告"].exists)
+    XCTAssertFalse(app.buttons["advice.parameters.confirm"].exists)
+    app.navigationBars.buttons.element(boundBy: 0).tap()
+    app.buttons["today.settings"].tap()
+    let notes = app.switches["settings.notes"].firstMatch
+    reveal(notes)
+    XCTAssertTrue(notes.isEnabled)
+    XCTAssertEqual(notes.value as? String, "1")
+    let automatic = app.switches["settings.autoWeek"].firstMatch
+    XCTAssertEqual(automatic.value as? String, "0")
   }
 }

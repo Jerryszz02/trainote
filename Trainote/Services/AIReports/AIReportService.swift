@@ -92,7 +92,7 @@ final class AIReportService: HealthDerivedDataInvalidating {
     return content
   }
 
-  /// Only an explicit UI action enters this path. Local inference never grants cloud consent.
+  /// Used by explicit generation and the opt-in weekly schedule. Local inference never grants cloud consent.
   func generateOnDevice(_ input: ReportInput,
     validateCurrent: @escaping @MainActor () throws -> Void) async -> AIReportContent {
     let fallback = safeLocalInput(input, type: input.reportType, asOf: input.asOf)

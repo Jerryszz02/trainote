@@ -5,6 +5,11 @@ struct HealthReportsView: View {
   @State private var type: ReportType = .today
   @State private var showDetails = false
 
+  init(integration: HealthReportIntegration, type: ReportType = .today) {
+    self.integration = integration
+    _type = State(initialValue: type)
+  }
+
   var body: some View {
     List {
       Section {

@@ -306,6 +306,8 @@ struct ReportInput: Codable, Equatable, Sendable {
   var knowledgeVersion: String
   var calculationVersions: [String]
   var missingData: [String]
+  var reviewTimeZone: String? = nil
+  var reviewPreferences: String? = nil
 }
 struct ReportObservation: Codable, Equatable, Sendable {
   var text: String
@@ -326,6 +328,7 @@ struct ReportResult: Codable, Equatable, Identifiable, Sendable {
   var recommendations: [ReportRecommendation]
   var generatedAt: Date
   var validUntil: Date
+  var coach: [String]? = nil
   var isLocalFallback: Bool
   var id: String { reportID }
 }

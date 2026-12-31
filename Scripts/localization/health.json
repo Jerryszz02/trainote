@@ -610,8 +610,8 @@
     "comment": "HealthReportsView display text"
   },
   "health.healthreportsview.this.week.e16e82": {
-    "en": "This week",
-    "zh-Hans": "本周",
+    "en": "Last full week",
+    "zh-Hans": "上个完整周",
     "comment": "HealthReportsView display text"
   },
   "health.healthreportsview.refresh.report.ec87f6": {

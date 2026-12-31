@@ -41,7 +41,27 @@ struct TrendView: View {
       dietSection
       goalSection
       historySection
+      if let input = model.input {
+        let zone = TimeZone(identifier: input.calendarTimeZone) ?? .current
+        let period = ReviewFacts.window(at: input.asOf, zone: zone, weekly: true)
+        Section(L10n.text("review.week")) {
+          ForEach([HealthDataType.steps, .activeEnergy], id: \.self) { type in
+            if let summary = ActivityComparison.make(input: input, type: type, period: period, calendar: .current) {
+              let unit = type == .steps ? "" : " kcal"
+              Text(L10n.text("review.\(type.rawValue)") + " " + NutritionFormatting.number(summary.mean) + unit)
+              Text(L10n.text("review.days", String(summary.observed.count))).font(.footnote)
+              if let change = summary.change {
+                Text(L10n.text("review.activityChange", String(summary.previous.count),
+                  NutritionFormatting.number(change) + unit)).font(.footnote)
+              }
+            }
+          }
+        }
+      }
       NavigationLink(L10n.text("analysis.settings")) { AnalysisSettings(model: model) }
+      if model.previousMacros != nil {
+        Button(L10n.text("analysis.undoMacros")) { model.undoMacroChange() }
+      }
       Section {
         Button(L10n.text("health.trendview.body.details.and.goal.direction.ad25de")) { showProfile = true }
           .accessibilityIdentifier("trend.profile")

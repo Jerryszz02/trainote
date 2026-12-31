@@ -49,6 +49,32 @@ struct TodayView: View {
       .map(TrendNutrition.displayed))
   }
 
+  private func preview(_ input: ReportInput, reports: HealthReportIntegration) -> some View {
+    let copy = ReviewCopy(input: input)
+    return NavigationLink {
+      HealthReportsView(integration: reports, type: input.reportType)
+    } label: {
+      VStack(alignment: .leading, spacing: 6) {
+        Label(L10n.text(copy.weekly ? "review.week" : "review.day"), systemImage: "doc.text")
+          .font(.headline)
+        Text(copy.lead)
+        if !copy.weekly && !copy.factsOnly {
+          if let plan = routines.first(where: { $0.id == reports.advice.selectedRoutineID }) {
+            Text(L10n.text("review.plan", plan.name))
+          }
+          if let first = LocalReportGenerator().make(input).recommendations.first {
+            Text(copy.action(first))
+          }
+        }
+      }
+      .font(.subheadline).multilineTextAlignment(.leading)
+      .frame(maxWidth: .infinity, alignment: .leading).padding()
+      .background(.background, in: RoundedRectangle(cornerRadius: 16))
+    }
+    .buttonStyle(.plain)
+    .accessibilityIdentifier(copy.weekly ? "today.lastWeek" : "today.brief")
+  }
+
   var body: some View {
     ScrollView {
       LazyVStack(alignment: .leading, spacing: 20) {
@@ -66,9 +92,19 @@ struct TodayView: View {
         .accessibilityIdentifier("today.nutritionSummary")
         nutrientGrid
         routineShortcuts
+        if let reports = reportIntegration {
+          if let input = reports.shortToday { preview(input, reports: reports) }
+          if let input = reports.lastWeek { preview(input, reports: reports) }
+        }
       }
       .padding()
     }
+    .task(id: currentDate) { reportIntegration?.updatePreviews(at: currentDate) }
+    .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in
+      currentDate = .now
+    }
+    .onChange(of: reportIntegration?.analyzeNotes) { _, _ in currentDate = .now }
+    .onChange(of: reportIntegration?.onDeviceAIEnabled) { _, _ in currentDate = .now }
     .background(Color(.systemGroupedBackground))
     .navigationTitle(L10n.text("core.today"))
     .navigationBarTitleDisplayMode(dynamicTypeSize.isAccessibilitySize ? .inline : .large)
@@ -93,7 +129,10 @@ struct TodayView: View {
     }
     .onReceive(
       NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)
-    ) { _ in currentDate = .now }
+    ) { _ in
+      currentDate = .now
+      Task { await reportIntegration?.prepareWeekIfNeeded() }
+    }
     .alert(
       L10n.text("core.could.not.save"), isPresented: Binding(get: { saveError != nil }, set: { if !$0 { saveError = nil } })
     ) {

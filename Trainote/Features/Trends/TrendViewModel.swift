@@ -220,12 +220,28 @@ final class TrendViewModel {
           foodLogFingerprint: fingerprint))
     }
   }
+  private(set) var previousMacros: AnalysisOptions?
+  func undoMacroChange() {
+    guard let previousMacros else { return }
+    if mutate({
+      var preferences = try repository.manualRecords().preferences
+      preferences.options.proteinFactor = previousMacros.proteinFactor
+      preferences.options.fatFraction = previousMacros.fatFraction
+      try repository.savePreferences(preferences)
+    }) { self.previousMacros = nil }
+  }
+
   func saveOptions(_ options: AnalysisOptions) -> Bool {
-    mutate {
+    let old = records.preferences.options
+    let success = mutate {
       var preferences = try repository.manualRecords().preferences
       preferences.options = options
       try repository.savePreferences(preferences)
     }
+    if success && (options.proteinFactor != old.proteinFactor || options.fatFraction != old.fatFraction) {
+      previousMacros = AnalysisOptions(proteinFactor: old.proteinFactor, fatFraction: old.fatFraction)
+    }
+    return success
   }
 
   func setMode(_ mode: GoalMode) {

@@ -318,3 +318,68 @@ final class OnDeviceReportTests: XCTestCase {
     XCTAssertEqual(cache.history().map(\.id), [first.id])
   }
 }
+
+extension OnDeviceReportTests {
+  func testOptInWeeklyGenerationDeduplicatesAcrossLaunchesAndRespectsWithdrawal() async throws {
+    let suite = UUID().uuidString
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let container = try PersistenceController.makeContainer(inMemory: true)
+    let foundation = HealthFoundation(container: container, localDirectory: directory)
+    let recovery = try RecoveryService()
+    let runtime = SelectionTestRuntime(output: #"{"factIDs":["f0"],"actionIDs":[]}"#)
+    func make() -> HealthReportIntegration {
+      let advice = TrainingAdviceController(repository: foundation.repository, healthData: foundation.healthData,
+        recovery: recovery, modelContext: container.mainContext)
+      return HealthReportIntegration(foundation: foundation, trend: TrendCalculator(), recovery: recovery, advice: advice,
+        directory: directory.appendingPathComponent("AIReports"), defaults: defaults, onDeviceRuntime: runtime)
+    }
+    let date = Date.now
+    let integration = make()
+    XCTAssertTrue(integration.analyzeNotes)
+    XCTAssertFalse(integration.automaticWeek)
+    await integration.prepareWeekIfNeeded(at: date, timeZone: .gmt)
+    XCTAssertNotNil(integration.lastWeek)
+    XCTAssertNotNil(integration.shortToday)
+    var calls = await runtime.calls
+    XCTAssertEqual(calls, 0)
+    integration.setAutomaticWeek(true)
+    await integration.prepareWeekIfNeeded(at: date, timeZone: .gmt)
+    let restarted = make()
+    await restarted.prepareWeekIfNeeded(at: date.addingTimeInterval(1), timeZone: .gmt)
+    calls = await runtime.calls
+    XCTAssertEqual(calls, 1)
+    let week = ReviewFacts.window(at: date, zone: .gmt, weekly: true)
+    container.mainContext.insert(FoodLogEntry(loggedAt: week.start.addingTimeInterval(1000), mealType: .lunch,
+      name: "meal", servingDescription: "bowl", quantity: 1, calories: 650, carbohydrates: 0, protein: 0, fat: 0))
+    try container.mainContext.save()
+    await restarted.prepareWeekIfNeeded(at: date, timeZone: .gmt)
+    calls = await runtime.calls
+    XCTAssertEqual(calls, 2)
+    restarted.setProcessingAllowed(false)
+    await restarted.prepareWeekIfNeeded(at: date.addingTimeInterval(7 * 86400), timeZone: .gmt)
+    calls = await runtime.calls
+    XCTAssertEqual(calls, 2)
+    XCTAssertNil(restarted.shortToday)
+    XCTAssertNil(restarted.lastWeek)
+  }
+
+  func testActivityComparesOnlyMatchingDaysFromOneSource() {
+    var input = AnalysisFixtures.input()
+    input.calendarTimeZone = "GMT"
+    let period = ReviewFacts.window(at: input.asOf, zone: .gmt, weekly: true)
+    func row(_ day: Int, _ amount: Double, _ source: String) -> MetricFact {
+      let start = period.start.addingTimeInterval(Double(day) * 86400)
+      return MetricFact(id: String(day), metric: "steps", value: amount, unit: .count,
+        window: .init(start: start, end: start.addingTimeInterval(86400)),
+        sources: [.init(kind: .healthKit, identifier: source)])
+    }
+    input.health.facts = [row(-7, 500, "a"), row(-6, 8000, "b"), row(0, 600, "a"), row(1, 700, "a")]
+    let result = ActivityComparison.make(input: input, type: .steps, period: period, calendar: .current)
+    XCTAssertEqual(result?.mean, 650)
+    XCTAssertEqual(result?.previous.count, 1)
+    XCTAssertEqual(result?.change, 100)
+    input.health.facts.append(row(2, 20, "b"))
+    XCTAssertNil(ActivityComparison.make(input: input, type: .steps, period: period, calendar: .current))
+  }
+}

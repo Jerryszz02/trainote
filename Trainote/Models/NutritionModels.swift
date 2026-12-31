@@ -157,6 +157,7 @@ final class FoodLogEntry {
   var sourcePresetID: UUID?
   var sourceMealTemplateID: UUID?
 
+  var notes: String?
   var nutritionSources: Int?
 
   init(
@@ -172,8 +173,9 @@ final class FoodLogEntry {
     fat: Double,
     sourcePresetID: UUID? = nil,
     sourceMealTemplateID: UUID? = nil,
-    nutritionSources: Int? = nil
+    nutritionSources: Int? = nil, notes: String? = nil
   ) {
+    self.notes = notes
     self.nutritionSources = nutritionSources
     self.id = id
     self.loggedAt = loggedAt

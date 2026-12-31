@@ -170,6 +170,7 @@ struct FoodLogDTO: Codable {
   var fat: Double
   var sourcePresetID: UUID?
   var sourceMealTemplateID: UUID?
+  var notes: String? = nil
   var nutritionSources: Int? = nil
 }
 struct NutritionGoalDTO: Codable {
@@ -732,7 +733,7 @@ extension BackupArchiveService {
       id: x.id, loggedAt: x.loggedAt, mealTypeRaw: x.mealTypeRaw, name: x.name,
       servingDescription: x.servingDescription, quantity: x.quantity, calories: x.calories,
       carbohydrates: x.carbohydrates, protein: x.protein, fat: x.fat,
-      sourcePresetID: x.sourcePresetID, sourceMealTemplateID: x.sourceMealTemplateID,
+      sourcePresetID: x.sourcePresetID, sourceMealTemplateID: x.sourceMealTemplateID, notes: x.notes,
       nutritionSources: x.nutritionSources)
   }
   fileprivate static func nutritionGoal(_ x: NutritionGoal) -> NutritionGoalDTO {
@@ -818,7 +819,7 @@ extension BackupArchiveService {
       servingDescription: d.servingDescription, quantity: d.quantity, calories: d.calories,
       carbohydrates: d.carbohydrates, protein: d.protein, fat: d.fat,
       sourcePresetID: d.sourcePresetID, sourceMealTemplateID: d.sourceMealTemplateID,
-      nutritionSources: d.nutritionSources)
+      nutritionSources: d.nutritionSources, notes: d.notes)
   }
   fileprivate static func make(_ d: NutritionGoalDTO) -> NutritionGoal {
     NutritionGoal(

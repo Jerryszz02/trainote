@@ -166,5 +166,209 @@
   "source.workout": {
     "en": "Workouts",
     "zh-Hans": "训练"
+  },
+  "review.mealNote": {
+    "en": "Meal note (optional)",
+    "zh-Hans": "饮食备注（可选）"
+  },
+  "review.notes": {
+    "en": "Analyze workout and meal notes",
+    "zh-Hans": "允许分析训练和饮食备注"
+  },
+  "review.autoWeek": {
+    "en": "Generate weekly reports automatically on device",
+    "zh-Hans": "自动生成本机智能周报"
+  },
+  "review.week": {
+    "en": "Last full week",
+    "zh-Hans": "上个完整周"
+  },
+  "review.day": {
+    "en": "Today’s briefing",
+    "zh-Hans": "今日简报"
+  },
+  "review.weekLead": {
+    "en": "%@ · Logged workouts %@, daily energy %@.",
+    "zh-Hans": "%@ · 记录训练 %@ 次，日均热量 %@。"
+  },
+  "review.noData": {
+    "en": "No data",
+    "zh-Hans": "暂无数据"
+  },
+  "review.limits": {
+    "en": "Pain or limited movement was reported.",
+    "zh-Hans": "记录中有疼痛或活动受限。"
+  },
+  "review.todayCount": {
+    "en": "Workouts completed today · %@",
+    "zh-Hans": "今天已完成 %@ 次训练"
+  },
+  "review.since": {
+    "en": "Days since your last workout · %@",
+    "zh-Hans": "距上次训练 %@ 天"
+  },
+  "review.plan": {
+    "en": "Selected plan · %@",
+    "zh-Hans": "已选计划 · %@"
+  },
+  "review.status.unknown": {
+    "en": "Overall readiness · no data",
+    "zh-Hans": "全身准备度暂无数据"
+  },
+  "review.status.ready": {
+    "en": "Overall readiness looks good",
+    "zh-Hans": "全身准备度较好"
+  },
+  "review.status.limited": {
+    "en": "Overall readiness is limited",
+    "zh-Hans": "全身准备度受限"
+  },
+  "review.status.low": {
+    "en": "Overall readiness is low",
+    "zh-Hans": "全身准备度偏低"
+  },
+  "review.status.moderate": {
+    "en": "Overall readiness is moderate",
+    "zh-Hans": "全身准备度一般"
+  },
+  "review.muscle": {
+    "en": "%@ readiness · %@/100",
+    "zh-Hans": "%@预计准备度 %@/100"
+  },
+  "review.work": {
+    "en": "Training",
+    "zh-Hans": "训练"
+  },
+  "review.training": {
+    "en": "Logged workouts",
+    "zh-Hans": "训练次数"
+  },
+  "review.volume": {
+    "en": "Volume (kg × reps)",
+    "zh-Hans": "训练容量（千克 × 次）"
+  },
+  "review.records": {
+    "en": "Personal records",
+    "zh-Hans": "个人纪录"
+  },
+  "review.external": {
+    "en": "Other workouts from Health",
+    "zh-Hans": "健康中另有的训练"
+  },
+  "review.previous": {
+    "en": "Previous week %@",
+    "zh-Hans": "前一周 %@"
+  },
+  "review.baseline": {
+    "en": "Prior four-week mean %@",
+    "zh-Hans": "此前四周均值 %@"
+  },
+  "review.diet": {
+    "en": "Daily averages on recorded days",
+    "zh-Hans": "有记录日的日均摄入"
+  },
+  "review.days": {
+    "en": "%@ days recorded",
+    "zh-Hans": "记录 %@ 天"
+  },
+  "review.goal": {
+    "en": "Daily difference from the goals in effect · %@ kcal",
+    "zh-Hans": "与当日生效目标的日均差值 %@ kcal"
+  },
+  "review.body": {
+    "en": "Body measurements",
+    "zh-Hans": "身体变化"
+  },
+  "review.weightDelta": {
+    "en": "Weight change",
+    "zh-Hans": "体重变化"
+  },
+  "review.waist": {
+    "en": "Waist",
+    "zh-Hans": "腰围"
+  },
+  "review.waistDelta": {
+    "en": "Waist change",
+    "zh-Hans": "腰围变化"
+  },
+  "review.bodyFat": {
+    "en": "Body fat",
+    "zh-Hans": "体脂率"
+  },
+  "review.bodyFatDelta": {
+    "en": "Body fat change (percentage points)",
+    "zh-Hans": "体脂率变化（百分点）"
+  },
+  "review.recovery": {
+    "en": "Readiness at week end",
+    "zh-Hans": "周末准备度"
+  },
+  "review.steps": {
+    "en": "Steps",
+    "zh-Hans": "步数"
+  },
+  "review.activeEnergy": {
+    "en": "Active energy",
+    "zh-Hans": "活动能量"
+  },
+  "review.activityChange": {
+    "en": "Change on %@ matched days from the same source · %@",
+    "zh-Hans": "同来源对应 %@ 天，日均变化 %@"
+  },
+  "review.next": {
+    "en": "Suggestions for this week",
+    "zh-Hans": "本周建议"
+  },
+  "review.coach": {
+    "en": "Coach’s note",
+    "zh-Hans": "教练点评"
+  },
+  "review.note.travel": {
+    "en": "Travel was mentioned in your notes.",
+    "zh-Hans": "你在备注里提到了出行。"
+  },
+  "review.note.lateMeal": {
+    "en": "Your notes mention a late dinner.",
+    "zh-Hans": "你记下了晚餐时间偏晚。"
+  },
+  "review.note.deload": {
+    "en": "Your notes describe a lighter training week.",
+    "zh-Hans": "你把这周记作了减量周。"
+  },
+  "review.note.rest": {
+    "en": "You marked a rest day in your notes.",
+    "zh-Hans": "你在备注中标记了休息日。"
+  },
+  "review.note.tired": {
+    "en": "You noted feeling tired.",
+    "zh-Hans": "你在备注里提到了疲惫。"
+  },
+  "review.coach.record": {
+    "en": "A new personal record stands out in your training log.",
+    "zh-Hans": "这周的训练记录里，有一项值得留意的突破。"
+  },
+  "review.coach.consistent": {
+    "en": "Your meal log covers the whole week.",
+    "zh-Hans": "这周每天都有饮食记录。"
+  },
+  "review.coach.more": {
+    "en": "You logged more training sessions than the week before.",
+    "zh-Hans": "这周记录的训练次数比前一周多。"
+  },
+  "review.coach.less": {
+    "en": "You logged fewer training sessions than the week before.",
+    "zh-Hans": "这周记录的训练次数比前一周少。"
+  },
+  "review.coach.partial": {
+    "en": "Your energy average covers only part of the week.",
+    "zh-Hans": "这次的日均热量只反映了部分日期。"
+  },
+  "review.coach.focus": {
+    "en": "Pain or movement limits stand out in this week’s log.",
+    "zh-Hans": "这周的记录里，疼痛或活动受限尤其值得留意。"
+  },
+  "analysis.undoMacros": {
+    "en": "Undo macro preference change",
+    "zh-Hans": "撤销宏量营养偏好更改"
   }
 }

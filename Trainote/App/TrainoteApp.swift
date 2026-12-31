@@ -200,6 +200,7 @@ struct TrainoteApp: App {
     advice.loadRoutines()
     advice.refresh()
     await reports.refreshLocalAfterHealthSync()
+    await reports.prepareWeekIfNeeded()
   }
 
 }

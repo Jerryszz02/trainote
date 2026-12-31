@@ -111,6 +111,7 @@
 		792C7953D0C551077BBF70F9 /* HealthReportIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61CF983C66E1C6BE52B2FA83 /* HealthReportIntegrationTests.swift */; };
 		7962B89415BAEF02FBC7B385 /* BodyMapPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8ECCF5AD3F49395B1EAA064 /* BodyMapPresentation.swift */; };
 		79F3219D1F1531EDC5BC8DE9 /* AIReportCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B8B96FAC2F94AAE346057CC /* AIReportCard.swift */; };
+		F7663E9C0D974F959B2337BD /* ReviewCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BA99882EB21417781A60F29 /* ReviewCopy.swift */; };
 		80590955F8F84DD4DB67277A /* LocalizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70F1FE7A46A14FC7B4F788D6 /* LocalizationTests.swift */; };
 		8109D94DFC3C045FDCCE6C3C /* ai-report-trend-day-buckets.json in Resources */ = {isa = PBXBuildFile; fileRef = 273BFCDF2E22D0556F4C6496 /* ai-report-trend-day-buckets.json */; };
 		8287A7E193441275C354AF33 /* TrendRepositoryIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 345ACF559ACF3E607DB769C2 /* TrendRepositoryIntegrationTests.swift */; };
@@ -161,6 +162,7 @@
 		BA517CD7B5D192A6EE97E4E4 /* HealthConsentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C895671EEF8A31494C8AE87 /* HealthConsentTests.swift */; };
 		BAAAEC1AD943FE8933E3E656 /* ANATOMY-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 1A94FC98CB869979252D2F6E /* ANATOMY-LICENSE.txt */; };
 		BB5B1A2D1F5FEBE5CC11AB97 /* AIReportAssembly.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94EF3FBF2CDF5A10F98CEE0A /* AIReportAssembly.swift */; };
+		142D22DC42624449BF803102 /* ReviewFacts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8087107D8E7A452598DCFEC0 /* ReviewFacts.swift */; };
 		BC01549540673C549648620A /* TrainingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B26083D46F1AA72F9C88A0F6 /* TrainingView.swift */; };
 		BD2D30FDD946500C60D13A21 /* EXERCISE-MEDIA-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 8A09D0C2A8176BF63876CF13 /* EXERCISE-MEDIA-LICENSE.txt */; };
 		BF3980B46F6B16FCD300CA6B /* HealthAdviceReportsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF0C8D5F8CB3EF867BEB44CE /* HealthAdviceReportsUITests.swift */; };
@@ -322,6 +324,7 @@
 		77E284D67D50B85290444A3C /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		7B66E3EF281D052B514A6EB7 /* AnalysisPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisPreferences.swift; sourceTree = "<group>"; };
 		7B8B96FAC2F94AAE346057CC /* AIReportCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIReportCard.swift; sourceTree = "<group>"; };
+		7BA99882EB21417781A60F29 /* ReviewCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewCopy.swift; sourceTree = "<group>"; };
 		7D487466DDA6B161237EB3BC /* AIReportRealContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIReportRealContractTests.swift; sourceTree = "<group>"; };
 		7DCF0C4451F1CA3DDD088BA8 /* HealthIntegrationUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthIntegrationUITests.swift; sourceTree = "<group>"; };
 		7DE09DC16F2BA4BE5AA1F662 /* TrainingRecommendationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingRecommendationTests.swift; sourceTree = "<group>"; };
@@ -341,6 +344,7 @@
 		93C2ABA79D824EA36B3EF1C9 /* FirstUseNoticeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstUseNoticeUITests.swift; sourceTree = "<group>"; };
 		94997E1EBF4CBDE8433596CB /* TrendGoalWorkflow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrendGoalWorkflow.swift; sourceTree = "<group>"; };
 		94EF3FBF2CDF5A10F98CEE0A /* AIReportAssembly.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIReportAssembly.swift; sourceTree = "<group>"; };
+		8087107D8E7A452598DCFEC0 /* ReviewFacts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewFacts.swift; sourceTree = "<group>"; };
 		950B4CB734D76B35DFBC8E15 /* RecoveryRIRUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecoveryRIRUITests.swift; sourceTree = "<group>"; };
 		97FB756EF7684CA8EE51251F /* TrainingAdviceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingAdviceView.swift; sourceTree = "<group>"; };
 		98D62A4B6DC3EA78FA008C22 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
@@ -626,6 +630,7 @@
 			isa = PBXGroup;
 			children = (
 				94EF3FBF2CDF5A10F98CEE0A /* AIReportAssembly.swift */,
+				8087107D8E7A452598DCFEC0 /* ReviewFacts.swift */,
 				744C373DC46848369D4D6120 /* AIReportCache.swift */,
 				DADC65441A7FCD4F6FCB97C8 /* AIReportService.swift */,
 				06C562998C7F4FE313D5B383 /* LlamaReportRuntime.swift */,
@@ -746,6 +751,7 @@
 			isa = PBXGroup;
 			children = (
 				7B8B96FAC2F94AAE346057CC /* AIReportCard.swift */,
+				7BA99882EB21417781A60F29 /* ReviewCopy.swift */,
 			);
 			path = AIReports;
 			sourceTree = "<group>";
@@ -1194,8 +1200,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				BB5B1A2D1F5FEBE5CC11AB97 /* AIReportAssembly.swift in Sources */,
+				142D22DC42624449BF803102 /* ReviewFacts.swift in Sources */,
 				F393087226715EFE9CABE54E /* AIReportCache.swift in Sources */,
 				79F3219D1F1531EDC5BC8DE9 /* AIReportCard.swift in Sources */,
+				F7663E9C0D974F959B2337BD /* ReviewCopy.swift in Sources */,
 				03FF54E4B701459396CF9AA0 /* AIReportService.swift in Sources */,
 				DDE226E964F8DFCFB86C75A2 /* ActiveWorkoutView.swift in Sources */,
 				9B67A4042B2A2C92B6218F28 /* AnalysisFixtures.swift in Sources */,

@@ -456,7 +456,7 @@ enum FoodLogCopier {
         protein: source.protein,
         fat: source.fat,
         sourcePresetID: source.sourcePresetID,
-        sourceMealTemplateID: source.sourceMealTemplateID, nutritionSources: source.nutritionSources
+        sourceMealTemplateID: source.sourceMealTemplateID, nutritionSources: source.nutritionSources, notes: source.notes
       )
     }
   }

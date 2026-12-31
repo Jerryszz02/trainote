@@ -11,8 +11,11 @@ enum HealthValueMerge {
         id: $0.id, measuredAt: $0.measuredAt, kilograms: $0.kilograms,
         timeZoneIdentifier: $0.timeZoneIdentifier, source: .manual)
     }
+    let available = !health.statuses.contains {
+      $0.type == .bodyMass && [.failed, .noSamples, .disconnected, .unavailable].contains($0.state)
+    }
     values += health.samples.compactMap { sample in
-      guard sample.type == .bodyMass, let value = sample.value, value.isFinite, value > 0 else {
+      guard available, sample.type == .bodyMass, let value = sample.value, value.isFinite, value > 0 else {
         return nil
       }
       return .init(
