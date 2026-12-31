@@ -161,6 +161,10 @@ final class TrendCalculatorTests: XCTestCase {
     XCTAssertEqual(result.holdReason, .incompleteDiet)
     input = TrendTestData.input()
     input.nutrition[0].totals = .init(calories: 0, carbohydrates: 0, protein: 0, fat: 0)
+    input.nutrition[0].nutrientCoverage = 0
+    let missing = try calculator.calculate(input)
+    XCTAssertEqual(missing.facts.first { $0.metric == "diet.calibratedIntakeReference" }?.value, 2300)
+    input.nutrition[0].nutrientCoverage = NutrientSources(all: .manual).raw
     let zero = try calculator.calculate(input)
     XCTAssertEqual(
       try XCTUnwrap(zero.facts.first { $0.metric == "diet.calibratedIntakeReference" }?.value),

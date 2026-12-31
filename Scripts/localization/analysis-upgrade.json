@@ -1,0 +1,5 @@
+{
+  "food.automatic": {"en":"Automatically estimate nutrition", "zh-Hans":"自动估算营养"},
+  "food.adjust": {"en":"Adjust estimate", "zh-Hans":"调整估算结果"},
+  "food.incomplete": {"en":"Enter calories or all three macros if there is no match.", "zh-Hans":"未匹配时，请填写热量或全部三项营养素。"}
+}

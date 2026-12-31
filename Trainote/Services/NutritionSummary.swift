@@ -61,6 +61,7 @@ struct NutritionValues: Equatable {
 }
 
 struct DailyNutritionSummary {
+  let coverage: NutrientSources
   let consumed: NutritionValues
   let goal: NutritionValues?
 
@@ -79,23 +80,24 @@ struct DailyNutritionSummary {
   }
 
   init(entries: [FoodLogEntry], historicalValues: NutritionValues?) {
+    coverage = .common(entries)
     consumed = NutritionMath.totals(of: entries)
     goal = historicalValues
   }
 
   func remaining(for nutrient: NutrientKind) -> Double? {
-    guard let goal else { return nil }
+    guard coverage.has(nutrient), let goal else { return nil }
     return goal.value(for: nutrient) - consumed.value(for: nutrient)
   }
 
   /// Use the same integer precision as the two values shown on Today's card.
   func displayedRemaining(for nutrient: NutrientKind) -> Double? {
-    guard let goal else { return nil }
+    guard coverage.has(nutrient), let goal else { return nil }
     return goal.value(for: nutrient).rounded() - consumed.value(for: nutrient).rounded()
   }
 
   func progress(for nutrient: NutrientKind) -> Double {
-    guard let goal else { return 0 }
+    guard coverage.has(nutrient), let goal else { return 0 }
     let target = goal.value(for: nutrient)
     guard target > 0 else { return 0 }
     return min(max(consumed.value(for: nutrient) / target, 0), 1)
@@ -203,14 +205,34 @@ struct FoodNutritionDraft: Equatable {
   /// 按份时为份数，按每 100 克时为克数。
   var amount: Double
   /// 按份时是每份营养，按每 100 克时是每 100 克营养。
+  var sources: NutrientSources
   var perUnit: NutritionValues {
     didSet {
-      guard perUnit.carbohydrates != oldValue.carbohydrates
-        || perUnit.protein != oldValue.protein || perUnit.fat != oldValue.fat else { return }
-      perUnit.calories = NutritionMath.calories(
-        carbohydrates: perUnit.carbohydrates, protein: perUnit.protein, fat: perUnit.fat)
+      for key in NutrientSources.macros where oldValue.value(for: key) != perUnit.value(for: key) {
+        sources[key] = .manual
+      }
+      if sources[.calories] == .computed || !sources.has(.calories) {
+        refreshEnergy()
+      }
     }
   }
+
+  private mutating func refreshEnergy() {
+    let complete = NutrientSources.macros.allSatisfy(sources.has)
+    sources[.calories] = complete ? .computed : .missing
+    let next = complete ? NutritionMath.calories(
+      carbohydrates: perUnit.carbohydrates, protein: perUnit.protein, fat: perUnit.fat) : 0
+    if next.isFinite && perUnit.calories != next { perUnit.calories = next }
+  }
+
+  mutating func edit(_ key: NutrientKind, value: Double?, total: Bool = false) {
+    guard !total || canonicalQuantity > 0 else { return }
+    sources[key] = .manual
+    perUnit.setValue((value ?? 0) / (total ? canonicalQuantity : 1), for: key)
+    sources[key] = value == nil ? .missing : .manual
+    if sources[.calories] != .manual && sources[.calories] != .legacy { refreshEnergy() }
+  }
+
   var servingDescription: String
   var sourcePresetID: UUID?
   var sourceMealTemplateID: UUID?
@@ -219,17 +241,23 @@ struct FoodNutritionDraft: Equatable {
     name: String = "",
     inputMode: PortionInputMode = .perServing,
     amount: Double = 1,
-    perUnit: NutritionValues = NutritionValues(),
+    perUnit values: NutritionValues? = nil,
     servingDescription: String = L10n.text("core.default.serving.description"),
     sourcePresetID: UUID? = nil,
     sourceMealTemplateID: UUID? = nil,
-    preservingRecordedCalories: Bool = false
+    preservingRecordedCalories: Bool = false,
+    nutritionSources: Int? = nil
   ) {
     self.name = name
     self.inputMode = inputMode
     self.amount = amount
+    let perUnit = values ?? .zero
+    self.sources = preservingRecordedCalories
+      ? NutrientSources(raw: nutritionSources, legacy: perUnit)
+      : (values == nil ? .init() : .init(all: .manual))
     var initialNutrition = perUnit
-    if !preservingRecordedCalories {
+    if !preservingRecordedCalories, values != nil {
+      sources[.calories] = .computed
       initialNutrition.calories = NutritionMath.calories(
         carbohydrates: perUnit.carbohydrates, protein: perUnit.protein, fat: perUnit.fat)
     }
@@ -269,7 +297,7 @@ struct FoodNutritionDraft: Equatable {
   }
 
   var isValid: Bool {
-    !name.trimmed.isEmpty
+    sources.has(.calories) && !name.trimmed.isEmpty
       && !canonicalServingDescription.isEmpty
       && canonicalQuantity.isFinite && canonicalQuantity > 0
       && perUnit.isValidNonnegative
@@ -279,8 +307,8 @@ struct FoodNutritionDraft: Equatable {
   /// 用户手动修正总量时，回写单位密度，之后改份量仍按修正后的密度缩放。
   mutating func setTotal(_ nutrient: NutrientKind, to value: Double) {
     let quantity = canonicalQuantity
-    guard nutrient != .calories, quantity.isFinite, quantity > 0 else { return }
-    perUnit.setValue(value / quantity, for: nutrient)
+    guard quantity.isFinite, quantity > 0 else { return }
+    edit(nutrient, value: value, total: true)
   }
 
   func makeEntry(loggedAt: Date, mealType: MealType) -> FoodLogEntry {
@@ -296,7 +324,7 @@ struct FoodNutritionDraft: Equatable {
       protein: scaledTotals.protein,
       fat: scaledTotals.fat,
       sourcePresetID: sourcePresetID,
-      sourceMealTemplateID: sourceMealTemplateID
+      sourceMealTemplateID: sourceMealTemplateID, nutritionSources: sources.raw
     )
   }
 
@@ -315,7 +343,7 @@ struct FoodNutritionDraft: Equatable {
       servingDescription: per100
         ? FoodPortionMath.per100gServingDescription : preset.servingDescription,
       sourcePresetID: preset.id,
-      preservingRecordedCalories: true
+      preservingRecordedCalories: true, nutritionSources: preset.nutritionSources
     )
   }
 
@@ -329,7 +357,7 @@ struct FoodNutritionDraft: Equatable {
       servingDescription: item.servingDescription,
       sourcePresetID: item.sourcePresetID,
       sourceMealTemplateID: item.sourceMealTemplateID,
-      preservingRecordedCalories: true
+      preservingRecordedCalories: true, nutritionSources: item.nutritionSources
     )
   }
 
@@ -351,7 +379,7 @@ struct FoodNutritionDraft: Equatable {
       servingDescription: entry.servingDescription,
       sourcePresetID: entry.sourcePresetID,
       sourceMealTemplateID: entry.sourceMealTemplateID,
-      preservingRecordedCalories: true
+      preservingRecordedCalories: true, nutritionSources: entry.nutritionSources
     )
   }
 }
@@ -365,6 +393,7 @@ struct RecentFoodItem: Identifiable, Equatable {
   let loggedAt: Date
   let sourcePresetID: UUID?
   let sourceMealTemplateID: UUID?
+  var nutritionSources: Int? = nil
 
   var id: String {
     "\(name.lowercased())|\(servingDescription.lowercased())"
@@ -399,7 +428,7 @@ struct RecentFoodItem: Identifiable, Equatable {
           quantity: entry.quantity,
           loggedAt: entry.loggedAt,
           sourcePresetID: entry.sourcePresetID,
-          sourceMealTemplateID: entry.sourceMealTemplateID
+          sourceMealTemplateID: entry.sourceMealTemplateID, nutritionSources: entry.nutritionSources
         )
       )
     }
@@ -427,7 +456,7 @@ enum FoodLogCopier {
         protein: source.protein,
         fat: source.fat,
         sourcePresetID: source.sourcePresetID,
-        sourceMealTemplateID: source.sourceMealTemplateID
+        sourceMealTemplateID: source.sourceMealTemplateID, nutritionSources: source.nutritionSources
       )
     }
   }
@@ -452,6 +481,10 @@ enum FoodLogCopier {
 }
 
 enum NutritionFormatting {
+  static func number(_ value: Double?, fraction: Int = 1) -> String {
+    value.map { number($0, fraction: fraction) } ?? "—"
+  }
+
   static func number(_ value: Double, fraction: Int = 1) -> String {
     guard value.isFinite else { return "—" }
     return value.formatted(.number.precision(.fractionLength(0...fraction)).locale(L10n.locale))
@@ -475,7 +508,7 @@ enum FoodLogFactory {
       carbohydrates: preset.carbohydratesPerServing * quantity,
       protein: preset.proteinPerServing * quantity,
       fat: preset.fatPerServing * quantity,
-      sourcePresetID: preset.id
+      sourcePresetID: preset.id, nutritionSources: preset.nutritionSources
     )
   }
 
@@ -494,7 +527,7 @@ enum FoodLogFactory {
       calories: item.caloriesPerServing * quantity,
       carbohydrates: item.carbohydratesPerServing * quantity,
       protein: item.proteinPerServing * quantity,
-      fat: item.fatPerServing * quantity
+      fat: item.fatPerServing * quantity, nutritionSources: item.nutritionSources
     )
   }
 
@@ -514,7 +547,7 @@ enum FoodLogFactory {
         carbohydrates: item.carbohydratesPerServing * item.quantity,
         protein: item.proteinPerServing * item.quantity,
         fat: item.fatPerServing * item.quantity,
-        sourceMealTemplateID: template.id
+        sourceMealTemplateID: template.id, nutritionSources: item.nutritionSources
       )
     }
   }
@@ -538,7 +571,7 @@ enum FoodLogFactory {
         carbohydrates: item.carbohydratesPerServing * quantity,
         protein: item.proteinPerServing * quantity,
         fat: item.fatPerServing * quantity,
-        sourceMealTemplateID: template.id
+        sourceMealTemplateID: template.id, nutritionSources: item.nutritionSources
       )
     }
   }

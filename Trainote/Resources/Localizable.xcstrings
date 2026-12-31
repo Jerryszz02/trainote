@@ -11353,6 +11353,60 @@
         }
       }
     },
+    "food.adjust": {
+      "comment": "food.adjust",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjust estimate"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调整估算结果"
+          }
+        }
+      }
+    },
+    "food.automatic": {
+      "comment": "food.automatic",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatically estimate nutrition"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动估算营养"
+          }
+        }
+      }
+    },
+    "food.incomplete": {
+      "comment": "food.incomplete",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter calories or all three macros if there is no match."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未匹配时，请填写热量或全部三项营养素。"
+          }
+        }
+      }
+    },
     "health.aireportcard.ai.reports.9885c1": {
       "comment": "AIReportCard display text",
       "extractionState": "manual",

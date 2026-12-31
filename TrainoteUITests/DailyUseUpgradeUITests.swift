@@ -144,7 +144,7 @@ final class DailyUseUpgradeUITests: XCTestCase {
     selectPer100g("nutrition.entry.basis")
     XCTAssertEqual(app.textFields["nutrition.entry.name"].value as? String, "验收燕麦")
     fill(app.textFields["nutrition.entry.amount"], "150")
-    XCTAssertFalse(app.textFields["nutrition.entry.perUnit.calories"].exists)
+    XCTAssertTrue(app.textFields["nutrition.entry.perUnit.calories"].exists)
     XCTAssertFalse(app.textFields["nutrition.entry.total.calories"].exists)
     fill(app.textFields["nutrition.entry.perUnit.carbohydrates"], "70")
     fill(app.textFields["nutrition.entry.perUnit.protein"], "16")
@@ -322,8 +322,10 @@ final class DailyUseUpgradeUITests: XCTestCase {
     fill(app.textFields["foodPreset.name"], "固定餐燕麦")
     selectPer100g("foodPreset.basis")
     XCTAssertEqual(app.textFields["foodPreset.name"].value as? String, "固定餐燕麦")
-    XCTAssertFalse(app.textFields["foodPreset.nutrient.卡路里"].exists)
+    XCTAssertTrue(app.textFields["foodPreset.calories"].exists)
     fill(app.textFields["foodPreset.nutrient.碳水"], "25")
+    fill(app.textFields["foodPreset.nutrient.蛋白质"], "0")
+    fill(app.textFields["foodPreset.nutrient.脂肪"], "0")
     app.buttons["foodPreset.save"].tap()
     app.segmentedControls.buttons["固定餐"].tap()
     app.buttons["foodLibrary.create"].tap()
@@ -366,6 +368,8 @@ final class DailyUseUpgradeUITests: XCTestCase {
     XCTAssertTrue(app.textFields["nutrition.entry.name"].waitForExistence(timeout: 5))
     fill(app.textFields["nutrition.entry.name"], "草稿燕麦")
     fill(app.textFields["nutrition.entry.perUnit.carbohydrates"], "25")
+    fill(app.textFields["nutrition.entry.perUnit.protein"], "0")
+    fill(app.textFields["nutrition.entry.perUnit.fat"], "0")
     for source in ["recent", "preset", "meal", "copy"] {
       let sources = app.buttons["nutrition.entry.sources"]
       for _ in 0..<8 where !sources.isHittable { app.swipeDown() }

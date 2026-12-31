@@ -39,11 +39,11 @@ final class NutritionUpgradeTests: XCTestCase {
     XCTAssertEqual(draft.totals.calories, 138, accuracy: 0.001)
     XCTAssertEqual(draft.perUnit.calories, 138, accuracy: 0.001)
 
-    // 热量不能单独修正。
+    // 直接修正热量，后续保留该密度。
     draft.setTotal(.calories, to: 250)
-    XCTAssertEqual(draft.totals.calories, 138, accuracy: 0.001)
+    XCTAssertEqual(draft.totals.calories, 250, accuracy: 0.001)
     draft.amount = 2
-    XCTAssertEqual(draft.totals.calories, 276, accuracy: 0.001)
+    XCTAssertEqual(draft.totals.calories, 500, accuracy: 0.001)
     XCTAssertEqual(draft.totals.carbohydrates, 50, accuracy: 0.001)
   }
 
@@ -339,7 +339,7 @@ final class NutritionUpgradeTests: XCTestCase {
     XCTAssertEqual(reopened.perUnit.protein, 20)
   }
 
-  func testLegacyCaloriesPreservedUntilMacrosChange() {
+  func testLegacyCaloriesPreservedUntilCleared() {
     let entry = FoodLogEntry(
       loggedAt: .now, mealType: .lunch, name: "标签食物", servingDescription: "1 份",
       quantity: 2, calories: 300, carbohydrates: 20, protein: 10, fat: 4)
@@ -347,6 +347,8 @@ final class NutritionUpgradeTests: XCTestCase {
     draft.name = "标签食物新名称"
     XCTAssertEqual(draft.makeEntry(loggedAt: .now, mealType: .lunch).calories, 300)
     draft.perUnit.protein = 6
+    XCTAssertEqual(draft.totals.calories, 300)
+    draft.edit(.calories, value: nil)
     XCTAssertEqual(draft.totals.calories, 164)
     XCTAssertEqual(entry.calories, 300)
     let preset = FoodPreset(
@@ -355,6 +357,8 @@ final class NutritionUpgradeTests: XCTestCase {
     var presetDraft = FoodNutritionDraft.fromPreset(preset)
     XCTAssertEqual(presetDraft.perUnit.calories, 150)
     presetDraft.setTotal(.fat, to: 3)
+    XCTAssertEqual(presetDraft.totals.calories, 150)
+    presetDraft.edit(.calories, value: nil)
     XCTAssertEqual(presetDraft.totals.calories, 87)
     XCTAssertEqual(preset.caloriesPerServing, 150)
   }
@@ -437,5 +441,69 @@ final class NutritionUpgradeTests: XCTestCase {
     draft.changeInputMode(to: .perServing)
     XCTAssertEqual(draft.amount, 2)
     XCTAssertEqual(draft.totals, original)
+  }
+}
+
+extension NutritionUpgradeTests {
+  @MainActor
+  func testPartialNutritionSurvivesCopyReopenAndBackup() throws {
+    var draft = FoodNutritionDraft(name: "米饭")
+    XCTAssertFalse(draft.isValid)
+    draft.edit(.calories, value: 650)
+    let entry = draft.makeEntry(loggedAt: .now, mealType: .lunch)
+    XCTAssertNil(entry.recorded(.protein))
+    let copy = try XCTUnwrap(FoodLogCopier.entries(copying: [entry], to: .now, mealType: .dinner).first)
+    var reopened = FoodNutritionDraft.fromEntry(copy)
+    reopened.name = "rice"
+    reopened.edit(.protein, value: 0)
+    XCTAssertEqual(reopened.totals.calories, 650)
+    let source = try PersistenceController.makeContainer(inMemory: true)
+    source.mainContext.insert(reopened.makeEntry(loggedAt: .now, mealType: .dinner))
+    try source.mainContext.save()
+    let data = try BackupArchiveService.export(context: source.mainContext)
+    let destination = try PersistenceController.makeContainer(inMemory: true)
+    _ = try BackupArchiveService.importData(data, into: destination)
+    let row = try XCTUnwrap(destination.mainContext.fetch(FetchDescriptor<FoodLogEntry>()).first)
+    XCTAssertEqual(row.recorded(.calories), 650)
+    XCTAssertEqual(row.recorded(.protein), 0)
+    XCTAssertNil(row.recorded(.fat))
+    reopened.edit(.carbohydrates, value: 50)
+    reopened.edit(.protein, value: 30)
+    reopened.edit(.fat, value: 10)
+    XCTAssertEqual(reopened.totals.calories, 650)
+    reopened.edit(.calories, value: nil)
+    XCTAssertEqual(reopened.totals.calories, 410)
+    reopened.edit(.protein, value: nil)
+    XCTAssertFalse(reopened.isValid)
+  }
+
+  func testPortionsAndPersonalPrecedence() throws {
+    XCTAssertEqual(FoodLookup.resolve("米饭2碗")?.amount, 300)
+    XCTAssertEqual(FoodLookup.resolve("米饭 2碗 240克")?.amount, 240)
+    XCTAssertEqual(FoodLookup.resolve("2 packs crisps")?.amount, 90)
+    XCTAssertEqual(FoodLookup.resolve("鸡蛋2个")?.amount, 100)
+    XCTAssertNil(FoodLookup.resolve("unknown"))
+    XCTAssertNotEqual(FoodLookup.resolve("生鸡胸肉")?.perUnit, FoodLookup.resolve("鸡胸肉")?.perUnit)
+    let preset = FoodPreset(name: "米饭", caloriesPerServing: 333, carbohydratesPerServing: 0,
+                            proteinPerServing: 0, fatPerServing: 0)
+    XCTAssertEqual(FoodLookup.resolve("米饭", presets: [preset])?.totals.calories, 333)
+    for food in FoodLookup.foods {
+      XCTAssertTrue(try XCTUnwrap(FoodLookup.resolve(food.aliases[0])).isValid)
+    }
+  }
+
+  @MainActor
+  func testCaloriesOnlyDayAndLegacyNameMustNotLowerAverage() throws {
+    let date = Date()
+    let row = FoodLogEntry(loggedAt: date, mealType: .lunch, name: "meal", servingDescription: "1",
+                           quantity: 1, calories: 2300, carbohydrates: 0, protein: 0, fat: 0)
+    let unknown = FoodLogEntry(loggedAt: date, mealType: .lunch, name: "old", servingDescription: "1",
+                               quantity: 1, calories: 0, carbohydrates: 0, protein: 0, fat: 0)
+    XCTAssertNil(unknown.recorded(.calories))
+    let week = WeeklySummary(date: date, workouts: [], food: [row])
+    XCTAssertEqual(week.averageCalories, 2300)
+    XCTAssertNil(week.averageProtein)
+    XCTAssertNil(WeeklySummary(date: date, workouts: [], food: [row, unknown]).averageCalories)
+    XCTAssertNotEqual(try AnalysisFingerprint.foodLogs([row]), try AnalysisFingerprint.foodLogs([unknown]))
   }
 }

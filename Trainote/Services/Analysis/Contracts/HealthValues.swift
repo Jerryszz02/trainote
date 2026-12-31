@@ -64,6 +64,7 @@ struct ExternalWorkoutSummary: Codable, Equatable, Identifiable, Sendable {
   var activityCode: UInt?
   var source: DataSource
   var possibleDuplicateIDs: [UUID]
+  var matchedExerciseID: String? = nil
   /// Timeline/systemic context only. There is intentionally no local muscle/set count.
 }
 struct HealthSummary: Codable, Equatable, Sendable {

@@ -24,9 +24,7 @@ struct WeeklyReportView: View {
         let day = calendar.date(byAdding: .day, value: offset, to: interval.start)
       else { return nil }
       let entries = meals[day] ?? []
-      let known = entries.filter {
-        $0.calories > 0 || $0.protein > 0 || $0.carbohydrates > 0 || $0.fat > 0
-      }
+      let known = NutrientSources.common(entries).has(.calories) ? entries : []
       return DaySummary(
         date: day, calories: known.reduce(0) { $0 + $1.calories }, recorded: !known.isEmpty,
         targetCalories: NutritionGoalHistory.targets(
@@ -95,11 +93,12 @@ struct WeeklyReportView: View {
       Section(L10n.text("core.food.records")) {
         LabeledContent(L10n.text("core.days.with.records"), value: L10n.text("core.days", report.nutritionDays))
         LabeledContent(L10n.text("core.days.with.available.goals"), value: L10n.text("core.7.days", days.filter { $0.targetCalories != nil }.count))
-        if let calories = report.averageCalories, let protein = report.averageProtein {
+        if let calories = report.averageCalories {
           LabeledContent(
             L10n.text("core.average.recorded.calories.per.day"), value: "\(calories.formatted(.number.precision(.fractionLength(0)).locale(L10n.locale))) kcal")
-          LabeledContent(
-            L10n.text("core.average.recorded.protein.per.day"), value: "\(protein.formatted(.number.precision(.fractionLength(0...1)).locale(L10n.locale))) g")
+          macro(.protein, report.averageProtein, report)
+          macro(.carbohydrates, report.averageCarbohydrates, report)
+          macro(.fat, report.averageFat, report)
           Chart(days.filter(\.recorded)) { day in
             BarMark(x: .value(L10n.text("core.date"), day.date, unit: .day), y: .value(L10n.text("core.recorded.calories"), day.calories))
               .foregroundStyle(Color.accentColor)
@@ -145,6 +144,13 @@ struct WeeklyReportView: View {
     }
     .navigationTitle(L10n.text("core.weekly.review"))
     .accessibilityIdentifier("weeklyReport")
+  }
+
+  @ViewBuilder private func macro(_ key: NutrientKind, _ value: Double?, _ report: WeeklySummary) -> some View {
+    if let value {
+      LabeledContent(key.title + " · " + L10n.text("core.days", report.daysByNutrient[key] ?? 0),
+                     value: NutritionFormatting.number(value) + " g")
+    }
   }
 
   private func moveWeek(_ amount: Int) {

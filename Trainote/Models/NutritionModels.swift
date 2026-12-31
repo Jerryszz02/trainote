@@ -13,6 +13,8 @@ final class FoodPreset {
   var createdAt: Date
   var updatedAt: Date
 
+  var nutritionSources: Int?
+
   init(
     id: UUID = UUID(),
     name: String,
@@ -22,8 +24,10 @@ final class FoodPreset {
     proteinPerServing: Double,
     fatPerServing: Double,
     createdAt: Date = .now,
-    updatedAt: Date = .now
+    updatedAt: Date = .now,
+    nutritionSources: Int? = nil
   ) {
+    self.nutritionSources = nutritionSources
     self.id = id
     self.name = name
     self.servingDescription = servingDescription
@@ -97,6 +101,8 @@ final class MealTemplateItem {
   var fatPerServing: Double
   var template: MealTemplate?
 
+  var nutritionSources: Int?
+
   init(
     id: UUID = UUID(),
     orderIndex: Int,
@@ -106,8 +112,10 @@ final class MealTemplateItem {
     caloriesPerServing: Double,
     carbohydratesPerServing: Double,
     proteinPerServing: Double,
-    fatPerServing: Double
+    fatPerServing: Double,
+    nutritionSources: Int? = nil
   ) {
+    self.nutritionSources = nutritionSources
     self.id = id
     self.orderIndex = orderIndex
     self.nameSnapshot = nameSnapshot
@@ -149,6 +157,8 @@ final class FoodLogEntry {
   var sourcePresetID: UUID?
   var sourceMealTemplateID: UUID?
 
+  var nutritionSources: Int?
+
   init(
     id: UUID = UUID(),
     loggedAt: Date,
@@ -161,8 +171,10 @@ final class FoodLogEntry {
     protein: Double,
     fat: Double,
     sourcePresetID: UUID? = nil,
-    sourceMealTemplateID: UUID? = nil
+    sourceMealTemplateID: UUID? = nil,
+    nutritionSources: Int? = nil
   ) {
+    self.nutritionSources = nutritionSources
     self.id = id
     self.loggedAt = loggedAt
     self.mealTypeRaw = mealType.rawValue

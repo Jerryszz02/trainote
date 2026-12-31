@@ -262,11 +262,11 @@ private struct NutrientProgressCard: View {
           .foregroundStyle(.secondary)
       }
 
-      Text(consumed.rounded(), format: .number.precision(.fractionLength(0)).locale(L10n.locale))
+      Text(summary.coverage.has(nutrient) ? NutritionFormatting.number(consumed, fraction: 0) : "—")
         .font(.title2.bold())
         .monospacedDigit()
 
-      if target != nil {
+      if target != nil && summary.coverage.has(nutrient) {
         ProgressView(value: summary.progress(for: nutrient))
           .tint(remainingIsNegative ? .orange : .accentColor)
       }
@@ -280,7 +280,7 @@ private struct NutrientProgressCard: View {
         .font(.caption)
         .foregroundStyle(remaining >= 0 ? Color.secondary : Color.orange)
       } else {
-        Text(L10n.text("core.no.goal.set.yet"))
+        Text(summary.coverage.has(nutrient) ? L10n.text("core.no.goal.set.yet") : L10n.text("core.nutrition.not.recorded"))
           .font(.caption)
           .foregroundStyle(.secondary)
       }
@@ -297,6 +297,7 @@ private struct NutrientProgressCard: View {
   }
 
   private var accessibilityText: String {
+    guard summary.coverage.has(nutrient) else { return nutrient.title + " · " + L10n.text("core.nutrition.not.recorded") }
     if let target, let remaining = summary.displayedRemaining(for: nutrient) {
       return
         L10n.text("core.consumed.goal" , String(describing: nutrient.title), String(describing: consumed.rounded().formatted(.number.precision(.fractionLength(0)).locale(L10n.locale))), String(describing: nutrient.unit), String(describing: target.rounded().formatted(.number.precision(.fractionLength(0)).locale(L10n.locale))), String(describing: remaining >= 0 ? L10n.text("core.remaining.word") : L10n.text("core.over.word")), String(describing: abs(remaining).formatted(.number.precision(.fractionLength(0)).locale(L10n.locale))))

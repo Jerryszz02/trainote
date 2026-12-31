@@ -150,7 +150,7 @@ struct AnalysisPreferencesValue: Codable, Equatable, Sendable {
   var preferredWeightSourceID: String? = nil
   var preferredHealthSourceIDs: [String] = []
   var weightSelections: [WeightSelection] = []
-  var checkInPromptsEnabled: Bool = true
+  var checkInPromptsEnabled: Bool = false
   var lastCheckInPromptDate: String? = nil
   var weeklyReviewEnabled: Bool = true
 }
@@ -186,6 +186,12 @@ struct DailyNutrition: Codable, Equatable, Sendable {
   var logIDs: [UUID]
   var logFingerprint: String
   var isComplete: Bool
+  var nutrientCoverage: Int? = nil
+
+  func has(_ key: NutrientKind) -> Bool {
+    guard let nutrientCoverage else { return true }
+    return NutrientSources(raw: nutrientCoverage, legacy: .zero).has(key)
+  }
 }
 struct AnalysisInput: Codable, Equatable, Sendable {
   var schemaVersion: Int = AnalysisContract.schemaVersion

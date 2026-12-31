@@ -71,7 +71,7 @@ struct TrendCalculator: TrendCalculating {
       sources: fitting.flatMap { $0.samples.map(\.source) }, quality: fitQuality)
     let nutrition = try validNutrition(input.nutrition, calendar: calendar)
     let complete = nutrition.filter { entry in
-      entry.isComplete && calendar.date(entry.localDate).map(dietWindow.contains) == true
+      entry.has(.calories) && entry.isComplete && calendar.date(entry.localDate).map(dietWindow.contains) == true
     }
     let dietDependencies: [SourceDependency] = complete.flatMap(\.logIDs).map {
       .init(kind: .manualRecord, id: $0.uuidString)

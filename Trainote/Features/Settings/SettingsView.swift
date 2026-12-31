@@ -17,6 +17,7 @@ struct SettingsView: View {
   @Environment(HealthFoundation.self) private var foundation
   @Environment(FirstUseNoticeStore.self) private var firstUseNotice
   @State private var exportDocument: BackupDocument?
+  @AppStorage(FoodLookup.preference) private var automaticFood = true
   @State private var showExporter = false
   @State private var showImporter = false
   @State private var importMessage: L10n.Message?
@@ -72,6 +73,8 @@ struct SettingsView: View {
         }
 
         Section(L10n.text("settings.nutrition")) {
+          Toggle(L10n.text("food.automatic"), isOn: $automaticFood)
+            .accessibilityIdentifier("settings.automaticFood")
           NavigationLink(L10n.text("settings.dailyGoals")) {
             NutritionGoalEditor()
           }

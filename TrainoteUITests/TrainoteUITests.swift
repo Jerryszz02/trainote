@@ -178,6 +178,7 @@ final class TrainoteUITests: XCTestCase {
   func testFoodEntryCanBeAddedEditedAndDeleted() {
     openDirectFoodEditor()
     replaceText(in: app.textFields["nutrition.entry.name"], with: "测试早餐")
+    replaceText(in: app.textFields["nutrition.entry.perUnit.calories"], with: "650")
     app.buttons["nutrition.entry.save"].tap()
 
     let row = app.buttons.matching(NSPredicate(format: "label CONTAINS '测试早餐'"))
@@ -202,6 +203,7 @@ final class TrainoteUITests: XCTestCase {
   func testCommonFoodCanBeReused() {
     openDirectFoodEditor()
     replaceText(in: app.textFields["nutrition.entry.name"], with: "测试香蕉")
+    replaceText(in: app.textFields["nutrition.entry.perUnit.calories"], with: "650")
     let savePreset = app.switches["nutrition.entry.savePreset"]
     reveal(savePreset)
     savePreset.coordinate(withNormalizedOffset: CGVector(dx: 0.94, dy: 0.5)).tap()
@@ -254,6 +256,7 @@ final class TrainoteUITests: XCTestCase {
 
     openDirectFoodEditor()
     replaceText(in: app.textFields["nutrition.entry.name"], with: uniqueName)
+    replaceText(in: app.textFields["nutrition.entry.perUnit.calories"], with: "650")
     app.buttons["nutrition.entry.save"].tap()
     app.terminate()
     app.launch()

@@ -169,6 +169,7 @@
 		CD6D0B1BF19C2CF9E3632BB8 /* ExerciseMediaCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBD68AFD3C9A56105C10D0B8 /* ExerciseMediaCatalog.swift */; };
 		CE451A6DFBFD55A4B7B3E0FC /* TrainingAdviceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97FB756EF7684CA8EE51251F /* TrainingAdviceView.swift */; };
 		CE82798ADA947943ECD4E92D /* NutritionSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 109FA723E6E7CDE633E1D1FC /* NutritionSummary.swift */; };
+		FBC31475E5B54CFFAC915906 /* FoodLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16D76455057643AEA4183ACF /* FoodLookup.swift */; };
 		D126D7DCA4CF58410D085DF7 /* ExerciseCatalog.json in Resources */ = {isa = PBXBuildFile; fileRef = F5395F24438996CDBEBF92C4 /* ExerciseCatalog.json */; };
 		D18F44BA9C802F0AC34F3FC7 /* TrendWeightSeries.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D727CBB8E7CE879D18F9115 /* TrendWeightSeries.swift */; };
 		D63AFEAB1E1AC19DC56B55D9 /* MODEL-PROVENANCE.md in Resources */ = {isa = PBXBuildFile; fileRef = B8D9B6AF545880F9819872BB /* MODEL-PROVENANCE.md */; };
@@ -235,6 +236,7 @@
 		0E60306C5C3EDD4A81279F42 /* HealthValues.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthValues.swift; sourceTree = "<group>"; };
 		0F058793C5F2F79D5A1291BB /* RecoveryCalibrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecoveryCalibrationTests.swift; sourceTree = "<group>"; };
 		109FA723E6E7CDE633E1D1FC /* NutritionSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionSummary.swift; sourceTree = "<group>"; };
+		16D76455057643AEA4183ACF /* FoodLookup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodLookup.swift; sourceTree = "<group>"; };
 		14F0384D366A00D5212DF372 /* BodyMapFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyMapFixtures.swift; sourceTree = "<group>"; };
 		1656F5D5983660D80F6E4046 /* anatomy-front.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "anatomy-front.png"; sourceTree = "<group>"; };
 		16689BA5DB2B0972DE9C7AA5 /* LocalConsentStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalConsentStore.swift; sourceTree = "<group>"; };
@@ -503,6 +505,7 @@
 				BBD68AFD3C9A56105C10D0B8 /* ExerciseMediaCatalog.swift */,
 				A40067049668822B89375BC9 /* NutritionGoalHistory.swift */,
 				109FA723E6E7CDE633E1D1FC /* NutritionSummary.swift */,
+				16D76455057643AEA4183ACF /* FoodLookup.swift */,
 				2877E662BC6B709088E9E1A9 /* RoutineFactory.swift */,
 				02F66441FD2606AB5A84DE40 /* WorkoutHistoryFactory.swift */,
 				FDE5C0955643C2033A1B8A1E /* WorkoutInsights.swift */,
@@ -1238,6 +1241,7 @@
 				31171CF603B308054E7A30F1 /* NutritionGoalRevision.swift in Sources */,
 				99DCCC01E53E5680837AB22F /* NutritionModels.swift in Sources */,
 				CE82798ADA947943ECD4E92D /* NutritionSummary.swift in Sources */,
+				FBC31475E5B54CFFAC915906 /* FoodLookup.swift in Sources */,
 				5C4D0DA77B99DFBF0E2332E3 /* NutritionView.swift in Sources */,
 				A51C65A5313F2ACB87FB18B4 /* OnDeviceReportGenerator.swift in Sources */,
 				3647D268C134DA5DF36F38FE /* PreviewSupport.swift in Sources */,
