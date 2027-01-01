@@ -45,6 +45,7 @@ struct NutritionView: View {
   @State private var pendingDeletion: FoodLogEntry?
   @State private var actionErrorMessage: L10n.Message?
   @State private var showEmptyDietConfirmation = false
+  @State private var photoRequest: Task<Void, Never>?
 
   let addRequest: Int
   let showTodayRequest: Int
@@ -86,7 +87,7 @@ struct NutritionView: View {
         .accessibilityValue(selectedDayKey)
       }
 
-      PhotoMealSection(date: selectedDate) { presentedSheet = .entry($0) }
+      PhotoMealSection(date: selectedDate, request: $photoRequest) { presentedSheet = .entry($0) }
       daySummarySection
 
       ForEach(MealType.allCases) { mealType in
@@ -104,6 +105,10 @@ struct NutritionView: View {
     }
     .localizationTestControls()
     .navigationTitle(L10n.text("tab.nutrition"))
+    // The picker row disappears when it becomes a progress indicator.
+    // Only leaving the screen or switching dates should cancel the estimate.
+    .onDisappear { photoRequest?.cancel() }
+    .onChange(of: selectedDate) { photoRequest?.cancel() }
     .onChange(of: showTodayRequest, initial: true) { _, newValue in
       if newValue > 0 {
         selectedDate = .now
@@ -361,16 +366,9 @@ private struct FoodEntryEditor: View {
   @State private var saved = false
   @State private var invalidFields = Set<String>()
   private var resolved: FoodNutritionDraft {
-    guard automatic, entry == nil, draft.sources.raw == 0,
-      var match = FoodLookup.resolve(draft.name, presets: presets, meals: meals, history: history)
-    else { return draft }
-    if draft.inputMode == .per100g {
-      guard match.inputMode == .per100g else { return draft }
-      match.amount = draft.amount
-    } else if draft.amount != 1 {
-      match.amount *= draft.amount
-    }
-    return match
+    guard automatic, entry == nil, draft.sources.raw == 0 else { return draft }
+    return FoodLookup.resolve(draft.name, presets: presets, meals: meals, history: history,
+                              amount: draft.amount, mode: draft.inputMode) ?? draft
   }
   private var isValid: Bool { !saved && invalidFields.isEmpty && resolved.isValid }
   private var hasChanges: Bool {

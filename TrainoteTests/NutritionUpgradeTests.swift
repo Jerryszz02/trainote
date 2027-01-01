@@ -1,3 +1,4 @@
+import CoreML
 import SwiftData
 import XCTest
 
@@ -480,6 +481,32 @@ extension NutritionUpgradeTests {
     XCTAssertFalse(reopened.isValid)
   }
 
+  @MainActor
+  func testRepeatedPortionsUseTheFoodBasisAndNeverThePreviousTotal() throws {
+    var history = [FoodLogEntry]()
+    for _ in 0..<3 {
+      let draft = try XCTUnwrap(FoodLookup.resolve("米饭2碗", history: history))
+      XCTAssertEqual(draft.amount, 300)
+      XCTAssertEqual(draft.totals.calories, 3 * draft.perUnit.calories, accuracy: 0.001)
+      history.insert(draft.makeEntry(loggedAt: .now, mealType: .lunch), at: 0)
+    }
+    let custom = try XCTUnwrap(FoodLookup.resolve("米饭 250克"))
+    var adjusted = custom
+    adjusted.edit(.calories, value: 200)
+    history.insert(adjusted.makeEntry(loggedAt: .now, mealType: .lunch), at: 0)
+    XCTAssertEqual(FoodLookup.resolve("米饭", history: history)?.amount, 150)
+    XCTAssertEqual(FoodLookup.resolve("米饭", history: history, amount: 2)?.amount, 300)
+    XCTAssertEqual(FoodLookup.resolve("米饭2碗", history: history)?.totals.calories, 600)
+    XCTAssertEqual(FoodLookup.resolve("米饭 240克", history: history, amount: 2)?.amount, 240)
+    XCTAssertEqual(FoodLookup.resolve("米饭2碗", history: history, amount: 130, mode: .per100g)?.amount, 130)
+    XCTAssertEqual(history.first?.calories, 500)
+    let perServing = FoodLogEntry(loggedAt: .now, mealType: .snack, name: "shake",
+      servingDescription: "glass", quantity: 2, calories: 400, carbohydrates: 0, protein: 0, fat: 0)
+    let repeatDraft = try XCTUnwrap(FoodLookup.resolve("shake", history: [perServing], amount: 2))
+    XCTAssertEqual(repeatDraft.totals.calories, 400)
+    XCTAssertFalse(repeatDraft.sources.has(.protein))
+  }
+
   func testPortionsAndPersonalPrecedence() throws {
     XCTAssertEqual(FoodLookup.resolve("米饭2碗")?.amount, 300)
     XCTAssertEqual(FoodLookup.resolve("米饭 2碗 240克")?.amount, 240)
@@ -514,42 +541,79 @@ extension NutritionUpgradeTests {
 }
 
 extension NutritionUpgradeTests {
+  func testFoodDetectorRejectsMalformedOutputsAndTies() throws {
+    let scores = try MLMultiArray(shape: [1, 2], dataType: .float16)
+    scores[0] = 1
+    scores[1] = 0
+    XCTAssertTrue(try PlateEstimator.foodWins(scores))
+    scores[1] = 1
+    XCTAssertFalse(try PlateEstimator.foodWins(scores))
+    scores[1] = 2
+    XCTAssertFalse(try PlateEstimator.foodWins(scores))
+    scores[1] = NSNumber(value: Float.nan)
+    XCTAssertThrowsError(try PlateEstimator.foodWins(scores))
+    XCTAssertThrowsError(try PlateEstimator.foodWins(nil))
+    XCTAssertThrowsError(try PlateEstimator.foodWins(MLMultiArray(shape: [2, 1], dataType: .float16)))
+  }
+
   @MainActor
   func testPhotoMealCreatesOneEditableSnapshotAndCanBeUndone() throws {
-    let container = try PersistenceController.makeContainer(inMemory: true)
-    let context = ModelContext(container)
-    var estimate = PlateEstimator.Estimate(grams: 250, carbs: 50, protein: 30, fat: 10)
+    let estimate = PlateEstimator.Estimate(grams: 250, carbs: 50, protein: 30, fat: 10)
     XCTAssertEqual(try estimate.entry(at: .now).calories, 410)
-    #if DEBUG
-    // Only the isolated evaluation app has these public fixtures and local compiled weights.
-    if let directory = PlateEstimator.directory,
-      let folder = Bundle.main.url(forResource: "probe-plates", withExtension: nil),
-      let empty = Bundle.main.url(forResource: "probe-empty", withExtension: "png") {
-      let estimator = try PlateEstimator(directory: directory)
-      XCTAssertThrowsError(try estimator.estimate(data: Data([0, 1, 2])))
-      XCTAssertThrowsError(try estimator.estimate(data: Data(contentsOf: empty)))
-      let images = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
-        .filter { $0.pathExtension == "png" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
-      XCTAssertEqual(images.count, 24)
+    try assertPhotoSnapshot(estimate)
+  }
+
+  #if DEBUG
+  @MainActor
+  func testIsolatedOfflinePhotoPipeline() throws {
+    guard let plates = Bundle.main.url(forResource: "probe-plates", withExtension: nil) else {
+      throw XCTSkip("Requires the public test images in an isolated Debug build.")
+    }
+    let estimator = try PlateEstimator(directory: XCTUnwrap(PlateEstimator.directory))
+    func images(_ folder: URL) throws -> [URL] {
+      try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+        .filter { ["png", "jpg"].contains($0.pathExtension) }
+        .sorted { $0.lastPathComponent < $1.lastPathComponent }
+    }
+    XCTAssertThrowsError(try estimator.estimate(data: Data([0, 1, 2]))) { error in
+      guard case PlateEstimator.Failure.invalid = error else { return XCTFail("Expected a decode failure") }
+    }
+    let negative = try XCTUnwrap(Bundle.main.url(forResource: "probe-negative", withExtension: nil))
+    let controls = try images(negative)
+    XCTAssertEqual(controls.count, 26)
+    for url in controls {
+      let data = try Data(contentsOf: url)
+      XCTAssertThrowsError(try estimator.estimate(data: data), url.lastPathComponent) { error in
+        guard case PlateEstimator.Failure.noFood = error else { return XCTFail("Expected a non-food rejection") }
+      }
+    }
+    let heldOut = try XCTUnwrap(Bundle.main.url(forResource: "probe-heldout", withExtension: nil))
+    for folder in [plates, heldOut] {
+      let positives = try images(folder)
+      XCTAssertEqual(positives.count, 24)
       var accepted = 0
-      for image in images {
+      for url in positives {
         do {
-          estimate = try estimator.estimate(data: Data(contentsOf: image))
-          let kcal = try estimate.entry(at: .now).calories
-          print("Public meal probe", image.lastPathComponent, kcal)
-          XCTAssertTrue(kcal.isFinite && kcal > 0)
+          let estimate = try autoreleasepool { try estimator.estimate(data: Data(contentsOf: url)) }
+          let entry = try estimate.entry(at: .now)
+          XCTAssertTrue(entry.calories.isFinite && entry.calories > 0)
+          if accepted == 0 { try assertPhotoSnapshot(estimate) }
+          print("Public meal probe", url.lastPathComponent, entry.calories)
           accepted += 1
         } catch PlateEstimator.Failure.noFood {
-          // Measure prediction error independently. Rejected photos never create entries.
-          let reference = try estimator.evaluateLabelledPlate(data: Data(contentsOf: image))
-          let kcal = NutritionMath.calories(
-            carbohydrates: reference.carbs, protein: reference.protein, fat: reference.fat)
-          print("Public meal probe", image.lastPathComponent, "rejected", kcal)
+          print("Public meal probe", url.lastPathComponent, "rejected")
         }
       }
-      XCTAssertGreaterThan(accepted, 0, "No end-to-end meal estimate")
+      // At least match the original Mac detector's 19/24 coverage on both cohorts.
+      XCTAssertGreaterThanOrEqual(accepted, 19, folder.lastPathComponent)
     }
-    #endif
+  }
+  #endif
+
+  @MainActor
+  private func assertPhotoSnapshot(_ estimate: PlateEstimator.Estimate) throws {
+    let container = try PersistenceController.makeContainer(inMemory: true)
+    let context = ModelContext(container)
     let entry = try estimate.entry(at: .now)
     context.insert(entry)
     try context.save()

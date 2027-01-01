@@ -1,7 +1,6 @@
 import CoreML
 import Foundation
 import ImageIO
-import Vision
 
 // Evaluation only. No model lookup on the network or in a user's photo library.
 struct PlateEstimator {
@@ -13,15 +12,17 @@ struct PlateEstimator {
     let fat: Double
   }
 
-  let depthModel: MLModel
-  let plateModel: MLModel
+  private let detector: MLModel
+  private let depthModel: MLModel
+  private let plateModel: MLModel
+  static let detectorName = "FoodGateNextViT"
   static let depthName = "DepthAnythingV2SmallF16P6"
   static let plateName = "DPFNutritionRGBDepth"
 
   static var directory: URL? {
     #if DEBUG
       guard let url = Bundle.main.resourceURL,
-        [depthName, plateName].allSatisfy({
+        [detectorName, depthName, plateName].allSatisfy({
           FileManager.default.fileExists(atPath: url.appendingPathComponent($0 + ".mlmodelc").path)
         })
       else { return nil }
@@ -36,6 +37,8 @@ struct PlateEstimator {
     #if targetEnvironment(simulator)
       configuration.computeUnits = .cpuOnly
     #endif
+    detector = try MLModel(
+      contentsOf: directory.appendingPathComponent(Self.detectorName + ".mlmodelc"), configuration: configuration)
     depthModel = try MLModel(
       contentsOf: directory.appendingPathComponent(Self.depthName + ".mlmodelc"), configuration: configuration)
     plateModel = try MLModel(
@@ -55,29 +58,39 @@ struct PlateEstimator {
     return image
   }
 
-  #if DEBUG
-    // Isolate nutrition error on labelled test images from the food detector's recall.
-    func evaluateLabelledPlate(data: Data) throws -> Estimate {
-      try nutrition(for: decode(data))
-    }
-  #endif
-
   func estimate(data: Data) throws -> Estimate {
+    try Task.checkCancellation()
     let image = try decode(data)
-    let request = VNClassifyImageRequest()
-    #if targetEnvironment(simulator)
-      for case let .cpu(device) in MLComputeDevice.allComputeDevices {
-        request.setComputeDevice(.cpu(device), for: .main)
-        break
-      }
-    #endif
-    try VNImageRequestHandler(cgImage: image).perform([request])
-    guard
-      request.results?.prefix(12).contains(where: {
-        $0.identifier == "food" && $0.confidence >= 0.1
-      }) == true
-    else { throw Failure.noFood }
+    guard try containsFood(image) else { throw Failure.noFood }
     return try nutrition(for: image)
+  }
+
+  // NextViT expects a square central crop. The converted model normalizes RGB internally.
+  // Check both orientations to reject unstable decisions. Only the full original goes to DPF.
+  private func containsFood(_ image: CGImage) throws -> Bool {
+    let side = min(image.width, image.height)
+    let rect = CGRect(x: (image.width - side) / 2, y: (image.height - side) / 2,
+                      width: side, height: side)
+    guard let center = image.cropping(to: rect) else { throw Failure.invalid }
+    for mirrored in [false, true] {
+      try Task.checkCancellation()
+      let buffer = try scaled(center, 384, 384, mirrored: mirrored)
+      let input = try MLDictionaryFeatureProvider(dictionary: [
+        "image": MLFeatureValue(pixelBuffer: buffer)
+      ])
+      let prediction = try detector.prediction(from: input)
+      guard try Self.foodWins(prediction.featureValue(for: "logits")?.multiArrayValue)
+      else { return false }
+    }
+    return true
+  }
+
+  static func foodWins(_ logits: MLMultiArray?) throws -> Bool {
+    guard let logits, logits.shape == [1, 2] else { throw Failure.invalid }
+    let food = logits[0].doubleValue
+    let other = logits[1].doubleValue
+    guard food.isFinite, other.isFinite else { throw Failure.invalid }
+    return food > other
   }
 
   private func nutrition(for image: CGImage) throws -> Estimate {
@@ -107,7 +120,7 @@ struct PlateEstimator {
     return Estimate(grams: values[1], carbs: values[3], protein: values[4], fat: values[2])
   }
 
-  private func scaled(_ image: CGImage, _ w: Int, _ h: Int) throws -> CVPixelBuffer {
+  private func scaled(_ image: CGImage, _ w: Int, _ h: Int, mirrored: Bool = false) throws -> CVPixelBuffer {
     var buffer: CVPixelBuffer?
     guard
       CVPixelBufferCreate(nil, w, h, kCVPixelFormatType_32BGRA, nil, &buffer) == kCVReturnSuccess,
@@ -123,6 +136,10 @@ struct PlateEstimator {
           | CGBitmapInfo.byteOrder32Little.rawValue)
     else { throw Failure.invalid }
     ctx.interpolationQuality = .high
+    if mirrored {
+      ctx.translateBy(x: CGFloat(w), y: 0)
+      ctx.scaleBy(x: -1, y: 1)
+    }
     ctx.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
     return b
   }

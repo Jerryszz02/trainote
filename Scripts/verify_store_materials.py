@@ -82,6 +82,10 @@ def check_privacy(path, errors):
 
 def check_app(app, errors):
     check_privacy(app / 'PrivacyInfo.xcprivacy', errors)
+    for name in ('FoodGateNextViT.mlmodelc', 'DepthAnythingV2SmallF16P6.mlmodelc',
+                 'DPFNutritionRGBDepth.mlmodelc', 'probe-plates', 'probe-negative', 'probe-heldout'):
+        if (app / name).exists():
+            errors.append(f'{app / name}: Debug photo evaluation material in distribution build')
     model = json.loads((ROOT / 'Models/manifest.json').read_text())['model']
     model_path = app / model['filename']
     if model_path.is_file():

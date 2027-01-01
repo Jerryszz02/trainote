@@ -7,12 +7,12 @@ struct PhotoMealSection: View {
   @Environment(\.modelContext) private var context
   @AppStorage(FoodLookup.preference) private var enabled = true
   let date: Date
+  @Binding var request: Task<Void, Never>?
   let edit: (FoodLogEntry?) -> Void
   @State private var selection: PhotosPickerItem?
   @State private var camera = false
   @State private var failed = false
   @State private var last: FoodLogEntry?
-  @State private var request: Task<Void, Never>?
 
   var body: some View {
     if enabled, PlateEstimator.directory != nil {
@@ -21,6 +21,7 @@ struct PhotoMealSection: View {
           ProgressView(L10n.text("photo.progress"))
         } else {
           Button(L10n.text("photo.camera"), systemImage: "camera") {
+            failed = false
             request = Task {
               defer { request = nil }
               guard UIImagePickerController.isSourceTypeAvailable(.camera),
@@ -32,8 +33,15 @@ struct PhotoMealSection: View {
               if !Task.isCancelled && enabled { camera = true }
             }
           }
+          .accessibilityIdentifier("nutrition.photo.camera")
           PhotosPicker(selection: $selection, matching: .images) {
             Label(L10n.text("photo.pick"), systemImage: "photo")
+          }
+          .accessibilityIdentifier("nutrition.photo.pick")
+          .onChange(of: selection) { _, item in
+            guard let item else { return }
+            selection = nil
+            process { try await item.loadTransferable(type: Data.self) }
           }
         }
         if failed {
@@ -45,6 +53,7 @@ struct PhotoMealSection: View {
             edit(last)
             self.last = nil
           }
+          .accessibilityIdentifier("nutrition.photo.edit")
           Button(L10n.text("photo.undo"), role: .destructive) {
             context.delete(last)
             do {
@@ -55,6 +64,7 @@ struct PhotoMealSection: View {
               failed = true
             }
           }
+          .accessibilityIdentifier("nutrition.photo.undo")
         }
       }
       .fullScreenCover(isPresented: $camera) {
@@ -63,15 +73,9 @@ struct PhotoMealSection: View {
           if let data { process { data } }
         }
       }
-      .onChange(of: selection) { _, item in
-        guard let item else { return }
-        selection = nil
-        process { try await item.loadTransferable(type: Data.self) }
-      }
-      .onDisappear { if !camera { request?.cancel() } }
       .onChange(of: date) {
-        request?.cancel()
         last = nil
+        failed = false
       }
     }
   }

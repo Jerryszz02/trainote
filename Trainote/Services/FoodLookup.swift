@@ -130,7 +130,9 @@ enum FoodLookup {
   ]
 
   static func resolve(_ input: String, presets: [FoodPreset] = [], meals: [MealTemplate] = [],
-                      history: [FoodLogEntry] = []) -> FoodNutritionDraft? {
+                      history: [FoodLogEntry] = [], amount: Double = 1,
+                      mode: PortionInputMode = .perServing) -> FoodNutritionDraft? {
+    guard amount.isFinite, amount > 0 else { return nil }
     let normalized = input.trimmed.lowercased()
     let parts = normalized.replacingOccurrences(of: "一", with: "1")
       .replacingOccurrences(of: "两", with: "2")
@@ -154,6 +156,9 @@ enum FoodLookup {
     }
     let key = (regex?.stringByReplacingMatches(in: parts, range: range, withTemplate: "") ?? parts).trimmed
     guard !key.isEmpty else { return nil }
+    if mode == .per100g { grams = amount }
+    let servings = count ?? amount
+    let standard = foods.first { $0.aliases.contains(key) }
     func same(_ name: String) -> Bool { [key, normalized].contains(name.trimmed.lowercased()) }
     var draft: FoodNutritionDraft
     if let preset = presets.first(where: { same($0.name) && (grams == nil || FoodPortionMath.isPer100g($0.servingDescription)) && FoodNutritionDraft.fromPreset($0).isValid }) {
@@ -166,19 +171,19 @@ enum FoodLookup {
                     preservingRecordedCalories: true, nutritionSources: sources.raw)
     } else if let entry = history.first(where: { same($0.name) && (grams == nil || FoodPortionMath.isPer100g($0.servingDescription)) && $0.sources.has(.calories) }) {
       draft = .fromEntry(entry)
-    } else if let food = foods.first(where: { $0.aliases.contains(key) }) {
+    } else if let food = standard {
       var sources = NutrientSources(all: .estimated)
       sources[.calories] = .computed
-      let amount = grams ?? food.grams * (count ?? 1)
-      guard amount.isFinite, amount > 0 else { return nil }
-      return .init(name: key, inputMode: .per100g, amount: amount, perUnit: food.values,
-                   preservingRecordedCalories: true, nutritionSources: sources.raw)
+      draft = .init(name: key, inputMode: .per100g, perUnit: food.values,
+                    preservingRecordedCalories: true, nutritionSources: sources.raw)
     } else { return nil }
-    if let grams {
-      guard draft.inputMode == .per100g else { return nil }
-      draft.amount = grams
-    } else if let count {
-      draft.amount = draft.inputMode == .per100g ? draft.amount * count : count
+    // Personal records supply density. Their last total amount is not a serving size.
+    switch draft.inputMode {
+    case .per100g:
+      draft.amount = grams ?? (standard?.grams ?? 100) * servings
+    case .perServing:
+      guard grams == nil else { return nil }
+      draft.amount = servings
     }
     return draft.isValid ? draft : nil
   }

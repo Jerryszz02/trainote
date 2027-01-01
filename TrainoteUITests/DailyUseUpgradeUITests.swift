@@ -485,3 +485,41 @@ final class DailyUseUpgradeUITests: XCTestCase {
     add(attachment)
   }
 }
+
+#if targetEnvironment(simulator)
+extension DailyUseUpgradeUITests {
+  func testIsolatedPhotoPickerSavesAndUndoesMeal() throws {
+    try XCTSkipUnless(ProcessInfo.processInfo.environment["TRAINOTE_PUBLIC_MEAL_TEST"] == "1",
+                      "Requires a disposable simulator with a public meal photo.")
+    app.tabBars.buttons["饮食"].tap()
+    let edit = app.buttons["nutrition.photo.edit"]
+    let undo = app.buttons["nutrition.photo.undo"]
+    func pickMeal() {
+      let picker = app.buttons["nutrition.photo.pick"]
+      XCTAssertTrue(picker.waitForExistence(timeout: 6))
+      picker.tap()
+      // The disposable simulator's newest asset is the imported Nutrition5k fixture.
+      let photo = app.images.matching(identifier: "PXGGridLayout-Info").firstMatch
+      XCTAssertTrue(photo.waitForExistence(timeout: 6))
+      // The system picker reports a valid frame but no hit point for its remote image.
+      let center = photo.frame
+      app.coordinate(withNormalizedOffset: .zero)
+        .withOffset(CGVector(dx: center.midX, dy: center.midY)).tap()
+      XCTAssertTrue(undo.waitForExistence(timeout: 30))
+      XCTAssertTrue(edit.exists)
+    }
+    pickMeal()
+    undo.tap()
+    XCTAssertTrue(undo.waitForNonExistence(timeout: 4))
+    XCTAssertFalse(edit.exists)
+    pickMeal()
+    edit.tap()
+    fill(app.textFields["nutrition.entry.name"], "相册测试餐")
+    app.buttons["nutrition.entry.save"].tap()
+    let meals = app.buttons.matching(NSPredicate(format: "label CONTAINS '相册测试餐'"))
+    for _ in 0..<4 where meals.count == 0 { app.swipeUp() }
+    XCTAssertEqual(meals.count, 1)
+    XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS '拍照餐食'")).firstMatch.exists)
+  }
+}
+#endif
