@@ -156,8 +156,10 @@ enum RecoverySystemic {
   private static func preferredRank(_ facts: [MetricFact], preferences: AnalysisPreferencesValue)
     -> Int
   {
-    facts.flatMap(\.sources).compactMap {
-      preferences.preferredHealthSourceIDs.firstIndex(of: $0.identifier)
+    let order = facts.first.flatMap { HealthDataType(rawValue: $0.metric) }.map(preferences.preferred)
+      ?? preferences.preferredHealthSourceIDs
+    return facts.flatMap(\.sources).compactMap {
+      order.firstIndex(of: $0.identifier)
     }.min() ?? Int.max
   }
   private static func mean(_ facts: [MetricFact]) -> Double {

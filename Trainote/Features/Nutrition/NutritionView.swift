@@ -45,6 +45,7 @@ struct NutritionView: View {
   @State private var pendingDeletion: FoodLogEntry?
   @State private var actionErrorMessage: L10n.Message?
   @State private var showEmptyDietConfirmation = false
+  @State private var photoRequest: Task<Void, Never>?
 
   let addRequest: Int
   let showTodayRequest: Int
@@ -62,7 +63,7 @@ struct NutritionView: View {
   }
 
   private var confirmedToday: Bool {
-    guard let fingerprint = try? AnalysisFingerprint.foodLogs(dayEntries) else { return false }
+    guard NutrientSources.common(dayEntries).has(.calories), let fingerprint = try? AnalysisFingerprint.foodLogs(dayEntries) else { return false }
     return dietConfirmations.contains {
       $0.localDate == selectedDayKey && $0.timeZoneIdentifier == TimeZone.current.identifier
         && $0.foodLogFingerprint == fingerprint
@@ -86,6 +87,7 @@ struct NutritionView: View {
         .accessibilityValue(selectedDayKey)
       }
 
+      PhotoMealSection(date: selectedDate, request: $photoRequest) { presentedSheet = .entry($0) }
       daySummarySection
 
       ForEach(MealType.allCases) { mealType in
@@ -103,6 +105,10 @@ struct NutritionView: View {
     }
     .localizationTestControls()
     .navigationTitle(L10n.text("tab.nutrition"))
+    // The picker row disappears when it becomes a progress indicator.
+    // Only leaving the screen or switching dates should cancel the estimate.
+    .onDisappear { photoRequest?.cancel() }
+    .onChange(of: selectedDate) { photoRequest?.cancel() }
     .onChange(of: showTodayRequest, initial: true) { _, newValue in
       if newValue > 0 {
         selectedDate = .now
@@ -169,13 +175,17 @@ struct NutritionView: View {
     }
   }
 
+  private var displayedDayCoverage: NutrientSources {
+    dayEntries.isEmpty && !confirmedToday ? .init() : .common(dayEntries)
+  }
+
   private var daySummarySection: some View {
     Section(L10n.text("core.daily.nutrition")) {
-      summaryRow(L10n.text("core.calories.284"), value: dayTotals.calories, unit: "kcal")
-      summaryRow(L10n.text("core.carbs"), value: dayTotals.carbohydrates, unit: "g")
-      summaryRow(L10n.text("core.protein"), value: dayTotals.protein, unit: "g")
-      summaryRow(L10n.text("core.fat"), value: dayTotals.fat, unit: "g")
-      if !dayEntries.isEmpty && dayTotals.isAllZero {
+      summaryRow(L10n.text("core.calories.284"), value: displayedDayCoverage.has(.calories) ? dayTotals.calories : nil, unit: "kcal")
+      summaryRow(L10n.text("core.carbs"), value: displayedDayCoverage.has(.carbohydrates) ? dayTotals.carbohydrates : nil, unit: "g")
+      summaryRow(L10n.text("core.protein"), value: displayedDayCoverage.has(.protein) ? dayTotals.protein : nil, unit: "g")
+      summaryRow(L10n.text("core.fat"), value: displayedDayCoverage.has(.fat) ? dayTotals.fat : nil, unit: "g")
+      if !dayEntries.isEmpty && !NutrientSources.common(dayEntries).has(.calories) {
         Text(L10n.text("core.no.nutrition.values.in.this.day.s.records"))
           .font(.caption)
           .foregroundStyle(.secondary)
@@ -188,13 +198,13 @@ struct NutritionView: View {
         Button(L10n.text("core.confirm.food.records.for.this.date.are.complete")) {
           if dayEntries.isEmpty { showEmptyDietConfirmation = true } else { confirmSelectedDay() }
         }
-        .disabled(selectedDayKey > AnalysisFingerprint.localDate(.now, timeZone: .current))
+        .disabled(!NutrientSources.common(dayEntries).has(.calories) || selectedDayKey > AnalysisFingerprint.localDate(.now, timeZone: .current))
         .accessibilityIdentifier("nutrition.confirmDiet")
       }
     }
   }
 
-  private func summaryRow(_ title: String, value: Double, unit: String) -> some View {
+  private func summaryRow(_ title: String, value: Double?, unit: String) -> some View {
     LabeledContent(title) {
       Text("\(NutritionFormatting.number(value)) \(unit)")
         .monospacedDigit()
@@ -225,7 +235,7 @@ struct NutritionView: View {
         HStack {
           Label(mealType.title, systemImage: mealType.systemImage)
           Spacer()
-          if totals.isAllZero {
+          if !NutrientSources.common(mealEntries).has(.calories) {
             Text(L10n.text("core.nutrition.values.not.entered"))
           } else {
             Text("\(NutritionFormatting.number(totals.calories, fraction: 0)) kcal")
@@ -283,21 +293,12 @@ struct NutritionView: View {
 private struct FoodLogRow: View {
   let entry: FoodLogEntry
 
-  private var nutrition: NutritionValues {
-    NutritionValues(
-      calories: entry.calories,
-      carbohydrates: entry.carbohydrates,
-      protein: entry.protein,
-      fat: entry.fat
-    )
-  }
-
   var body: some View {
     VStack(alignment: .leading, spacing: 5) {
       HStack {
         Text(entry.name).font(.body.weight(.medium))
         Spacer()
-        Text("\(NutritionFormatting.number(entry.calories, fraction: 0)) kcal")
+        Text("\(NutritionFormatting.number(entry.recorded(.calories), fraction: 0)) kcal")
           .font(.subheadline.monospacedDigit())
       }
       Text(
@@ -305,13 +306,13 @@ private struct FoodLogRow: View {
       )
       .font(.caption)
       .foregroundStyle(.secondary)
-      if nutrition.isAllZero {
+      if !entry.sources.has(.calories) {
         Text(L10n.text("core.nutrition.values.not.entered"))
           .font(.caption2)
           .foregroundStyle(.orange)
       } else {
         Text(
-          L10n.text("core.carbs.g.protein.g.fat.g" , String(describing: NutritionFormatting.number(entry.carbohydrates)), String(describing: NutritionFormatting.number(entry.protein)), String(describing: NutritionFormatting.number(entry.fat)))
+          L10n.text("core.carbs.g.protein.g.fat.g" , String(describing: NutritionFormatting.number(entry.recorded(.carbohydrates))), String(describing: NutritionFormatting.number(entry.recorded(.protein))), String(describing: NutritionFormatting.number(entry.recorded(.fat))))
         )
         .font(.caption2)
         .foregroundStyle(.tertiary)
@@ -339,11 +340,13 @@ private struct FoodEntryEditor: View {
   @State private var draft: FoodNutritionDraft
   @State private var mealType: MealType
   @State private var loggedAt: Date
+  @State private var notes: String
   @State private var saveAsPreset = false
   @State private var errorMessage: L10n.Message?
 
   init(date: Date, entry: FoodLogEntry?, onSaved: @escaping (Date) -> Void = { _ in }) {
     self.entry = entry
+    _notes = State(initialValue: entry?.notes ?? "")
     self.onSaved = onSaved
     let seedDraft = entry.map(FoodNutritionDraft.fromEntry) ?? FoodNutritionDraft()
     let seedMeal = entry?.mealType ?? MealType.defaultForTime()
@@ -356,9 +359,20 @@ private struct FoodEntryEditor: View {
     _loggedAt = State(initialValue: seedDate)
   }
 
-  private var isValid: Bool { draft.isValid }
+  @AppStorage(FoodLookup.preference) private var automatic = true
+  @Query(sort: \FoodPreset.updatedAt, order: .reverse) private var presets: [FoodPreset]
+  @Query(sort: \MealTemplate.updatedAt, order: .reverse) private var meals: [MealTemplate]
+  @Query(sort: \FoodLogEntry.loggedAt, order: .reverse) private var history: [FoodLogEntry]
+  @State private var saved = false
+  @State private var invalidFields = Set<String>()
+  private var resolved: FoodNutritionDraft {
+    guard automatic, entry == nil, draft.sources.raw == 0 else { return draft }
+    return FoodLookup.resolve(draft.name, presets: presets, meals: meals, history: history,
+                              amount: draft.amount, mode: draft.inputMode) ?? draft
+  }
+  private var isValid: Bool { !saved && invalidFields.isEmpty && resolved.isValid }
   private var hasChanges: Bool {
-    draft != initialDraft || mealType != initialMeal || loggedAt != initialDate || saveAsPreset
+    !invalidFields.isEmpty || notes != (entry?.notes ?? "") || draft != initialDraft || mealType != initialMeal || loggedAt != initialDate || saveAsPreset
   }
 
   var body: some View {
@@ -404,10 +418,9 @@ private struct FoodEntryEditor: View {
             }
           }
           LabeledContent(draft.inputMode.amountTitle) {
-            StableNumberField("1", value: $draft.amount, format: .number.precision(.fractionLength(0...2)).locale(L10n.locale))
-              .keyboardType(.decimalPad)
+            ValidatedDecimalField(value: $draft.amount, invalid: $invalidFields,
+              identifier: "nutrition.entry.amount", precision: 2)
               .multilineTextAlignment(.trailing)
-              .accessibilityIdentifier("nutrition.entry.amount")
           }
           Picker(L10n.text("core.meal"), selection: $mealType) {
             ForEach(MealType.allCases) { Text($0.title).tag($0) }
@@ -421,8 +434,7 @@ private struct FoodEntryEditor: View {
         }
 
         Section {
-          LabeledContent(L10n.text("core.calories"), value: "\(NutritionFormatting.number(draft.perUnit.calories)) kcal")
-            .accessibilityIdentifier("nutrition.entry.perUnit.calories")
+          perUnitField(L10n.text("core.calories"), nutrient: .calories, unit: "kcal")
           perUnitField(L10n.text("core.carbs"), nutrient: .carbohydrates, unit: "g")
           perUnitField(L10n.text("core.protein"), nutrient: .protein, unit: "g")
           perUnitField(L10n.text("core.fat"), nutrient: .fat, unit: "g")
@@ -431,9 +443,14 @@ private struct FoodEntryEditor: View {
         }
 
         Section {
-          LabeledContent(L10n.text("core.calories"), value: "\(NutritionFormatting.number(draft.totals.calories)) kcal")
-            .accessibilityIdentifier("nutrition.entry.total.calories")
+          if resolved.sources.raw != draft.sources.raw {
+            Text("\(resolved.name) · \(NutritionFormatting.number(resolved.canonicalQuantity, fraction: 2)) × \(resolved.canonicalServingDescription)")
+            Button(L10n.text("food.adjust")) { draft = resolved }
+          } else if !draft.sources.has(.calories) {
+            Text(L10n.text("food.incomplete")).foregroundStyle(.secondary)
+          }
           if editTotals {
+            totalField(L10n.text("core.calories"), nutrient: .calories, unit: "kcal")
             totalField(L10n.text("settings.carbs"), nutrient: .carbohydrates, unit: "g")
             totalField(L10n.text("settings.protein"), nutrient: .protein, unit: "g")
             totalField(L10n.text("settings.fat"), nutrient: .fat, unit: "g")
@@ -446,6 +463,8 @@ private struct FoodEntryEditor: View {
           Text(L10n.text("recording.entry.totals"))
         }
 
+        TextField(L10n.text("review.mealNote"), text: $notes, axis: .vertical)
+          .accessibilityIdentifier("nutrition.entry.notes")
         if entry == nil {
           Section {
             Toggle(L10n.text("core.also.save.as.a.favorite.food"), isOn: $saveAsPreset)
@@ -501,48 +520,20 @@ private struct FoodEntryEditor: View {
   }
 
   private var previewText: String {
-    let totals = draft.totals
+    let totals = resolved.totals
     guard totals.isFinite else { return L10n.text("core.totals.preview.values.are.out.of.range.check.your.input") }
     return
-      L10n.text("core.totals.preview.kcal.carbs.g.protein.g.fat.g" , String(describing: NutritionFormatting.number(totals.calories)), String(describing: NutritionFormatting.number(totals.carbohydrates)), String(describing: NutritionFormatting.number(totals.protein)), String(describing: NutritionFormatting.number(totals.fat)))
+      L10n.text("core.totals.preview.kcal.carbs.g.protein.g.fat.g" , String(describing: NutritionFormatting.number(resolved.sources.has(.calories) ? totals.calories : nil)), String(describing: NutritionFormatting.number(resolved.sources.has(.carbohydrates) ? totals.carbohydrates : nil)), String(describing: NutritionFormatting.number(resolved.sources.has(.protein) ? totals.protein : nil)), String(describing: NutritionFormatting.number(resolved.sources.has(.fat) ? totals.fat : nil)))
   }
 
   private func perUnitField(_ title: String, nutrient: NutrientKind, unit: String) -> some View {
-    LabeledContent(title) {
-      HStack {
-        StableNumberField(
-          "0",
-          value: Binding(
-            get: { draft.perUnit.value(for: nutrient) },
-            set: { draft.perUnit.setValue($0, for: nutrient) }
-          ),
-          format: .number.precision(.fractionLength(0...2)).locale(L10n.locale)
-        )
-        .keyboardType(.decimalPad)
-        .multilineTextAlignment(.trailing)
-        .accessibilityIdentifier("nutrition.entry.perUnit.\(nutrient.rawValue)")
-        Text(unit).foregroundStyle(.secondary)
-      }
-    }
+    NutrientEditor(title: title, key: nutrient, draft: $draft, invalid: $invalidFields,
+                   identifier: "nutrition.entry.perUnit.\(nutrient.rawValue)")
   }
 
   private func totalField(_ title: String, nutrient: NutrientKind, unit: String) -> some View {
-    LabeledContent(title) {
-      HStack {
-        StableNumberField(
-          "0",
-          value: Binding(
-            get: { draft.totals.value(for: nutrient) },
-            set: { draft.setTotal(nutrient, to: $0) }
-          ),
-          format: .number.precision(.fractionLength(0...2)).locale(L10n.locale)
-        )
-        .keyboardType(.decimalPad)
-        .multilineTextAlignment(.trailing)
-        .accessibilityIdentifier("nutrition.entry.total.\(nutrient.rawValue)")
-        Text(unit).foregroundStyle(.secondary)
-      }
-    }
+    NutrientEditor(title: title, key: nutrient, draft: $draft, invalid: $invalidFields,
+                   identifier: "nutrition.entry.total.\(nutrient.rawValue)", total: true)
   }
 
   private var errorBinding: Binding<Bool> {
@@ -550,15 +541,18 @@ private struct FoodEntryEditor: View {
   }
 
   private func save() {
-    guard draft.isValid else {
+    guard isValid else {
       errorMessage = L10n.Message(resolving: { L10n.text("core.check.the.name.portion.and.nutrition.values.values.must.be.finite.and.nonnegative.and") })
       return
     }
+    let draft = resolved
+    saved = true
     let totals = draft.totals
     let quantity = draft.canonicalQuantity
 
     if let entry {
       let original = FoodLogEditorSnapshot(entry: entry)
+      entry.notes = notes.trimmed.isEmpty ? nil : notes.trimmed
       entry.loggedAt = loggedAt
       entry.mealType = mealType
       entry.name = draft.name.trimmed
@@ -568,16 +562,19 @@ private struct FoodEntryEditor: View {
       entry.carbohydrates = totals.carbohydrates
       entry.protein = totals.protein
       entry.fat = totals.fat
+      entry.nutritionSources = draft.sources.raw
       do {
         try modelContext.save()
         onSaved(loggedAt)
         dismiss()
       } catch {
+        saved = false
         original.restore(into: entry)
         errorMessage = L10n.Message(resolving: { L10n.text("core.save.failed.your.changes.are.still.in.the.form.please.try.again" , String(describing: error.localizedDescription)) })
       }
     } else {
       let newEntry = draft.makeEntry(loggedAt: loggedAt, mealType: mealType)
+      newEntry.notes = notes.trimmed.isEmpty ? nil : notes.trimmed
       modelContext.insert(newEntry)
       var insertedPreset: FoodPreset?
       if saveAsPreset {
@@ -587,7 +584,7 @@ private struct FoodEntryEditor: View {
           caloriesPerServing: draft.perUnit.calories,
           carbohydratesPerServing: draft.perUnit.carbohydrates,
           proteinPerServing: draft.perUnit.protein,
-          fatPerServing: draft.perUnit.fat
+          fatPerServing: draft.perUnit.fat, nutritionSources: draft.sources.raw
         )
         modelContext.insert(preset)
         insertedPreset = preset
@@ -597,6 +594,7 @@ private struct FoodEntryEditor: View {
         onSaved(loggedAt)
         dismiss()
       } catch {
+        saved = false
         modelContext.delete(newEntry)
         if let insertedPreset { modelContext.delete(insertedPreset) }
         errorMessage = L10n.Message(resolving: { L10n.text("core.save.failed.your.input.is.still.in.the.form.please.try.again" , String(describing: error.localizedDescription)) })
@@ -615,6 +613,8 @@ private struct FoodLogEditorSnapshot {
   let carbohydrates: Double
   let protein: Double
   let fat: Double
+  let notes: String?
+  let nutritionSources: Int?
 
   init(entry: FoodLogEntry) {
     loggedAt = entry.loggedAt
@@ -626,6 +626,8 @@ private struct FoodLogEditorSnapshot {
     carbohydrates = entry.carbohydrates
     protein = entry.protein
     fat = entry.fat
+    notes = entry.notes
+    nutritionSources = entry.nutritionSources
   }
 
   func restore(into entry: FoodLogEntry) {
@@ -638,6 +640,8 @@ private struct FoodLogEditorSnapshot {
     entry.carbohydrates = carbohydrates
     entry.protein = protein
     entry.fat = fat
+    entry.notes = notes
+    entry.nutritionSources = nutritionSources
   }
 }
 
@@ -669,14 +673,14 @@ private struct FoodPortionFields: View {
       )
     }
     Section(L10n.text("core.nutrition.totals.preview")) {
-      previewRow(L10n.text("core.calories.284"), value: draft.totals.calories, unit: "kcal")
-      previewRow(L10n.text("core.carbs"), value: draft.totals.carbohydrates, unit: "g")
-      previewRow(L10n.text("core.protein"), value: draft.totals.protein, unit: "g")
-      previewRow(L10n.text("core.fat"), value: draft.totals.fat, unit: "g")
+      previewRow(L10n.text("core.calories.284"), value: draft.sources.has(.calories) ? draft.totals.calories : nil, unit: "kcal")
+      previewRow(L10n.text("core.carbs"), value: draft.sources.has(.carbohydrates) ? draft.totals.carbohydrates : nil, unit: "g")
+      previewRow(L10n.text("core.protein"), value: draft.sources.has(.protein) ? draft.totals.protein : nil, unit: "g")
+      previewRow(L10n.text("core.fat"), value: draft.sources.has(.fat) ? draft.totals.fat : nil, unit: "g")
     }
   }
 
-  private func previewRow(_ title: String, value: Double, unit: String) -> some View {
+  private func previewRow(_ title: String, value: Double?, unit: String) -> some View {
     LabeledContent(title) {
       Text("\(NutritionFormatting.number(value)) \(unit)")
         .monospacedDigit()
@@ -850,7 +854,7 @@ private struct RecentFoodPickerSheet: View {
   @State private var errorMessage: L10n.Message?
 
   private var recentItems: [RecentFoodItem] {
-    RecentFoodItem.deduplicated(from: entries).filter { $0.matches(searchText) }
+    RecentFoodItem.deduplicated(from: entries.filter { $0.sources.has(.calories) }).filter { $0.matches(searchText) }
   }
 
   var body: some View {
@@ -1015,10 +1019,12 @@ private struct MealTemplateLogSheet: View {
           }
 
           Section(L10n.text("core.nutrition.totals.preview.for.this.entry")) {
-            previewRow(L10n.text("core.calories.284"), value: totals(for: template).calories, unit: "kcal")
-            previewRow(L10n.text("core.carbs"), value: totals(for: template).carbohydrates, unit: "g")
-            previewRow(L10n.text("core.protein"), value: totals(for: template).protein, unit: "g")
-            previewRow(L10n.text("core.fat"), value: totals(for: template).fat, unit: "g")
+            let coverage = NutrientSources.common(FoodLogFactory.entries(
+              from: template, mealType: mealType, loggedAt: loggedAt))
+            previewRow(L10n.text("core.calories.284"), value: coverage.has(.calories) ? totals(for: template).calories : nil, unit: "kcal")
+            previewRow(L10n.text("core.carbs"), value: coverage.has(.carbohydrates) ? totals(for: template).carbohydrates : nil, unit: "g")
+            previewRow(L10n.text("core.protein"), value: coverage.has(.protein) ? totals(for: template).protein : nil, unit: "g")
+            previewRow(L10n.text("core.fat"), value: coverage.has(.fat) ? totals(for: template).fat : nil, unit: "g")
           }
 
           Section {
@@ -1107,7 +1113,7 @@ private struct MealTemplateLogSheet: View {
     }
   }
 
-  private func previewRow(_ title: String, value: Double, unit: String) -> some View {
+  private func previewRow(_ title: String, value: Double?, unit: String) -> some View {
     LabeledContent(title) {
       Text("\(NutritionFormatting.number(value)) \(unit)")
         .monospacedDigit()
@@ -1121,7 +1127,7 @@ private struct MealTemplateLogSheet: View {
       mealType: mealType,
       loggedAt: loggedAt
     )
-    guard !entries.isEmpty, entries.allSatisfy(\.isValid) else {
+    guard !entries.isEmpty, entries.allSatisfy({ $0.isValid && $0.sources.has(.calories) }) else {
       errorMessage = L10n.Message(resolving: { L10n.text("core.a.food.has.an.invalid.quantity.check.and.try.again.quantities.must.be.finite.and.grea") })
       return
     }
@@ -1199,10 +1205,10 @@ private struct CopyMealSheet: View {
             LabeledContent(L10n.text("core.number.of.records")) {
               Text(L10n.text("core.entries", sourceEntries.count)).monospacedDigit()
             }
-            previewRow(L10n.text("settings.calories"), value: sourceTotals.calories, unit: "kcal")
-            previewRow(L10n.text("settings.carbs"), value: sourceTotals.carbohydrates, unit: "g")
-            previewRow(L10n.text("settings.protein"), value: sourceTotals.protein, unit: "g")
-            previewRow(L10n.text("settings.fat"), value: sourceTotals.fat, unit: "g")
+            previewRow(L10n.text("settings.calories"), value: NutrientSources.common(sourceEntries).has(.calories) ? sourceTotals.calories : nil, unit: "kcal")
+            previewRow(L10n.text("settings.carbs"), value: NutrientSources.common(sourceEntries).has(.carbohydrates) ? sourceTotals.carbohydrates : nil, unit: "g")
+            previewRow(L10n.text("settings.protein"), value: NutrientSources.common(sourceEntries).has(.protein) ? sourceTotals.protein : nil, unit: "g")
+            previewRow(L10n.text("settings.fat"), value: NutrientSources.common(sourceEntries).has(.fat) ? sourceTotals.fat : nil, unit: "g")
           }
         }
 
@@ -1241,7 +1247,7 @@ private struct CopyMealSheet: View {
     }
   }
 
-  private func previewRow(_ title: String, value: Double, unit: String) -> some View {
+  private func previewRow(_ title: String, value: Double?, unit: String) -> some View {
     LabeledContent(title) {
       Text("\(NutritionFormatting.number(value)) \(unit)")
         .monospacedDigit()
@@ -1258,7 +1264,7 @@ private struct CopyMealSheet: View {
       to: selectedDate,
       mealType: targetMeal
     )
-    guard !copies.isEmpty, copies.allSatisfy(\.isValid) else {
+    guard !copies.isEmpty, copies.allSatisfy({ $0.isValid && $0.sources.has(.calories) }) else {
       errorMessage = L10n.Message(resolving: { L10n.text("core.a.record.has.invalid.data.and.cannot.be.copied") })
       return
     }
@@ -1277,5 +1283,46 @@ private struct CopyMealSheet: View {
 extension Date {
   fileprivate func withCurrentTime(calendar: Calendar = .current) -> Date {
     FoodLogCopier.mergedDate(on: self, preservingTimeOf: .now, calendar: calendar)
+  }
+}
+
+struct NutrientEditor: View {
+  let title: String
+  let key: NutrientKind
+  @Binding var draft: FoodNutritionDraft
+  @Binding var invalid: Set<String>
+  let identifier: String
+  var total = false
+  @State private var locale = L10n.locale
+  @State private var raw: String?
+  @FocusState private var focused: Bool
+
+  var body: some View {
+    let values = total ? draft.totals : draft.perUnit
+    let display = draft.sources.has(key)
+      ? values.value(for: key).formatted(.number.grouping(.never).precision(.fractionLength(0...4)).locale(locale)) : ""
+    LabeledContent(title) {
+      HStack {
+        TextField("—", text: Binding(get: { raw ?? display }, set: { text in
+          raw = text
+          let value = DecimalInput.parse(text, locale: locale)
+          guard text.isEmpty || value?.isValidNonnegativeNumber == true else {
+            invalid.insert(identifier)
+            return
+          }
+          invalid.remove(identifier)
+          draft.edit(key, value: value, total: total)
+        }))
+        .focused($focused)
+        .onChange(of: focused) { _, active in
+          if !active && !invalid.contains(identifier) { raw = nil }
+        }
+        .keyboardType(.decimalPad)
+        .foregroundStyle(invalid.contains(identifier) ? Color.red : .primary)
+        .multilineTextAlignment(.trailing)
+        .accessibilityIdentifier(identifier)
+        Text(key.unit).foregroundStyle(.secondary)
+      }
+    }
   }
 }

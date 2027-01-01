@@ -2,6 +2,8 @@
 
 October 27, 2026 · Review-notes candidate, not submitted. On-device reports and first use are implemented; unsigned Release archiving and local regression checks passed. Physical-device checks remain pending. Copy only the Notes section for submission. No sign-in or review account is needed. The user supplies private review contact details in App Store Connect.
 
+Device verification and refreshed screenshots for this analysis upgrade are pending. Experimental photo estimation is excluded from Release.
+
 ## Notes
 
 Trainote is an offline workout and meal log in English and Simplified Chinese. No account, payment, server or model download is required. Apple Health is an optional, read-only connection; manual recording works without it.
@@ -9,8 +11,8 @@ Trainote is an offline workout and meal log in English and Simplified Chinese. N
 Review steps:
 1. On first launch, select a language and read the notice. Not Now keeps the app in a restricted view. Agree and Continue opens the app without requesting HealthKit access or starting AI inference.
 2. Start an empty workout from Training, add an exercise, record results and finish. Record a meal from Nutrition. Settings offers JSON export, restore, Privacy policy and Help & feedback.
-3. Open Trends → Reviews and reports → Reports and history. The first view shows rules or a matching saved report. Choose Generate on-device AI report to load bundled Qwen3-0.6B and generate locally, or cancel. Changing scope, refreshing and returning to the app do not start inference. Failures show the rule-based report.
-4. Sources distinguish rules from on-device AI. The model selects facts and allowed suggestions already calculated by code; it does not provide medical diagnoses. Reading does not apply suggestions. Starting a workout requires confirmation. Nutrition targets can update weekly only after the user chooses automatic adoption and adopts a baseline.
+3. Open reports in Today or Trends. Weekly reviews cover the last full Monday through Sunday in local time. Generate an on-device AI report manually or enable automatic weekly generation in Settings for the next time you open the app. With on-device AI enabled, the model can also match specific imported workout names. Note analysis is on by default and can be disabled separately. Known phrases such as travel or tired are matched locally. The model receives only topic labels. Turning this off stops note analysis and hides affected reports. Generation works offline and falls back to rules on cancellation or failure.
+4. Sources distinguish rules from on-device AI. The model selects facts and permitted suggestions and can compose constrained comments. It gives no medical diagnosis. Reading does not apply suggestions. Starting a workout requires confirmation. Nutrition targets can update weekly only after the user chooses automatic adoption and adopts a baseline.
 5. Turn off Allow on-device AI reports in Settings. Generation stops; manual recording and rules remain available. Report history can be deleted separately.
 6. View or withdraw notice acknowledgment in Settings. Withdrawal returns to the restricted view, which supports export, deletion and clearing Health imports. It does not delete all records, change the AI preference or revoke system Health permission.
 7. Connect Apple Health separately to open system authorization. Disconnect and delete removes imported caches and dependent reports while retaining manual records and original Apple Health data.

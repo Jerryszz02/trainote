@@ -40,8 +40,8 @@
     "zh-Hans": "允许本机 AI 报告"
   },
   "notice.aiHelp": {
-    "en": "Generation starts only when you choose it. Turning this off cancels generation and shows rule reports. Saved AI reports remain available only when you open history and can be deleted. This does not authorize cloud AI or Apple Health.",
-    "zh-Hans": "仅在主动生成时运行。关闭会取消生成并显示规则报告；保存的 AI 报告仍可主动打开历史查看或删除。此开关不授权云端 AI 或 Apple 健康。"
+    "en": "Turning this off stops the model and note analysis. Rule reports remain available. Automatic weekly reports and Health are separate settings.",
+    "zh-Hans": "关闭后停止本机模型和备注分析，仍可看基础报告。自动周报与 Apple 健康连接分别设置。"
   },
   "notice.deleteAll": {
     "en": "Delete all records on this device",
@@ -60,16 +60,16 @@
     "zh-Hans": "删除未完成，请重试。部分数据可能已移除。"
   },
   "notice.summary": {
-    "en": "Welcome to Trainote. Your records stay on your device. Apple Health is optional. On-device AI runs only when you choose to generate a report and does not send records to a model provider. Reports are everyday fitness information and may miss relevant details. Read the full policy and use instructions below before continuing.",
-    "zh-Hans": "欢迎使用 Trainote。记录保存在设备上，Apple 健康为可选连接。本机 AI 仅在主动生成报告时运行，不把记录发送给模型供应商。报告提供日常健身参考，可能遗漏重点。继续前请阅读下方完整政策与使用说明。"
+    "en": "Welcome to Trainote. Records stay on your device. Apple Health is optional. On-device AI does not send records to model providers. Review food estimates, reports and controls below.",
+    "zh-Hans": "欢迎使用 Trainote。记录保存在设备上。Apple 健康可选，本机 AI 不向模型供应商发送记录。请先阅读下方须知，了解食物估算、报告和独立开关。"
   },
   "notice.records.title": {
     "en": "Records and system backups",
     "zh-Hans": "记录与系统备份"
   },
   "notice.records.body": {
-    "en": "Workouts, meals, templates, nutrition goals, body information, weight and check-ins you enter are stored on your device. No account is required. Trainote has no advertising, tracking, third-party analytics or developer cloud-sync service and does not sell your records. Device migration and system backups depend on your iOS and Apple Account settings; the developer cannot access them.",
-    "zh-Hans": "你填写的训练、饮食、模板、营养目标、身体资料、体重和体感保存在设备上，无须账号。Trainote 没有广告、追踪、第三方分析或开发者云同步服务，不出售记录。设备迁移与系统备份取决于 iOS 和 Apple Account 设置，开发者无法访问这些备份。"
+    "en": "Workouts, meals, templates, nutrition goals, body information, weight and check-ins you enter are stored on your device. No account is required. Trainote has no advertising, tracking, third-party analytics or developer cloud-sync service and does not sell your records. Device migration and system backups depend on your iOS and Apple Account settings; the developer cannot access them. Food estimates are on by default and can be turned off in Settings. Name and portion lookups run locally. Estimates are editable. Entering only calories leaves macros blank. Logs, measurements, phase tags and notes stay on your device. Personal adjustments require confirmed adult everyday fitness eligibility. You can skip confirmation, set manual goals and view facts.",
+    "zh-Hans": "你填写的训练、饮食、模板、营养目标、身体资料、体重和体感保存在设备上，无须账号。Trainote 没有广告、追踪、第三方分析或开发者云同步服务，不出售记录。设备迁移与系统备份取决于 iOS 和 Apple Account 设置，开发者无法访问这些备份。 自动估算默认开启，可在设置关闭。食物名称和份量用于本机查表，估算可编辑。只填热量时，三项营养素留空。记录、测量、阶段标签和备注保存在设备上。个人建议限已确认适用的日常健身成年人。跳过确认仍可手动设目标和查看事实。"
   },
   "notice.health.title": {
     "en": "Optional Apple Health",
@@ -84,8 +84,8 @@
     "zh-Hans": "规则与本机 AI"
   },
   "notice.reports.body": {
-    "en": "Rules calculate facts and permitted suggestions locally. Only an explicit generation action loads the bundled model to select from those facts and suggestions. Records are not sent to an AI provider. Invalid output, cancellation or unavailable resources fall back to rules. AI can omit relevant details; check original records. Reading or generating a report never changes goals or starts a workout: adopting a suggestion and confirming a workout are separate actions. Settings has an independent AI switch. Turning it off cancels generation and shows rules; historical AI reports are read-only when opened and may be deleted. This notice does not authorize cloud AI. Any future third-party sharing requires a new explanation of data, purpose and recipient and applicable consent.",
-    "zh-Hans": "规则在本机计算事实及允许的建议。仅主动生成时加载内置模型，从这些事实和建议中选择，不向 AI 供应商发送记录。输出无效、取消或资源不可用时回退规则。AI 可能遗漏重点，请核对原始记录。阅读或生成报告不会修改目标或开始训练，采用建议与确认训练是独立动作。设置有独立 AI 开关；关闭会取消生成并显示规则，历史 AI 报告仅在主动打开时只读查看，可删除。本须知不授权云端 AI。未来如向第三方分享，须重新说明数据、用途、接收方并取得相应同意。"
+    "en": "Weekly reviews cover the last full Monday through Sunday in local time. Generate an on-device AI report manually or enable automatic weekly generation in Settings for the next time you open the app. With on-device AI enabled, the model can also match specific imported workout names. Note analysis is on by default and can be disabled separately. Known phrases such as travel or tired are matched locally. The model receives only topic labels. Turning this off stops note analysis and hides affected reports. Rules supply facts and permitted actions. The model selects highlights and composes bounded comments. Reports never change goals or start workouts. Cancel at any time. Failures fall back to rules. Check your original records. There is no cloud inference. Delete history in Settings.",
+    "zh-Hans": "基础周报按本地周一至周日回顾上个完整周。可手动生成本机 AI 报告，也可在设置中单独开启自动周报，下次打开时补生成。启用本机 AI 后，模型还可辅助匹配健康导入中的具体动作名称。备注分析默认开启，可单独关闭。仅在本机提取出差、疲惫等已知短语，模型只接收对应主题。关闭后停止使用备注，相关报告不再显示。规则提供事实和允许的建议，模型选择重点并组合受限点评。报告不会修改目标或开始训练。可取消生成，失败时显示规则结果。请核对原始记录。无云端推理，可在设置中单独删除报告历史。"
   },
   "notice.control.title": {
     "en": "Acknowledgment, withdrawal and deletion",
@@ -100,8 +100,8 @@
     "zh-Hans": "导出、恢复与外链"
   },
   "notice.backup.body": {
-    "en": "JSON v2 backup includes manual records, templates, goals and revision history; v1 and v2 restore adds missing IDs without overwriting existing records. It excludes Health imports, read progress, Health/cloud consent, notice acknowledgment, AI preference, credentials and derived reports. A new device requires acknowledgment again. You choose the export destination; iCloud Drive or other storage then handles that copy. Trainote does not automatically upload it. Keep backups private. Opening a resource or support link visits that service under its own policy. GitHub Issues feedback can be public; share only redacted reproduction information, never health records, full backups, passwords or credentials. Support: shen20060206@163.com or https://github.com/Jerryszz02/trainote/issues.",
-    "zh-Hans": "v2 JSON 备份包含手动记录、模板、目标及变更历史；恢复支持 v1/v2，仅添加缺少的 ID，不覆盖已有记录。备份不含健康导入、读取进度、健康/云端同意、须知确认、AI 偏好、凭据或派生报告，新设备须重新确认。导出位置由你选择，iCloud Drive 等服务随后处理该副本；Trainote 不自动上传，请私密保管。主动打开资源或支持链接会访问相应服务并适用对方政策。GitHub Issues 反馈可能公开，请只提供脱敏复现信息，不提交健康记录、完整备份、密码或凭据。支持邮箱：shen20060206@163.com；问题反馈：https://github.com/Jerryszz02/trainote/issues。"
+    "en": "JSON v3 backup includes manual records, templates, goals and revision history; v1, v2 and v3 restore adds missing IDs without overwriting existing records. It excludes Health imports, read progress, Health/cloud consent, notice acknowledgment, AI preference, credentials and derived reports. A new device requires acknowledgment again. You choose the export destination; iCloud Drive or other storage then handles that copy. Trainote does not automatically upload it. Keep backups private. Opening a resource or support link visits that service under its own policy. GitHub Issues feedback can be public; share only redacted reproduction information, never health records, full backups, passwords or credentials. Support: shen20060206@163.com or https://github.com/Jerryszz02/trainote/issues.",
+    "zh-Hans": "v3 JSON 备份包含手动记录、模板、目标及变更历史；恢复支持 v1/v2/v3，仅添加缺少的 ID，不覆盖已有记录。备份不含健康导入、读取进度、健康/云端同意、须知确认、AI 偏好、凭据或派生报告，新设备须重新确认。导出位置由你选择，iCloud Drive 等服务随后处理该副本；Trainote 不自动上传，请私密保管。主动打开资源或支持链接会访问相应服务并适用对方政策。GitHub Issues 反馈可能公开，请只提供脱敏复现信息，不提交健康记录、完整备份、密码或凭据。支持邮箱：shen20060206@163.com；问题反馈：https://github.com/Jerryszz02/trainote/issues。"
   },
   "notice.use.title": {
     "en": "Use and suitability",

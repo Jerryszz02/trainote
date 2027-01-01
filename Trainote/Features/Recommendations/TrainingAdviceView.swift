@@ -97,6 +97,7 @@ struct TrainingAdviceView: View {
             .foregroundStyle(.orange)
             .accessibilityIdentifier("advice.restrictedMuscles")
           }
+          if evaluation.candidates.isEmpty { Text(L10n.text("analysis.factsOnly")) }
           ForEach(evaluation.candidates) { candidate in
             candidateRow(candidate)
           }

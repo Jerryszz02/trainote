@@ -107,8 +107,10 @@ struct BodyMapRendererView: View {
         if let selected = input.selected {
           let region = input[selected]
           HStack {
-            Image(systemName: region.isLimited ? "exclamationmark.triangle.fill" : "checkmark.circle.fill").foregroundStyle(Color(region.color))
-            Text("\(selected.bodyMapTitle) · \(region.scoreText) · \(region.status)")
+            Image(systemName: region.isLimited ? "exclamationmark.triangle.fill"
+              : region.score == nil ? "questionmark.circle" : "circle.fill")
+              .foregroundStyle(Color(region.color))
+            Text(region.accessibilityText)
               .font(.subheadline)
           }
           .accessibilityElement(children: .combine)
@@ -155,7 +157,7 @@ struct BodyMapRendererView: View {
                 Color(uiColor: .label).opacity(0.8))
             }
             Spacer(minLength: 8)
-            Text(region.scoreText).monospacedDigit()
+            if region.score != nil { Text(region.scoreText).monospacedDigit() }
             if input.selected == region.muscle {
               Image(systemName: "checkmark").font(.system(size: 18, weight: .semibold))
             }

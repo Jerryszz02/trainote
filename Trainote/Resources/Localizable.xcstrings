@@ -1,6 +1,456 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "analysis.addMeasurement": {
+      "comment": "analysis.addMeasurement",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a measurement"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "补录测量"
+          }
+        }
+      }
+    },
+    "analysis.addPhase": {
+      "comment": "analysis.addPhase",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a phase"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加阶段"
+          }
+        }
+      }
+    },
+    "analysis.confirm": {
+      "comment": "analysis.confirm",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save these changes? Past nutrition targets stay unchanged."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存修改？过去的营养目标保持不变。"
+          }
+        }
+      }
+    },
+    "analysis.default": {
+      "comment": "analysis.default",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动选择"
+          }
+        }
+      }
+    },
+    "analysis.deleteSet": {
+      "comment": "analysis.deleteSet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this completed set?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除这组已完成的训练？"
+          }
+        }
+      }
+    },
+    "analysis.discard": {
+      "comment": "analysis.discard",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard unsaved changes?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放弃未保存的更改？"
+          }
+        }
+      }
+    },
+    "analysis.factsOnly": {
+      "comment": "analysis.factsOnly",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only your records are shown. Personal adjustments require eligibility for adult everyday fitness in your profile."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前仅展示记录。个性化调整需要在个人资料中确认适用于成年日常健身。"
+          }
+        }
+      }
+    },
+    "analysis.fat": {
+      "comment": "analysis.fat",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body fat (%)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "体脂率（%）"
+          }
+        }
+      }
+    },
+    "analysis.fatShare": {
+      "comment": "analysis.fatShare",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fat share of energy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "脂肪供能比例"
+          }
+        }
+      }
+    },
+    "analysis.linked": {
+      "comment": "analysis.linked",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Count matching workouts together"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合并统计相同训练"
+          }
+        }
+      }
+    },
+    "analysis.macros": {
+      "comment": "analysis.macros",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advanced nutrition preferences"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高级营养偏好"
+          }
+        }
+      }
+    },
+    "analysis.measurements": {
+      "comment": "analysis.measurements",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body measurements"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身体测量"
+          }
+        }
+      }
+    },
+    "analysis.noPreview": {
+      "comment": "analysis.noPreview",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No feasible preview for the current profile, weight and goal."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根据当前资料、体重和目标，暂时无法生成可行的分配预览。"
+          }
+        }
+      }
+    },
+    "analysis.pause": {
+      "comment": "analysis.pause",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause automatic adjustments"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂停自动调整"
+          }
+        }
+      }
+    },
+    "analysis.phases": {
+      "comment": "analysis.phases",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Special phases"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "特殊阶段"
+          }
+        }
+      }
+    },
+    "analysis.preview": {
+      "comment": "analysis.preview",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview at current energy · carbs %@ g, protein %@ g, fat %@ g"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按当前热量预览 · 碳水 %@ 克、蛋白质 %@ 克、脂肪 %@ 克"
+          }
+        }
+      }
+    },
+    "analysis.proteinFactor": {
+      "comment": "analysis.proteinFactor",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protein (g/kg)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蛋白质（克/公斤）"
+          }
+        }
+      }
+    },
+    "analysis.reset": {
+      "comment": "analysis.reset",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore defaults"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复默认"
+          }
+        }
+      }
+    },
+    "analysis.resume": {
+      "comment": "analysis.resume",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First day after this phase"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阶段结束后的第一天"
+          }
+        }
+      }
+    },
+    "analysis.settings": {
+      "comment": "analysis.settings",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measurements, phases and sources"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "围度、特殊阶段与来源"
+          }
+        }
+      }
+    },
+    "analysis.sources": {
+      "comment": "analysis.sources",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preferred health sources"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "健康来源优先级"
+          }
+        }
+      }
+    },
+    "analysis.start": {
+      "comment": "analysis.start",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First day"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始日期"
+          }
+        }
+      }
+    },
+    "analysis.undoMacros": {
+      "comment": "analysis.undoMacros",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo macro preference change"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撤销宏量营养偏好更改"
+          }
+        }
+      }
+    },
+    "analysis.waist": {
+      "comment": "analysis.waist",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waist (cm)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "腰围（厘米）"
+          }
+        }
+      }
+    },
+    "analysis.weeklyRate": {
+      "comment": "analysis.weeklyRate",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weekly weight change %@%%"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每周体重变化 %@%%"
+          }
+        }
+      }
+    },
     "backup.draftTitle": {
       "comment": "backup.draftTitle",
       "extractionState": "manual",
@@ -8191,6 +8641,528 @@
         }
       }
     },
+    "domain.region.abdominals": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rectus abdominis"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "腹直肌"
+          }
+        }
+      }
+    },
+    "domain.region.adductors": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hip adductors"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大腿内收肌群"
+          }
+        }
+      }
+    },
+    "domain.region.anteriorDeltoid": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Front deltoid"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三角肌前束"
+          }
+        }
+      }
+    },
+    "domain.region.biceps": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biceps"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "肱二头肌"
+          }
+        }
+      }
+    },
+    "domain.region.brachialis": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brachialis"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "肱肌"
+          }
+        }
+      }
+    },
+    "domain.region.forearmRotators": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forearm rotators"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前臂旋转肌群"
+          }
+        }
+      }
+    },
+    "domain.region.gastrocnemius": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gastrocnemius"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "腓肠肌"
+          }
+        }
+      }
+    },
+    "domain.region.gluteusMaximus": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gluteus maximus"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "臀大肌"
+          }
+        }
+      }
+    },
+    "domain.region.hamstrings": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hamstrings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "腘绳肌"
+          }
+        }
+      }
+    },
+    "domain.region.hipAbductors": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hip abductors"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "髋外展肌群"
+          }
+        }
+      }
+    },
+    "domain.region.hipFlexors": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hip flexors"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "髋屈肌群"
+          }
+        }
+      }
+    },
+    "domain.region.lateralDeltoid": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Side deltoid"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三角肌中束"
+          }
+        }
+      }
+    },
+    "domain.region.lats": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lats"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背阔肌"
+          }
+        }
+      }
+    },
+    "domain.region.lowerLeg": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other lower leg muscles"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小腿其他肌群"
+          }
+        }
+      }
+    },
+    "domain.region.neck": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neck"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "颈部"
+          }
+        }
+      }
+    },
+    "domain.region.obliques": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obliques"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "腹斜肌"
+          }
+        }
+      }
+    },
+    "domain.region.pectorals": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pectorals"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "胸大肌"
+          }
+        }
+      }
+    },
+    "domain.region.posteriorDeltoid": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rear deltoid"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三角肌后束"
+          }
+        }
+      }
+    },
+    "domain.region.quads": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quadriceps"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "股四头肌"
+          }
+        }
+      }
+    },
+    "domain.region.rotatorCuff": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotator cuff"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "肩袖"
+          }
+        }
+      }
+    },
+    "domain.region.serratus": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serratus anterior"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前锯肌"
+          }
+        }
+      }
+    },
+    "domain.region.soleus": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soleus"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "比目鱼肌"
+          }
+        }
+      }
+    },
+    "domain.region.spinalErectors": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spinal erectors"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "竖脊肌"
+          }
+        }
+      }
+    },
+    "domain.region.traps": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trapezius"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "斜方肌"
+          }
+        }
+      }
+    },
+    "domain.region.triceps": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Triceps"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "肱三头肌"
+          }
+        }
+      }
+    },
+    "domain.region.upperBack": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upper back"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上背部"
+          }
+        }
+      }
+    },
+    "domain.region.upperPectorals": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upper chest"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上胸"
+          }
+        }
+      }
+    },
+    "domain.region.wristExtensors": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forearm extensors"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前臂伸肌群"
+          }
+        }
+      }
+    },
+    "domain.region.wristFlexors": {
+      "comment": "Muscle region in the training readiness breakdown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forearm flexors"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前臂屈肌群"
+          }
+        }
+      }
+    },
     "domain.report.absent": {
       "comment": "domain.report.absent",
       "extractionState": "manual",
@@ -11353,6 +12325,78 @@
         }
       }
     },
+    "food.adjust": {
+      "comment": "food.adjust",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjust estimate"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调整估算结果"
+          }
+        }
+      }
+    },
+    "food.automatic": {
+      "comment": "food.automatic",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatically estimate nutrition"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动估算营养"
+          }
+        }
+      }
+    },
+    "food.incomplete": {
+      "comment": "food.incomplete",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter calories or all three macros if there is no match."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未匹配时，请填写热量或全部三项营养素。"
+          }
+        }
+      }
+    },
+    "food.unknownWithTarget": {
+      "comment": "food.unknownWithTarget",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not logged · Goal %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未记录 · 目标 %@"
+          }
+        }
+      }
+    },
     "health.aireportcard.ai.reports.9885c1": {
       "comment": "AIReportCard display text",
       "extractionState": "manual",
@@ -11756,13 +12800,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Muscle recovery index"
+            "value": "Muscle groups"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "肌群恢复指数"
+            "value": "肌群状态"
           }
         }
       }
@@ -11864,13 +12908,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unknown"
+            "value": "No data"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "未知"
+            "value": "暂无数据"
           }
         }
       }
@@ -11900,13 +12944,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Waiting for records"
+            "value": "No data"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "待建立记录"
+            "value": "暂无数据"
           }
         }
       }
@@ -12182,13 +13226,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prioritize recovery"
+            "value": "Low readiness"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "优先恢复"
+            "value": "准备度较低"
           }
         }
       }
@@ -12236,13 +13280,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Train moderately"
+            "value": "Moderate readiness"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "适度安排"
+            "value": "状态一般"
           }
         }
       }
@@ -12272,13 +13316,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unknown"
+            "value": "No data"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "未知"
+            "value": "暂无数据"
           }
         }
       }
@@ -12290,13 +13334,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Waiting for records"
+            "value": "No data"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "待建立记录"
+            "value": "暂无数据"
           }
         }
       }
@@ -12308,13 +13352,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · Waiting for records"
+            "value": "%@ · No data"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · 待建立记录"
+            "value": "%@ · 暂无数据"
           }
         }
       }
@@ -13172,13 +14216,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Backups v1 / v2"
+            "value": "Backups v1 / v2 / v3"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "备份 v1 / v2"
+            "value": "备份 v1 / v2 / v3"
           }
         }
       }
@@ -13208,13 +14252,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Calibration reads the last 90 days and requires at least 6 fitting pairs followed by 4 independent validation pairs. Comparisons require the same exercise, recording mode, set order, weight and recorded RIR, plus pre-workout check-ins. Data gaps exclude unsuitable comparisons."
+            "value": "Calibration uses 90 days of records. It needs at least 6 matching performances and 4 later checks. It compares the first working set with the preceding three at the same exercise, mode, set order, weight and recorded RIR. Check-ins are optional. Pain, limited movement and gaps in relevant training records exclude comparisons."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "校准读取最近 90 天，至少需要 6 对拟合记录和随后独立的 4 对验证记录。仅比较相同动作、记录方式、组顺序、重量和已填写 RIR 的表现；还需训练前体感回答，数据缺口会排除不合格的比较。"
+            "value": "校准使用最近 90 天记录，至少需要 6 条可比表现和随后 4 条验证记录。首个工作组与此前三次相同动作、记录方式、组序、重量和实填 RIR 的表现比较。体感可选。相关部位疼痛、活动受限或训练记录有缺口时排除该次比较。"
           }
         }
       }
@@ -13316,13 +14360,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exports use v2 JSON. Both v1 and v2 can be restored; unknown future versions are rejected. Older app versions may not read v2. Exports include manual health details, target history, workouts and food records. They exclude imported health cache, sync anchors, health or AI consent, device credentials and derived reports."
+            "value": "Exports use v3 JSON. Versions v1, v2 and v3 can be restored; unknown future versions are rejected. Older app versions may not read v3. Exports include manual health details, target history, workouts and food records. They exclude imported health cache, sync anchors, health or AI consent, device credentials and derived reports."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "当前导出 v2 JSON，可恢复 v1 和 v2，未来未知版本会被拒绝。旧版 App 不保证能读 v2。导出包括手动健康资料、目标历史、训练和饮食记录，不包括健康导入缓存、同步锚点、健康或 AI 同意、设备凭据和派生报告。"
+            "value": "当前导出 v3 JSON，可恢复 v1、v2 和 v3，未来未知版本会被拒绝。旧版 App 不保证能读 v3。导出包括手动健康资料、目标历史、训练和饮食记录，不包括健康导入缓存、同步锚点、健康或 AI 同意、设备凭据和派生报告。"
           }
         }
       }
@@ -13478,13 +14522,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only completed, mapped working sets are used; warm-up sets are excluded. Historical sets with an unknown type are treated as working sets. Missing RIR uses default effort and retains a missing-data flag. Primary muscles have weight 1, secondary muscles 0.5; the maximum weight is used for each muscle. These weights are not EMG proportions."
+            "value": "Only completed, mapped working sets count. Warm-ups are excluded. Older sets without a type count as working sets. A missing RIR uses the median of up to five recent similar sets for the same exercise, or 3 if unavailable. The estimate never changes your log. Each set counts once per muscle, with a weight of 1 for primary and 0.5 for secondary muscles."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "仅使用已完成、可映射的工作组；热身组不计入。历史组类型未知时暂按工作组，未填 RIR 使用默认努力程度，并保留缺失标记。主肌群权重 1、次肌群 0.5，同一肌群取最大权重；这些权重不是肌电比例。"
+            "value": "仅使用已完成、可映射的工作组。热身组不计入，历史组类型未知时暂按工作组计入。未填 RIR 时，参考同动作最近最多五个相似组的中位数，缺少参考时按 3 次估计。估计值不会写回记录。每组对同一肌群只计算一次，主肌群权重为 1，辅助肌群为 0.5。"
           }
         }
       }
@@ -13622,13 +14666,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The exercise catalog contains 1,324 entries: 38 have engineering text mappings, 1,175 await review and 111 are not applicable. Unreviewed exercises, unsupported recording modes and external strength activities without exercise-level records leave coverage gaps. Duration is not converted to working sets."
+            "value": "All 1,324 exercises list participating regions and activity types. Timed exercise, stretching and cardio are shown as activity. Workouts without set details can provide context, but duration is never converted into working sets."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "当前动作表共 1,324 项，其中 38 项完成工程文本映射、1,175 项待核查、111 项不适用。未核查动作、未支持的记录方式或没有逐动作记录的外部力量活动都会留下覆盖缺口；时长不会换算成工作组。"
+            "value": "1,324 个动作均标有参与部位和活动类型。计时、拉伸和有氧训练作为活动展示。缺少组数的训练仅供参考，不按时长推算工作组。"
           }
         }
       }
@@ -15332,13 +16376,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This week"
+            "value": "Last full week"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "本周"
+            "value": "上个完整周"
           }
         }
       }
@@ -16099,6 +17143,24 @@
         }
       }
     },
+    "health.recoveryview.discardCheckIn": {
+      "comment": "RecoveryCheckInView display text",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard changes to your check-in?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放弃这次体感修改？"
+          }
+        }
+      }
+    },
     "health.recoveryview.estimated.from.recorded.working.sets.rir.9fb233": {
       "comment": "RecoveryView display text",
       "extractionState": "manual",
@@ -16113,6 +17175,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "根据已记录工作组、RIR 和经过时间估计。"
+          }
+        }
+      }
+    },
+    "health.recoveryview.estimatedReadiness": {
+      "comment": "RecoveryView display text",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated training readiness"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预计训练准备度"
           }
         }
       }
@@ -16221,6 +17301,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "历史组类型未区分，暂按工作组计入。"
+          }
+        }
+      }
+    },
+    "health.recoveryview.historicalRIR": {
+      "comment": "RecoveryView display text",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missing RIR is estimated from similar sets when available, otherwise 3."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分组未填 RIR，参考以往相似组估计。没有相似记录时按 3 次估计。"
           }
         }
       }
@@ -16358,13 +17456,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mild soreness recorded. Adjust training based on this session's performance."
+            "value": "Mild soreness recorded today."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已记录轻微酸痛，结合本次表现安排训练。"
+            "value": "今天记录了轻微酸痛。"
           }
         }
       }
@@ -16441,6 +17539,24 @@
         }
       }
     },
+    "health.recoveryview.otherRegions": {
+      "comment": "RecoveryView display text",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other muscle regions"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他参与部位"
+          }
+        }
+      }
+    },
     "health.recoveryview.pain.and.limited.movement.are.independent.ce3fea": {
       "comment": "RecoveryView display text",
       "extractionState": "manual",
@@ -16473,6 +17589,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "已标记疼痛：相关训练暂不列入建议"
+          }
+        }
+      }
+    },
+    "health.recoveryview.participation": {
+      "comment": "RecoveryView display text",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activity in %@ workouts over 28 days did not include working-set data."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "近 28 天另有 %@ 次活动涉及该部位，未折算为力量组。"
           }
         }
       }
@@ -16556,13 +17690,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prioritize recovery"
+            "value": "Low readiness"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "优先恢复"
+            "value": "准备度较低"
           }
         }
       }
@@ -16675,6 +17809,24 @@
         }
       }
     },
+    "health.recoveryview.regions": {
+      "comment": "RecoveryView display text",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muscle regions"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "细分部位"
+          }
+        }
+      }
+    },
     "health.recoveryview.reset.calibration.1892ea": {
       "comment": "RecoveryView display text",
       "extractionState": "manual",
@@ -16772,13 +17924,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Significant soreness: reduce related training volume first."
+            "value": "Significant soreness recorded today."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "明显酸痛：优先减少相关训练量。"
+            "value": "今天记录了明显酸痛。"
           }
         }
       }
@@ -16808,13 +17960,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Some sets have no RIR; default effort is used."
+            "value": "Missing RIR is estimated at 3 when similar sets are unavailable."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "部分组未填 RIR，采用默认努力程度。"
+            "value": "部分组未填 RIR，缺少相似记录时按 3 次估计。"
           }
         }
       }
@@ -16844,13 +17996,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sustained changes with fatigue; reduce training today"
+            "value": "Sustained changes and reported fatigue"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "连续变化伴随疲惫，今天适当减量"
+            "value": "近期持续变化，体感疲惫"
           }
         }
       }
@@ -16916,13 +18068,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Train moderately"
+            "value": "Moderate readiness"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "适度安排"
+            "value": "状态一般"
           }
         }
       }
@@ -16952,13 +18104,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unreviewed exercises, unsupported recording modes or external strength training without exercise records prevent a complete readiness estimate."
+            "value": "Some activity could not be assigned to working sets. Scores only reflect recorded sets."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "存在待核查动作、未支持的记录方式或未逐动作记录的外部力量训练，暂不计算完整准备度。"
+            "value": "部分活动缺少可用的工作组记录，分数仅反映已有的工作组。"
           }
         }
       }
@@ -16988,13 +18140,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Waiting for records"
+            "value": "No data"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "待建立记录"
+            "value": "暂无数据"
           }
         }
       }
@@ -21974,13 +23126,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only this button runs the model. Your records stay on your device."
+            "value": "Reports run on device. In Settings you can enable automatic weekly reports or disable note analysis."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "仅点击生成时运行模型，记录留在你的设备上。"
+            "value": "报告在本机生成。可在设置中单独开启自动周报或关闭备注分析。"
           }
         }
       }
@@ -22136,13 +23288,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Generation starts only when you choose it. Turning this off cancels generation and shows rule reports. Saved AI reports remain available only when you open history and can be deleted. This does not authorize cloud AI or Apple Health."
+            "value": "Turning this off stops the model and note analysis. Rule reports remain available. Automatic weekly reports and Health are separate settings."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "仅在主动生成时运行。关闭会取消生成并显示规则报告；保存的 AI 报告仍可主动打开历史查看或删除。此开关不授权云端 AI 或 Apple 健康。"
+            "value": "关闭后停止本机模型和备注分析，仍可看基础报告。自动周报与 Apple 健康连接分别设置。"
           }
         }
       }
@@ -22172,13 +23324,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "JSON v2 backup includes manual records, templates, goals and revision history; v1 and v2 restore adds missing IDs without overwriting existing records. It excludes Health imports, read progress, Health/cloud consent, notice acknowledgment, AI preference, credentials and derived reports. A new device requires acknowledgment again. You choose the export destination; iCloud Drive or other storage then handles that copy. Trainote does not automatically upload it. Keep backups private. Opening a resource or support link visits that service under its own policy. GitHub Issues feedback can be public; share only redacted reproduction information, never health records, full backups, passwords or credentials. Support: shen20060206@163.com or https://github.com/Jerryszz02/trainote/issues."
+            "value": "JSON v3 backup includes manual records, templates, goals and revision history; v1, v2 and v3 restore adds missing IDs without overwriting existing records. It excludes Health imports, read progress, Health/cloud consent, notice acknowledgment, AI preference, credentials and derived reports. A new device requires acknowledgment again. You choose the export destination; iCloud Drive or other storage then handles that copy. Trainote does not automatically upload it. Keep backups private. Opening a resource or support link visits that service under its own policy. GitHub Issues feedback can be public; share only redacted reproduction information, never health records, full backups, passwords or credentials. Support: shen20060206@163.com or https://github.com/Jerryszz02/trainote/issues."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "v2 JSON 备份包含手动记录、模板、目标及变更历史；恢复支持 v1/v2，仅添加缺少的 ID，不覆盖已有记录。备份不含健康导入、读取进度、健康/云端同意、须知确认、AI 偏好、凭据或派生报告，新设备须重新确认。导出位置由你选择，iCloud Drive 等服务随后处理该副本；Trainote 不自动上传，请私密保管。主动打开资源或支持链接会访问相应服务并适用对方政策。GitHub Issues 反馈可能公开，请只提供脱敏复现信息，不提交健康记录、完整备份、密码或凭据。支持邮箱：shen20060206@163.com；问题反馈：https://github.com/Jerryszz02/trainote/issues。"
+            "value": "v3 JSON 备份包含手动记录、模板、目标及变更历史；恢复支持 v1/v2/v3，仅添加缺少的 ID，不覆盖已有记录。备份不含健康导入、读取进度、健康/云端同意、须知确认、AI 偏好、凭据或派生报告，新设备须重新确认。导出位置由你选择，iCloud Drive 等服务随后处理该副本；Trainote 不自动上传，请私密保管。主动打开资源或支持链接会访问相应服务并适用对方政策。GitHub Issues 反馈可能公开，请只提供脱敏复现信息，不提交健康记录、完整备份、密码或凭据。支持邮箱：shen20060206@163.com；问题反馈：https://github.com/Jerryszz02/trainote/issues。"
           }
         }
       }
@@ -22442,13 +23594,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Workouts, meals, templates, nutrition goals, body information, weight and check-ins you enter are stored on your device. No account is required. Trainote has no advertising, tracking, third-party analytics or developer cloud-sync service and does not sell your records. Device migration and system backups depend on your iOS and Apple Account settings; the developer cannot access them."
+            "value": "Workouts, meals, templates, nutrition goals, body information, weight and check-ins you enter are stored on your device. No account is required. Trainote has no advertising, tracking, third-party analytics or developer cloud-sync service and does not sell your records. Device migration and system backups depend on your iOS and Apple Account settings; the developer cannot access them. Food estimates are on by default and can be turned off in Settings. Name and portion lookups run locally. Estimates are editable. Entering only calories leaves macros blank. Logs, measurements, phase tags and notes stay on your device. Personal adjustments require confirmed adult everyday fitness eligibility. You can skip confirmation, set manual goals and view facts."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你填写的训练、饮食、模板、营养目标、身体资料、体重和体感保存在设备上，无须账号。Trainote 没有广告、追踪、第三方分析或开发者云同步服务，不出售记录。设备迁移与系统备份取决于 iOS 和 Apple Account 设置，开发者无法访问这些备份。"
+            "value": "你填写的训练、饮食、模板、营养目标、身体资料、体重和体感保存在设备上，无须账号。Trainote 没有广告、追踪、第三方分析或开发者云同步服务，不出售记录。设备迁移与系统备份取决于 iOS 和 Apple Account 设置，开发者无法访问这些备份。 自动估算默认开启，可在设置关闭。食物名称和份量用于本机查表，估算可编辑。只填热量时，三项营养素留空。记录、测量、阶段标签和备注保存在设备上。个人建议限已确认适用的日常健身成年人。跳过确认仍可手动设目标和查看事实。"
           }
         }
       }
@@ -22478,13 +23630,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rules calculate facts and permitted suggestions locally. Only an explicit generation action loads the bundled model to select from those facts and suggestions. Records are not sent to an AI provider. Invalid output, cancellation or unavailable resources fall back to rules. AI can omit relevant details; check original records. Reading or generating a report never changes goals or starts a workout: adopting a suggestion and confirming a workout are separate actions. Settings has an independent AI switch. Turning it off cancels generation and shows rules; historical AI reports are read-only when opened and may be deleted. This notice does not authorize cloud AI. Any future third-party sharing requires a new explanation of data, purpose and recipient and applicable consent."
+            "value": "Weekly reviews cover the last full Monday through Sunday in local time. Generate an on-device AI report manually or enable automatic weekly generation in Settings for the next time you open the app. With on-device AI enabled, the model can also match specific imported workout names. Note analysis is on by default and can be disabled separately. Known phrases such as travel or tired are matched locally. The model receives only topic labels. Turning this off stops note analysis and hides affected reports. Rules supply facts and permitted actions. The model selects highlights and composes bounded comments. Reports never change goals or start workouts. Cancel at any time. Failures fall back to rules. Check your original records. There is no cloud inference. Delete history in Settings."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "规则在本机计算事实及允许的建议。仅主动生成时加载内置模型，从这些事实和建议中选择，不向 AI 供应商发送记录。输出无效、取消或资源不可用时回退规则。AI 可能遗漏重点，请核对原始记录。阅读或生成报告不会修改目标或开始训练，采用建议与确认训练是独立动作。设置有独立 AI 开关；关闭会取消生成并显示规则，历史 AI 报告仅在主动打开时只读查看，可删除。本须知不授权云端 AI。未来如向第三方分享，须重新说明数据、用途、接收方并取得相应同意。"
+            "value": "基础周报按本地周一至周日回顾上个完整周。可手动生成本机 AI 报告，也可在设置中单独开启自动周报，下次打开时补生成。启用本机 AI 后，模型还可辅助匹配健康导入中的具体动作名称。备注分析默认开启，可单独关闭。仅在本机提取出差、疲惫等已知短语，模型只接收对应主题。关闭后停止使用备注，相关报告不再显示。规则提供事实和允许的建议，模型选择重点并组合受限点评。报告不会修改目标或开始训练。可取消生成，失败时显示规则结果。请核对原始记录。无云端推理，可在设置中单独删除报告历史。"
           }
         }
       }
@@ -22550,13 +23702,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Welcome to Trainote. Your records stay on your device. Apple Health is optional. On-device AI runs only when you choose to generate a report and does not send records to a model provider. Reports are everyday fitness information and may miss relevant details. Read the full policy and use instructions below before continuing."
+            "value": "Welcome to Trainote. Records stay on your device. Apple Health is optional. On-device AI does not send records to model providers. Review food estimates, reports and controls below."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "欢迎使用 Trainote。记录保存在设备上，Apple 健康为可选连接。本机 AI 仅在主动生成报告时运行，不把记录发送给模型供应商。报告提供日常健身参考，可能遗漏重点。继续前请阅读下方完整政策与使用说明。"
+            "value": "欢迎使用 Trainote。记录保存在设备上。Apple 健康可选，本机 AI 不向模型供应商发送记录。请先阅读下方须知，了解食物估算、报告和独立开关。"
           }
         }
       }
@@ -22701,6 +23853,186 @@
           "stringUnit": {
             "state": "translated",
             "value": "撤回会暂停记录、健康同步和分析，保留已有记录、健康设置及本机 AI 偏好。你仍可在受限页导出或删除数据。"
+          }
+        }
+      }
+    },
+    "phase.creatine": {
+      "comment": "phase.creatine",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starting creatine"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始补充肌酸"
+          }
+        }
+      }
+    },
+    "phase.illness": {
+      "comment": "phase.illness",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Illness"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生病"
+          }
+        }
+      }
+    },
+    "phase.period": {
+      "comment": "phase.period",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menstrual period"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "经期"
+          }
+        }
+      }
+    },
+    "phase.travel": {
+      "comment": "phase.travel",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Travel"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "旅行"
+          }
+        }
+      }
+    },
+    "photo.camera": {
+      "comment": "photo.camera",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photograph a meal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拍照记餐"
+          }
+        }
+      }
+    },
+    "photo.failed": {
+      "comment": "photo.failed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No meal was saved. Check camera access or try another photo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有记入餐食。请检查相机权限，或换一张照片重试。"
+          }
+        }
+      }
+    },
+    "photo.meal": {
+      "comment": "photo.meal",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photographed meal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拍照餐食"
+          }
+        }
+      }
+    },
+    "photo.pick": {
+      "comment": "photo.pick",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a meal photo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择餐食照片"
+          }
+        }
+      }
+    },
+    "photo.progress": {
+      "comment": "photo.progress",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analyzing on this device…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在本机分析…"
+          }
+        }
+      }
+    },
+    "photo.undo": {
+      "comment": "photo.undo",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo photo entry"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撤销拍照记录"
           }
         }
       }
@@ -23065,6 +24397,1032 @@
         }
       }
     },
+    "review.activeEnergy": {
+      "comment": "review.activeEnergy",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active energy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "活动能量"
+          }
+        }
+      }
+    },
+    "review.activityChange": {
+      "comment": "review.activityChange",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change on %@ matched days from the same source · %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同来源对应 %@ 天，日均变化 %@"
+          }
+        }
+      }
+    },
+    "review.autoWeek": {
+      "comment": "review.autoWeek",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generate weekly reports automatically on device"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动生成本机智能周报"
+          }
+        }
+      }
+    },
+    "review.baseline": {
+      "comment": "review.baseline",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prior four-week mean %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此前四周均值 %@"
+          }
+        }
+      }
+    },
+    "review.body": {
+      "comment": "review.body",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body measurements"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身体变化"
+          }
+        }
+      }
+    },
+    "review.bodyFat": {
+      "comment": "review.bodyFat",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body fat"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "体脂率"
+          }
+        }
+      }
+    },
+    "review.bodyFatDelta": {
+      "comment": "review.bodyFatDelta",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body fat change (percentage points)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "体脂率变化（百分点）"
+          }
+        }
+      }
+    },
+    "review.coach": {
+      "comment": "review.coach",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coach’s note"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "教练点评"
+          }
+        }
+      }
+    },
+    "review.coach.consistent": {
+      "comment": "review.coach.consistent",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your meal log covers the whole week."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这周每天都有饮食记录。"
+          }
+        }
+      }
+    },
+    "review.coach.focus": {
+      "comment": "review.coach.focus",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pain or movement limits stand out in this week’s log."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这周的记录里，疼痛或活动受限尤其值得留意。"
+          }
+        }
+      }
+    },
+    "review.coach.less": {
+      "comment": "review.coach.less",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You logged fewer training sessions than the week before."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这周记录的训练次数比前一周少。"
+          }
+        }
+      }
+    },
+    "review.coach.more": {
+      "comment": "review.coach.more",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You logged more training sessions than the week before."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这周记录的训练次数比前一周多。"
+          }
+        }
+      }
+    },
+    "review.coach.partial": {
+      "comment": "review.coach.partial",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your energy average covers only part of the week."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这次的日均热量只反映了部分日期。"
+          }
+        }
+      }
+    },
+    "review.coach.record": {
+      "comment": "review.coach.record",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A new personal record stands out in your training log."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这周的训练记录里，有一项值得留意的突破。"
+          }
+        }
+      }
+    },
+    "review.day": {
+      "comment": "review.day",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today’s briefing"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日简报"
+          }
+        }
+      }
+    },
+    "review.dayCount": {
+      "comment": "review.dayCount",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recorded days"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录天数"
+          }
+        }
+      }
+    },
+    "review.days": {
+      "comment": "review.days",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ days recorded"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录 %@ 天"
+          }
+        }
+      }
+    },
+    "review.delta": {
+      "comment": "review.delta",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change on matched days"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对应日变化"
+          }
+        }
+      }
+    },
+    "review.diet": {
+      "comment": "review.diet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily averages on recorded days"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有记录日的日均摄入"
+          }
+        }
+      }
+    },
+    "review.external": {
+      "comment": "review.external",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other workouts from Health"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "健康中另有的训练"
+          }
+        }
+      }
+    },
+    "review.goal": {
+      "comment": "review.goal",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily difference from the goals in effect · %@ kcal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与当日生效目标的日均差值 %@ kcal"
+          }
+        }
+      }
+    },
+    "review.goalLabel": {
+      "comment": "review.goalLabel",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily energy difference from target"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日均热量与目标的差值"
+          }
+        }
+      }
+    },
+    "review.limits": {
+      "comment": "review.limits",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pain or limited movement was reported."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录中有疼痛或活动受限。"
+          }
+        }
+      }
+    },
+    "review.mealNote": {
+      "comment": "review.mealNote",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meal note (optional)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "饮食备注（可选）"
+          }
+        }
+      }
+    },
+    "review.mean": {
+      "comment": "review.mean",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prior four-week mean"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此前四周均值"
+          }
+        }
+      }
+    },
+    "review.muscle": {
+      "comment": "review.muscle",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ readiness · %@/100"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@预计准备度 %@/100"
+          }
+        }
+      }
+    },
+    "review.next": {
+      "comment": "review.next",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggestions for this week"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本周建议"
+          }
+        }
+      }
+    },
+    "review.noData": {
+      "comment": "review.noData",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No data"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无数据"
+          }
+        }
+      }
+    },
+    "review.note.deload": {
+      "comment": "review.note.deload",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your notes describe a lighter training week."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你把这周记作了减量周。"
+          }
+        }
+      }
+    },
+    "review.note.lateMeal": {
+      "comment": "review.note.lateMeal",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your notes mention a late dinner."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你记下了晚餐时间偏晚。"
+          }
+        }
+      }
+    },
+    "review.note.rest": {
+      "comment": "review.note.rest",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You marked a rest day in your notes."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你在备注中标记了休息日。"
+          }
+        }
+      }
+    },
+    "review.note.tired": {
+      "comment": "review.note.tired",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You noted feeling tired."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你在备注里提到了疲惫。"
+          }
+        }
+      }
+    },
+    "review.note.travel": {
+      "comment": "review.note.travel",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Travel was mentioned in your notes."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你在备注里提到了出行。"
+          }
+        }
+      }
+    },
+    "review.notes": {
+      "comment": "review.notes",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analyze workout and meal notes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许分析训练和饮食备注"
+          }
+        }
+      }
+    },
+    "review.plan": {
+      "comment": "review.plan",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected plan · %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已选计划 · %@"
+          }
+        }
+      }
+    },
+    "review.previous": {
+      "comment": "review.previous",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous week %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前一周 %@"
+          }
+        }
+      }
+    },
+    "review.prior": {
+      "comment": "review.prior",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous week"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前一周"
+          }
+        }
+      }
+    },
+    "review.records": {
+      "comment": "review.records",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal records"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "个人纪录"
+          }
+        }
+      }
+    },
+    "review.recovery": {
+      "comment": "review.recovery",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Readiness at week end"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "周末准备度"
+          }
+        }
+      }
+    },
+    "review.savedComment": {
+      "comment": "review.savedComment",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved on-device coaching note"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保存的本机 AI 点评"
+          }
+        }
+      }
+    },
+    "review.since": {
+      "comment": "review.since",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days since your last workout · %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "距上次训练 %@ 天"
+          }
+        }
+      }
+    },
+    "review.sinceLabel": {
+      "comment": "review.sinceLabel",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days since last workout"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "距上次训练天数"
+          }
+        }
+      }
+    },
+    "review.status.limited": {
+      "comment": "review.status.limited",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overall readiness is limited"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全身准备度受限"
+          }
+        }
+      }
+    },
+    "review.status.low": {
+      "comment": "review.status.low",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overall readiness is low"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全身准备度偏低"
+          }
+        }
+      }
+    },
+    "review.status.moderate": {
+      "comment": "review.status.moderate",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overall readiness is moderate"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全身准备度一般"
+          }
+        }
+      }
+    },
+    "review.status.ready": {
+      "comment": "review.status.ready",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overall readiness looks good"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全身准备度较好"
+          }
+        }
+      }
+    },
+    "review.status.unknown": {
+      "comment": "review.status.unknown",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overall readiness · no data"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全身准备度暂无数据"
+          }
+        }
+      }
+    },
+    "review.steps": {
+      "comment": "review.steps",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steps"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "步数"
+          }
+        }
+      }
+    },
+    "review.todayCount": {
+      "comment": "review.todayCount",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workouts completed today · %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天已完成 %@ 次训练"
+          }
+        }
+      }
+    },
+    "review.training": {
+      "comment": "review.training",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logged workouts"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "训练次数"
+          }
+        }
+      }
+    },
+    "review.volume": {
+      "comment": "review.volume",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume (kg × reps)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "训练容量（千克 × 次）"
+          }
+        }
+      }
+    },
+    "review.waist": {
+      "comment": "review.waist",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waist"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "腰围"
+          }
+        }
+      }
+    },
+    "review.waistDelta": {
+      "comment": "review.waistDelta",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waist change"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "腰围变化"
+          }
+        }
+      }
+    },
+    "review.week": {
+      "comment": "review.week",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last full week"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上个完整周"
+          }
+        }
+      }
+    },
+    "review.weekLead": {
+      "comment": "review.weekLead",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Logged workouts %@, daily energy %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · 记录训练 %@ 次，日均热量 %@。"
+          }
+        }
+      }
+    },
+    "review.weightDelta": {
+      "comment": "review.weightDelta",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight change"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "体重变化"
+          }
+        }
+      }
+    },
+    "review.work": {
+      "comment": "review.work",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Training"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "训练"
+          }
+        }
+      }
+    },
     "routine.cardioTarget": {
       "comment": "routine cardioTarget",
       "extractionState": "manual",
@@ -23198,13 +25556,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exports v2 and restores v1 / v2; older app versions may not read v2. Includes manual health records, goal history, training and nutrition. Excludes imported health caches, permissions, device credentials and derived reports. Backups are saved only to the location you choose. Keep them safe."
+            "value": "Exports v3 and restores v1 / v2 / v3; older app versions may not read v3. Includes manual health records, goal history, training and nutrition. Excludes imported health caches, permissions, device credentials and derived reports. Backups are saved only to the location you choose. Keep them safe."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "导出 v2，支持恢复 v1 / v2；旧版 App 不保证能读 v2。包含手动健康资料、目标历史、训练和饮食；不包含健康导入缓存、授权、设备凭据或派生报告。备份只保存在你选择的位置，请妥善保管。"
+            "value": "导出 v3，支持恢复 v1 / v2 / v3；旧版 App 不保证能读 v3。包含手动健康资料、目标历史、训练和饮食；不包含健康导入缓存、授权、设备凭据或派生报告。备份只保存在你选择的位置，请妥善保管。"
           }
         }
       }
@@ -24429,6 +26787,114 @@
           "stringUnit": {
             "state": "translated",
             "value": "重量"
+          }
+        }
+      }
+    },
+    "source.activeEnergy": {
+      "comment": "source.activeEnergy",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active energy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "活动能量"
+          }
+        }
+      }
+    },
+    "source.heartRateVariabilitySDNN": {
+      "comment": "source.heartRateVariabilitySDNN",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heart rate variability"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "心率变异性"
+          }
+        }
+      }
+    },
+    "source.restingHeartRate": {
+      "comment": "source.restingHeartRate",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resting heart rate"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "静息心率"
+          }
+        }
+      }
+    },
+    "source.sleep": {
+      "comment": "source.sleep",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠"
+          }
+        }
+      }
+    },
+    "source.steps": {
+      "comment": "source.steps",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steps"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "步数"
+          }
+        }
+      }
+    },
+    "source.workout": {
+      "comment": "source.workout",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workouts"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "训练"
           }
         }
       }

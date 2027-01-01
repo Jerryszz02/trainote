@@ -774,5 +774,150 @@
   "workout.invalidDraftCardio": {
     "en": "Check this entry. Use 0–10,080 minutes, 0–10,000 km and 0–100,000 kcal.",
     "zh-Hans": "请检查有氧记录。时长范围为 0–10,080 分钟，距离为 0–10,000 公里，热量为 0–100,000 千卡。"
+  },
+  "domain.region.pectorals": {
+    "en": "Pectorals",
+    "zh-Hans": "胸大肌",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.upperPectorals": {
+    "en": "Upper chest",
+    "zh-Hans": "上胸",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.serratus": {
+    "en": "Serratus anterior",
+    "zh-Hans": "前锯肌",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.lats": {
+    "en": "Lats",
+    "zh-Hans": "背阔肌",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.upperBack": {
+    "en": "Upper back",
+    "zh-Hans": "上背部",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.traps": {
+    "en": "Trapezius",
+    "zh-Hans": "斜方肌",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.spinalErectors": {
+    "en": "Spinal erectors",
+    "zh-Hans": "竖脊肌",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.anteriorDeltoid": {
+    "en": "Front deltoid",
+    "zh-Hans": "三角肌前束",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.lateralDeltoid": {
+    "en": "Side deltoid",
+    "zh-Hans": "三角肌中束",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.posteriorDeltoid": {
+    "en": "Rear deltoid",
+    "zh-Hans": "三角肌后束",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.rotatorCuff": {
+    "en": "Rotator cuff",
+    "zh-Hans": "肩袖",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.biceps": {
+    "en": "Biceps",
+    "zh-Hans": "肱二头肌",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.brachialis": {
+    "en": "Brachialis",
+    "zh-Hans": "肱肌",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.triceps": {
+    "en": "Triceps",
+    "zh-Hans": "肱三头肌",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.wristFlexors": {
+    "en": "Forearm flexors",
+    "zh-Hans": "前臂屈肌群",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.wristExtensors": {
+    "en": "Forearm extensors",
+    "zh-Hans": "前臂伸肌群",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.forearmRotators": {
+    "en": "Forearm rotators",
+    "zh-Hans": "前臂旋转肌群",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.abdominals": {
+    "en": "Rectus abdominis",
+    "zh-Hans": "腹直肌",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.obliques": {
+    "en": "Obliques",
+    "zh-Hans": "腹斜肌",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.gluteusMaximus": {
+    "en": "Gluteus maximus",
+    "zh-Hans": "臀大肌",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.hipAbductors": {
+    "en": "Hip abductors",
+    "zh-Hans": "髋外展肌群",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.quads": {
+    "en": "Quadriceps",
+    "zh-Hans": "股四头肌",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.hamstrings": {
+    "en": "Hamstrings",
+    "zh-Hans": "腘绳肌",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.gastrocnemius": {
+    "en": "Gastrocnemius",
+    "zh-Hans": "腓肠肌",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.soleus": {
+    "en": "Soleus",
+    "zh-Hans": "比目鱼肌",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.hipFlexors": {
+    "en": "Hip flexors",
+    "zh-Hans": "髋屈肌群",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.adductors": {
+    "en": "Hip adductors",
+    "zh-Hans": "大腿内收肌群",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.neck": {
+    "en": "Neck",
+    "zh-Hans": "颈部",
+    "comment": "Muscle region in the training readiness breakdown."
+  },
+  "domain.region.lowerLeg": {
+    "en": "Other lower leg muscles",
+    "zh-Hans": "小腿其他肌群",
+    "comment": "Muscle region in the training readiness breakdown."
   }
 }

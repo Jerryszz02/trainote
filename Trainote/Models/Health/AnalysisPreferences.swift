@@ -14,6 +14,7 @@ final class AnalysisPreferences {
   var checkInPromptsEnabled: Bool
   var lastCheckInPromptDate: String?
   var weeklyReviewEnabled: Bool
+  var analysisOptionsData: Data?
 
   init(value: AnalysisPreferencesValue) throws {
     id = Self.singletonID
@@ -25,6 +26,7 @@ final class AnalysisPreferences {
     checkInPromptsEnabled = value.checkInPromptsEnabled
     lastCheckInPromptDate = value.lastCheckInPromptDate
     weeklyReviewEnabled = value.weeklyReviewEnabled
+    analysisOptionsData = try value.analysisOptions.map { try JSONEncoder().encode($0) }
   }
   func apply(_ value: AnalysisPreferencesValue) throws {
     let selections = try JSONEncoder().encode(value.weightSelections)
@@ -36,6 +38,7 @@ final class AnalysisPreferences {
     checkInPromptsEnabled = value.checkInPromptsEnabled
     lastCheckInPromptDate = value.lastCheckInPromptDate
     weeklyReviewEnabled = value.weeklyReviewEnabled
+    analysisOptionsData = try value.analysisOptions.map { try JSONEncoder().encode($0) }
   }
   func value() throws -> AnalysisPreferencesValue {
     guard let goalMode = GoalMode(rawValue: goalModeRaw) else { throw AnalysisFailure.invalidInput }
@@ -46,6 +49,7 @@ final class AnalysisPreferences {
       weightSelections: try JSONDecoder().decode(
         [WeightSelection].self, from: weightSelectionsData),
       checkInPromptsEnabled: checkInPromptsEnabled,
-      lastCheckInPromptDate: lastCheckInPromptDate, weeklyReviewEnabled: weeklyReviewEnabled)
+      lastCheckInPromptDate: lastCheckInPromptDate, weeklyReviewEnabled: weeklyReviewEnabled,
+      analysisOptions: try analysisOptionsData.map { try JSONDecoder().decode(AnalysisOptions.self, from: $0) })
   }
 }

@@ -16,8 +16,8 @@
     "zh-Hans": "好"
   },
   "localAI.report.explanation": {
-    "en": "Only this button runs the model. Your records stay on your device.",
-    "zh-Hans": "仅点击生成时运行模型，记录留在你的设备上。"
+    "en": "Reports run on device. In Settings you can enable automatic weekly reports or disable note analysis.",
+    "zh-Hans": "报告在本机生成。可在设置中单独开启自动周报或关闭备注分析。"
   },
   "localAI.report.disabled": {
     "en": "On-device AI is off. You can enable it in Settings; rule reports remain available.",

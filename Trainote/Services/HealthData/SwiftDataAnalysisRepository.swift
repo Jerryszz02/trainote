@@ -188,6 +188,7 @@ final class SwiftDataAnalysisRepository: AnalysisRepository {
       day -> DailyNutrition in
       let logs = (grouped[day] ?? []).sorted { $0.id.uuidString < $1.id.uuidString }
       let fingerprint = try AnalysisFingerprint.foodLogs(logs)
+      let coverage = NutrientSources.common(logs)
       return .init(
         localDate: day, timeZoneIdentifier: timeZone.identifier,
         totals: .init(
@@ -195,7 +196,8 @@ final class SwiftDataAnalysisRepository: AnalysisRepository {
           carbohydrates: logs.reduce(0) { $0 + $1.carbohydrates },
           protein: logs.reduce(0) { $0 + $1.protein }, fat: logs.reduce(0) { $0 + $1.fat }),
         logIDs: logs.map(\.id), logFingerprint: fingerprint,
-        isComplete: byDay[day]?.contains { $0.foodLogFingerprint == fingerprint } == true)
+        isComplete: coverage.has(.calories) && byDay[day]?.contains { $0.foodLogFingerprint == fingerprint } == true,
+        nutrientCoverage: coverage.raw)
     }
   }
 
@@ -292,18 +294,9 @@ final class SwiftDataAnalysisRepository: AnalysisRepository {
       weights: weights,
       health: HealthValueMerge.summary(
         health, timeZone: timeZone,
-        preferredSources: manual.preferences.preferredHealthSourceIDs, localWorkouts: workouts),
-      checkIns: manual.checkIns.filter {
-        $0.localDate
-          >= AnalysisFingerprint.localDate(
-            window.start, timeZone: TimeZone(identifier: $0.timeZoneIdentifier)!)
-          && $0.localDate
-            <= AnalysisFingerprint.localDate(
-              window.end, timeZone: TimeZone(identifier: $0.timeZoneIdentifier)!)
-      }.sorted {
-        $0.localDate == $1.localDate
-          ? $0.id.uuidString < $1.id.uuidString : $0.localDate < $1.localDate
-      },
+        preferredSources: manual.preferences.preferredHealthSourceIDs, localWorkouts: workouts,
+        options: manual.preferences.options),
+      checkIns: RecoveryFeedback.records(manual.checkIns, window: window, asOf: asOf),
       goalHistory: manual.goalRevisions.sorted {
         $0.effectiveAt == $1.effectiveAt
           ? $0.id.uuidString < $1.id.uuidString : $0.effectiveAt < $1.effectiveAt
@@ -355,6 +348,7 @@ enum AnalysisFingerprint {
       var carbohydrates: Double
       var protein: Double
       var fat: Double
+      var nutritionSources: Int?
     }
     return try digest(
       logs.sorted { $0.id.uuidString < $1.id.uuidString }.map {
@@ -363,7 +357,7 @@ enum AnalysisFingerprint {
           mealType: $0.mealTypeRaw, sourcePresetID: $0.sourcePresetID,
           sourceMealTemplateID: $0.sourceMealTemplateID,
           quantity: $0.quantity, calories: $0.calories, carbohydrates: $0.carbohydrates,
-          protein: $0.protein, fat: $0.fat)
+          protein: $0.protein, fat: $0.fat, nutritionSources: $0.nutritionSources)
       })
   }
 }

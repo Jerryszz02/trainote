@@ -71,7 +71,7 @@ struct TrendCalculator: TrendCalculating {
       sources: fitting.flatMap { $0.samples.map(\.source) }, quality: fitQuality)
     let nutrition = try validNutrition(input.nutrition, calendar: calendar)
     let complete = nutrition.filter { entry in
-      entry.isComplete && calendar.date(entry.localDate).map(dietWindow.contains) == true
+      entry.has(.calories) && entry.isComplete && calendar.date(entry.localDate).map(dietWindow.contains) == true
     }
     let dietDependencies: [SourceDependency] = complete.flatMap(\.logIDs).map {
       .init(kind: .manualRecord, id: $0.uuidString)
@@ -96,6 +96,7 @@ struct TrendCalculator: TrendCalculating {
         proposal: proposal, holdReason: hold, facts: facts, calculationVersion: rules.version)
     }
     if input.preferences.goalMode == .manual { return result(.manualMode) }
+    if input.preferences.options.paused(at: input.asOf) { return result(.paused) }
     if input.preferences.pausedUntil.map({ $0 > input.asOf }) == true { return result(.paused) }
     guard let profile = input.profile, profile.isActive,
       let height = profile.heightCentimeters, let sex = profile.formulaSex,
@@ -154,7 +155,9 @@ struct TrendCalculator: TrendCalculating {
     var reasonIDs = [weightFact.id, priorFact.id, targetFact.id]
     var calories = prior * rules.initialMultiplier(direction)
     var minimumEnergy = max(ree, prior * rules.minimumPriorFraction)
-    let protein = weight * rules.proteinPerKilogram(direction)
+    let options = input.preferences.options
+    guard options.valid else { return result(.safetyBoundary) }
+    let protein = weight * (options.proteinFactor ?? rules.proteinPerKilogram(direction))
     if let first = TrendHistory.baseline(in: input, version: rules.version) {
       guard let last = history.last, let current else { return result(.requiresReview) }
       if input.asOf < calendar.adding(days: rules.reviewDays, to: last.effectiveAt) {
@@ -222,7 +225,7 @@ struct TrendCalculator: TrendCalculating {
     }
     guard calories >= minimumEnergy,
       let targets = TrendNutrition.targets(
-        calories: calories, protein: protein, fatFraction: rules.fatFraction)
+        calories: calories, protein: protein, fatFraction: options.fatFraction ?? rules.fatFraction)
     else { return result(.safetyBoundary) }
     // Whole input fingerprints include asOf/read bookkeeping. Proposal identity instead hashes the
     // normalized trend evidence and the effective local day, so reopening never creates a new adjustment.

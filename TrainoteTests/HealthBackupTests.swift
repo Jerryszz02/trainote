@@ -63,7 +63,7 @@ final class HealthBackupTests: XCTestCase {
     context.insert(workout)
     let data = try BackupArchiveService.export(context: context)
     let decoded = try BackupArchiveService.decode(data)
-    XCTAssertEqual(decoded.schemaVersion, 2)
+    XCTAssertEqual(decoded.schemaVersion, 3)
     XCTAssertEqual(decoded.counts.manualHealthObjects, 7)
     let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
     XCTAssertEqual(
@@ -352,8 +352,9 @@ final class HealthBackupTests: XCTestCase {
       origin: .manual, createdAt: date.addingTimeInterval(10))
     let applied = try repo.applyGoalRevision(
       .init(revision: revision, expectedState: repo.goalRevisionState()))
-    let archive = try BackupArchiveService.decode(
+    var archive = try BackupArchiveService.decode(
       BackupArchiveService.export(context: ModelContext(source)))
+    archive.schemaVersion = 2
     let oldEncoder = JSONEncoder()
     oldEncoder.dateEncodingStrategy = .iso8601
     let legacyData = try oldEncoder.encode(archive)

@@ -49,6 +49,32 @@ struct TodayView: View {
       .map(TrendNutrition.displayed))
   }
 
+  private func preview(_ input: ReportInput, reports: HealthReportIntegration) -> some View {
+    let copy = ReviewCopy(input: input)
+    return NavigationLink {
+      HealthReportsView(integration: reports, type: input.reportType)
+    } label: {
+      VStack(alignment: .leading, spacing: 6) {
+        Label(L10n.text(copy.weekly ? "review.week" : "review.day"), systemImage: "doc.text")
+          .font(.headline)
+        Text(copy.lead)
+        if !copy.weekly && !copy.factsOnly {
+          if let plan = routines.first(where: { $0.id == reports.advice.selectedRoutineID }) {
+            Text(L10n.text("review.plan", plan.name))
+          }
+          if let first = LocalReportGenerator().make(input).recommendations.first {
+            Text(copy.action(first))
+          }
+        }
+      }
+      .font(.subheadline).multilineTextAlignment(.leading)
+      .frame(maxWidth: .infinity, alignment: .leading).padding()
+      .background(.background, in: RoundedRectangle(cornerRadius: 16))
+    }
+    .buttonStyle(.plain)
+    .accessibilityIdentifier(copy.weekly ? "today.lastWeek" : "today.brief")
+  }
+
   var body: some View {
     ScrollView {
       LazyVStack(alignment: .leading, spacing: 20) {
@@ -66,9 +92,19 @@ struct TodayView: View {
         .accessibilityIdentifier("today.nutritionSummary")
         nutrientGrid
         routineShortcuts
+        if let reports = reportIntegration {
+          if let input = reports.shortToday { preview(input, reports: reports) }
+          if let input = reports.lastWeek { preview(input, reports: reports) }
+        }
       }
       .padding()
     }
+    .task(id: currentDate) { reportIntegration?.updatePreviews(at: currentDate) }
+    .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in
+      currentDate = .now
+    }
+    .onChange(of: reportIntegration?.analyzeNotes) { _, _ in currentDate = .now }
+    .onChange(of: reportIntegration?.onDeviceAIEnabled) { _, _ in currentDate = .now }
     .background(Color(.systemGroupedBackground))
     .navigationTitle(L10n.text("core.today"))
     .navigationBarTitleDisplayMode(dynamicTypeSize.isAccessibilitySize ? .inline : .large)
@@ -93,7 +129,10 @@ struct TodayView: View {
     }
     .onReceive(
       NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)
-    ) { _ in currentDate = .now }
+    ) { _ in
+      currentDate = .now
+      Task { await reportIntegration?.prepareWeekIfNeeded() }
+    }
     .alert(
       L10n.text("core.could.not.save"), isPresented: Binding(get: { saveError != nil }, set: { if !$0 { saveError = nil } })
     ) {
@@ -262,11 +301,11 @@ private struct NutrientProgressCard: View {
           .foregroundStyle(.secondary)
       }
 
-      Text(consumed.rounded(), format: .number.precision(.fractionLength(0)).locale(L10n.locale))
+      Text(summary.coverage.has(nutrient) ? NutritionFormatting.number(consumed, fraction: 0) : "—")
         .font(.title2.bold())
         .monospacedDigit()
 
-      if target != nil {
+      if target != nil && summary.coverage.has(nutrient) {
         ProgressView(value: summary.progress(for: nutrient))
           .tint(remainingIsNegative ? .orange : .accentColor)
       }
@@ -280,7 +319,7 @@ private struct NutrientProgressCard: View {
         .font(.caption)
         .foregroundStyle(remaining >= 0 ? Color.secondary : Color.orange)
       } else {
-        Text(L10n.text("core.no.goal.set.yet"))
+        Text(summary.coverage.has(nutrient) ? L10n.text("core.no.goal.set.yet") : missingText)
           .font(.caption)
           .foregroundStyle(.secondary)
       }
@@ -296,7 +335,14 @@ private struct NutrientProgressCard: View {
     (summary.displayedRemaining(for: nutrient) ?? 0) < 0
   }
 
+  private var missingText: String {
+    guard let target else { return L10n.text("core.nutrition.not.recorded") }
+    let number = target.rounded().formatted(.number.precision(.fractionLength(0)).locale(L10n.locale))
+    return L10n.text("food.unknownWithTarget", number)
+  }
+
   private var accessibilityText: String {
+    guard summary.coverage.has(nutrient) else { return nutrient.title + " · " + missingText }
     if let target, let remaining = summary.displayedRemaining(for: nutrient) {
       return
         L10n.text("core.consumed.goal" , String(describing: nutrient.title), String(describing: consumed.rounded().formatted(.number.precision(.fractionLength(0)).locale(L10n.locale))), String(describing: nutrient.unit), String(describing: target.rounded().formatted(.number.precision(.fractionLength(0)).locale(L10n.locale))), String(describing: remaining >= 0 ? L10n.text("core.remaining.word") : L10n.text("core.over.word")), String(describing: abs(remaining).formatted(.number.precision(.fractionLength(0)).locale(L10n.locale))))

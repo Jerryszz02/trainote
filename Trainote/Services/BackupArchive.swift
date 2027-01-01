@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 
 /// Versioned, value-only backup format. SwiftData models deliberately never conform to Codable.
 struct BackupArchive: Codable {
-  static let schemaVersion = 2
+  static let schemaVersion = 3
   static let maxBytes = 20 * 1024 * 1024
   static let maxObjects = 100_000
 
@@ -127,6 +127,7 @@ struct FoodPresetDTO: Codable {
   var fatPerServing: Double
   var createdAt: Date
   var updatedAt: Date
+  var nutritionSources: Int? = nil
 }
 struct MealTemplateDTO: Codable {
   var id: UUID
@@ -146,6 +147,7 @@ struct MealTemplateItemDTO: Codable {
   var carbohydratesPerServing: Double
   var proteinPerServing: Double
   var fatPerServing: Double
+  var nutritionSources: Int? = nil
 }
 extension MealTemplateItemDTO {
   fileprivate var isValid: Bool {
@@ -168,6 +170,8 @@ struct FoodLogDTO: Codable {
   var fat: Double
   var sourcePresetID: UUID?
   var sourceMealTemplateID: UUID?
+  var notes: String? = nil
+  var nutritionSources: Int? = nil
 }
 struct NutritionGoalDTO: Codable {
   var id: UUID
@@ -539,9 +543,15 @@ enum BackupArchiveService {
         else { throw BackupArchiveError.invalid("训练计划动作无效。") }
       }
     }
+    func validSources(_ raw: Int?) -> Bool {
+      guard let raw else { return true }
+      return (0..<4096).contains(raw) && [0, 3, 6, 9].allSatisfy {
+        NutrientSources.Source(rawValue: (raw >> $0) & 7) != nil
+      }
+    }
     for p in a.foodPresets {
       try unique(p.id)
-      guard !p.name.trimmed.isEmpty, !p.servingDescription.trimmed.isEmpty, p.numbersValid,
+      guard validSources(p.nutritionSources), !p.name.trimmed.isEmpty, !p.servingDescription.trimmed.isEmpty, p.numbersValid,
         p.createdAt.isReasonable, p.updatedAt.isReasonable
       else { throw BackupArchiveError.invalid("食物字段无效。") }
     }
@@ -552,14 +562,14 @@ enum BackupArchiveService {
       }
       for i in t.items {
         try unique(i.id)
-        guard i.isValid, (0..<BackupArchive.maxObjects).contains(i.orderIndex) else {
+        guard validSources(i.nutritionSources), i.isValid, (0..<BackupArchive.maxObjects).contains(i.orderIndex) else {
           throw BackupArchiveError.invalid("固定餐项目无效。")
         }
       }
     }
     for f in a.foodLogs {
       try unique(f.id)
-      guard MealType(rawValue: f.mealTypeRaw) != nil, !f.name.trimmed.isEmpty,
+      guard validSources(f.nutritionSources), MealType(rawValue: f.mealTypeRaw) != nil, !f.name.trimmed.isEmpty,
         !f.servingDescription.trimmed.isEmpty, f.loggedAt.isReasonable,
         f.quantity.isFinite && f.quantity > 0,
         [f.calories, f.carbohydrates, f.protein, f.fat].allSatisfy({ $0.isValidNonnegativeNumber })
@@ -703,7 +713,7 @@ extension BackupArchiveService {
       id: x.id, name: x.name, servingDescription: x.servingDescription,
       caloriesPerServing: x.caloriesPerServing, carbohydratesPerServing: x.carbohydratesPerServing,
       proteinPerServing: x.proteinPerServing, fatPerServing: x.fatPerServing,
-      createdAt: x.createdAt, updatedAt: x.updatedAt)
+      createdAt: x.createdAt, updatedAt: x.updatedAt, nutritionSources: x.nutritionSources)
   }
   fileprivate static func mealTemplate(_ x: MealTemplate) -> MealTemplateDTO {
     MealTemplateDTO(
@@ -714,7 +724,8 @@ extension BackupArchiveService {
           servingDescriptionSnapshot: $0.servingDescriptionSnapshot, quantity: $0.quantity,
           caloriesPerServing: $0.caloriesPerServing,
           carbohydratesPerServing: $0.carbohydratesPerServing,
-          proteinPerServing: $0.proteinPerServing, fatPerServing: $0.fatPerServing)
+          proteinPerServing: $0.proteinPerServing, fatPerServing: $0.fatPerServing,
+          nutritionSources: $0.nutritionSources)
       })
   }
   fileprivate static func foodLog(_ x: FoodLogEntry) -> FoodLogDTO {
@@ -722,7 +733,8 @@ extension BackupArchiveService {
       id: x.id, loggedAt: x.loggedAt, mealTypeRaw: x.mealTypeRaw, name: x.name,
       servingDescription: x.servingDescription, quantity: x.quantity, calories: x.calories,
       carbohydrates: x.carbohydrates, protein: x.protein, fat: x.fat,
-      sourcePresetID: x.sourcePresetID, sourceMealTemplateID: x.sourceMealTemplateID)
+      sourcePresetID: x.sourcePresetID, sourceMealTemplateID: x.sourceMealTemplateID, notes: x.notes,
+      nutritionSources: x.nutritionSources)
   }
   fileprivate static func nutritionGoal(_ x: NutritionGoal) -> NutritionGoalDTO {
     NutritionGoalDTO(
@@ -783,7 +795,7 @@ extension BackupArchiveService {
       id: d.id, name: d.name, servingDescription: d.servingDescription,
       caloriesPerServing: d.caloriesPerServing, carbohydratesPerServing: d.carbohydratesPerServing,
       proteinPerServing: d.proteinPerServing, fatPerServing: d.fatPerServing,
-      createdAt: d.createdAt, updatedAt: d.updatedAt)
+      createdAt: d.createdAt, updatedAt: d.updatedAt, nutritionSources: d.nutritionSources)
   }
   fileprivate static func make(_ d: MealTemplateDTO) -> MealTemplate {
     let t = MealTemplate(
@@ -794,7 +806,8 @@ extension BackupArchiveService {
         servingDescriptionSnapshot: $0.servingDescriptionSnapshot, quantity: $0.quantity,
         caloriesPerServing: $0.caloriesPerServing,
         carbohydratesPerServing: $0.carbohydratesPerServing,
-        proteinPerServing: $0.proteinPerServing, fatPerServing: $0.fatPerServing)
+        proteinPerServing: $0.proteinPerServing, fatPerServing: $0.fatPerServing,
+          nutritionSources: $0.nutritionSources)
       i.template = t
       return i
     }
@@ -805,7 +818,8 @@ extension BackupArchiveService {
       id: d.id, loggedAt: d.loggedAt, mealType: MealType(rawValue: d.mealTypeRaw)!, name: d.name,
       servingDescription: d.servingDescription, quantity: d.quantity, calories: d.calories,
       carbohydrates: d.carbohydrates, protein: d.protein, fat: d.fat,
-      sourcePresetID: d.sourcePresetID, sourceMealTemplateID: d.sourceMealTemplateID)
+      sourcePresetID: d.sourcePresetID, sourceMealTemplateID: d.sourceMealTemplateID,
+      nutritionSources: d.nutritionSources, notes: d.notes)
   }
   fileprivate static func make(_ d: NutritionGoalDTO) -> NutritionGoal {
     NutritionGoal(

@@ -34,6 +34,7 @@ targets:
     settings:
       configs:
         Debug:
+          INFOPLIST_KEY_NSCameraUsageDescription: Use the camera to estimate a meal on this device. Trainote does not retain the photo.
           TRAINOTE_RULES_ONLY_BUILD: YES
         Release:
           TRAINOTE_RULES_ONLY_BUILD: NO

@@ -130,12 +130,61 @@ final class HealthDataService: HealthDataProviding {
     syncTask = task
     try await task.value
   }
+  // Keep assistance ephemeral. Never change the stored name, invent sets, or persist an AI label.
+  @ObservationIgnored private var matchingTask: Task<Void, Never>?
+  private var matchGeneration = UUID()
+  private var assisted: [String: String] = [:]
+  private var attempted = Set<String>()
+
+  func clearMovementMatches() {
+    matchGeneration = UUID()
+    matchingTask?.cancel()
+    matchingTask = nil
+    assisted.removeAll()
+    attempted.removeAll()
+  }
+
+  func matchMovements(using runtime: any OnDeviceModelRuntime) async {
+    guard matchingTask == nil, processingAllowed, let lease = try? healthLease() else { return }
+    let time = clock()
+    let snapshot = cache.snapshot(window: .init(start: time.addingTimeInterval(-90 * 86400), end: time), at: time)
+    guard snapshot.statuses.contains(where: { $0.type == .workout && $0.state == .samplesAvailable }) else { return }
+    let names = snapshot.samples.filter { $0.type == .workout }.sorted { $0.start > $1.start }.compactMap(\.exerciseName)
+    let current = matchGeneration
+    let task = Task { @MainActor [weak self] in
+      guard let self else { return }
+      var budget = 2
+      for name in names {
+        guard budget > 0, !Task.isCancelled, current == self.matchGeneration else { return }
+        guard self.attempted.insert(name).inserted, WorkoutLinker.match(name) == nil,
+              !MovementNameMatcher.candidates(for: name).isEmpty else { continue }
+        budget -= 1
+        let result = try? await MovementNameMatcher.resolve(name, runtime: runtime)
+        guard !Task.isCancelled, current == self.matchGeneration, self.processingAllowed,
+          (try? self.consent.validate(lease)) != nil else { return }
+        self.assisted[name] = result
+      }
+    }
+    matchingTask = task
+    await task.value
+    if current == matchGeneration { matchingTask = nil }
+  }
+
+  private func matchingSnapshot(_ snapshot: HealthDataSnapshot) -> HealthDataSnapshot {
+    guard !assisted.isEmpty else { return snapshot }
+    var result = snapshot
+    for i in result.samples.indices where result.samples[i].type == .workout {
+      if let name = result.samples[i].exerciseName, let id = assisted[name] { result.samples[i].exerciseName = id }
+    }
+    return result
+  }
+
   func localSnapshot(window: AnalysisWindow) throws -> HealthDataSnapshot {
     guard processingAllowed, consent.record(for: .healthData)?.isGranted == true else {
       return .disconnected(window: window, asOf: clock())
     }
     guard !cache.requiresReset else { throw AnalysisFailure.storageFailed }
-    return cache.snapshot(window: window, at: clock())
+    return matchingSnapshot(cache.snapshot(window: window, at: clock()))
   }
   func freshSnapshot(window: AnalysisWindow, timeZone: TimeZone) async throws -> HealthDataSnapshot
   {
@@ -146,7 +195,7 @@ final class HealthDataService: HealthDataProviding {
       return .disconnected(window: window, asOf: clock())
     }
     let lease = try healthLease()
-    let preferred = try preferences().preferredHealthSourceIDs
+    let preferred = try preferences()
     var samples: [HealthSample] = []
     var statuses: [HealthReadStatus] = []
     var activityFacts: [MetricFact] = []
@@ -158,7 +207,7 @@ final class HealthDataService: HealthDataProviding {
         if type == .steps || type == .activeEnergy {
           var facts = try await client.activityFacts(
             type: type, window: window, timeZone: timeZone,
-            preferredSources: preferred)
+            preferredSources: preferred.preferred(type))
           guard processingAllowed, epoch == requestEpoch else { throw AnalysisFailure.cancelled }
           try consent.validate(lease)
           for index in facts.indices {
@@ -183,10 +232,10 @@ final class HealthDataService: HealthDataProviding {
     }
     try consent.validate(lease)
     guard processingAllowed, epoch == requestEpoch else { throw AnalysisFailure.cancelled }
-    return .init(
+    return matchingSnapshot(.init(
       window: window, fetchedAt: clock(), isFresh: true,
       samples: samples.sorted { $0.id.uuidString < $1.id.uuidString },
-      statuses: statuses, activityFacts: activityFacts)
+      statuses: statuses, activityFacts: activityFacts))
   }
   func disconnectAndDelete() async throws {
     var failure: Error?
@@ -213,6 +262,7 @@ final class HealthDataService: HealthDataProviding {
     if !allowed { stop() }
   }
   private func stop() {
+    clearMovementMatches()
     epoch = UUID()
     client.stopObserving()
     syncTask?.cancel()

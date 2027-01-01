@@ -8,7 +8,6 @@ struct TodayRecoveryCard: View {
   let onOpenTemplates: () -> Void
   let onOpenRecovery: () -> Void
   let onOpenCheckIn: (CheckInValue, @escaping () -> Void) -> Void
-  @State private var showPrompt = false
   @State private var error: L10n.Message?
 
   var body: some View {
@@ -35,27 +34,12 @@ struct TodayRecoveryCard: View {
           .font(.caption).foregroundStyle(.secondary)
       }
       Divider()
-      if showPrompt {
-        Text(L10n.text("core.how.do.you.feel.today.add.a.ten.second.check.in.or.skip.it"))
-          .font(.subheadline).foregroundStyle(.secondary)
-          .accessibilityIdentifier("today.checkIn.prompt")
-      }
-      ViewThatFits(in: .horizontal) {
-        HStack {
-          checkInButton
-          Spacer()
-          skipButton
-        }
-        VStack(alignment: .leading, spacing: 8) {
-          checkInButton
-          skipButton
-        }
-      }
+      checkInButton
     }
     .padding().background(.background, in: RoundedRectangle(cornerRadius: 16))
     .onAppear { reload() }
     .onChange(of: scenePhase) { _, phase in
-      if phase == .active { showPrompt = (try? integration.offerCheckIn()) ?? false }
+      if phase == .active { reload() }
     }
     .onReceive(
       NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)
@@ -77,7 +61,6 @@ struct TodayRecoveryCard: View {
         onOpenCheckIn(draft) {
           integration.reloadToday()
           advice?.refresh()
-          showPrompt = false
         }
       } catch { self.error = L10n.Message(resolving: { L10n.text("core.could.not.read.your.existing.check.in.please.try.again.later") }) }
     }
@@ -85,20 +68,10 @@ struct TodayRecoveryCard: View {
     .accessibilityIdentifier("today.checkIn.open")
   }
 
-  @ViewBuilder
-  private var skipButton: some View {
-    if showPrompt {
-      Button(L10n.text("core.skip")) { showPrompt = false }
-        .font(.subheadline)
-        .accessibilityIdentifier("today.checkIn.skipPrompt")
-    }
-  }
-
   private func reload() {
     integration.reloadToday()
     advice?.loadRoutines()
     advice?.refresh()
-    showPrompt = (try? integration.offerCheckIn()) ?? false
   }
 
   private var recommendationText: String {

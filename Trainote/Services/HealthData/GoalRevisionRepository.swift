@@ -99,6 +99,13 @@ extension SwiftDataAnalysisRepository {
       let result = GoalRevisionApplicationResult(
         state: state, appliedRevisionID: revision.id,
         insertedBaselineRevisionID: baselineID, wasAlreadyApplied: false)
+      if let eligibility = request.initialEligibility {
+        guard revision.origin == .manual, records.current == nil, records.history.isEmpty,
+              try !context.fetch(FetchDescriptor<BodyProfile>()).contains(where: { $0.isActive })
+        else { throw GoalRevisionConflict.staleState }
+        context.insert(BodyProfile(value: .init(id: UUID(), isAdultGeneralFitness: eligibility,
+                                                updatedAt: revision.createdAt)))
+      }
       try context.save()
       return result
     } catch {

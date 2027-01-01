@@ -161,6 +161,10 @@ final class TrendCalculatorTests: XCTestCase {
     XCTAssertEqual(result.holdReason, .incompleteDiet)
     input = TrendTestData.input()
     input.nutrition[0].totals = .init(calories: 0, carbohydrates: 0, protein: 0, fat: 0)
+    input.nutrition[0].nutrientCoverage = 0
+    let missing = try calculator.calculate(input)
+    XCTAssertEqual(missing.facts.first { $0.metric == "diet.calibratedIntakeReference" }?.value, 2300)
+    input.nutrition[0].nutrientCoverage = NutrientSources(all: .manual).raw
     let zero = try calculator.calculate(input)
     XCTAssertEqual(
       try XCTUnwrap(zero.facts.first { $0.metric == "diet.calibratedIntakeReference" }?.value),
@@ -357,5 +361,26 @@ final class TrendCalculatorTests: XCTestCase {
     XCTAssertEqual(try XCTUnwrap(result.proposal).targets.calories, 2138)
     XCTAssertEqual(2638 * TrendRules().minimumPriorFraction, 2110.4, accuracy: 1e-8)
     XCTAssertGreaterThan(try XCTUnwrap(result.weeklyChangePercent), 0.15)
+  }
+}
+
+extension TrendCalculatorTests {
+  func testSpecialPhaseExpiresAndPersonalMacrosRemainFeasible() throws {
+    var input = TrendTestData.input(cold: true)
+    let initial = try XCTUnwrap(calculator.calculate(input).proposal)
+    let phase = AnalysisOptions.Period(phase: .travel, start: TrendTestData.date(-2),
+      end: TrendTestData.date(2), pause: true)
+    input.preferences.options.periods = [phase]
+    XCTAssertEqual(try calculator.calculate(input).holdReason, .paused)
+    XCTAssertFalse(input.preferences.options.paused(at: phase.end))
+    input.preferences.options.periods[0].pause = false
+    input.preferences.options.proteinFactor = 1.5
+    input.preferences.options.fatFraction = 0.3
+    let revised = try XCTUnwrap(calculator.calculate(input).proposal)
+    XCTAssertEqual(revised.targets.protein, 105, accuracy: 0.001)
+    XCTAssertEqual(initial.targets.calories, revised.targets.calories)
+    XCTAssertEqual(revised.targets.fat * 9, revised.targets.calories * 0.3, accuracy: 0.01)
+    input.preferences.options.fatFraction = 0.8
+    XCTAssertNil(try calculator.calculate(input).proposal)
   }
 }

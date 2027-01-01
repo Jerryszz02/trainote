@@ -13,6 +13,61 @@ struct RecoveryFeedback {
   var sleepFeeling: SleepFeeling?
   var facts: [MetricFact] = []
 
+  /// Keep the current time window, plus only the outstanding restrictions at its start.
+  /// Do not resurrect old soreness, overall feeling or unrelated answers in a new report.
+  static func records(_ checks: [CheckInValue], window: AnalysisWindow, asOf: Date)
+    -> [CheckInValue]
+  {
+    var current: [CheckInValue] = []
+    var prior: [CheckInValue] = []
+    for check in checks where check.updatedAt <= asOf {
+      guard let zone = TimeZone(identifier: check.timeZoneIdentifier) else { continue }
+      if check.localDate < AnalysisFingerprint.localDate(window.start, timeZone: zone) {
+        prior.append(check)
+      } else if check.localDate <= AnalysisFingerprint.localDate(window.end, timeZone: zone) {
+        current.append(check)
+      }
+    }
+    let earlier = prior.flatMap(\.muscleFeedback).filter { $0.recordedAt <= asOf }.sorted {
+      $0.recordedAt == $1.recordedAt
+        ? $0.id.uuidString < $1.id.uuidString : $0.recordedAt < $1.recordedAt
+    }
+    var painIDs: Set<UUID> = []
+    var limitedIDs: Set<UUID> = []
+    for muscle in MuscleID.allCases {
+      if let pain = earlier.last(where: { $0.muscleID == muscle && $0.hasPain != nil }),
+        pain.hasPain == true
+      {
+        painIDs.insert(pain.id)
+      }
+      if let limited = earlier.last(where: {
+        $0.muscleID == muscle && $0.hasMovementLimitation != nil
+      }),
+        limited.hasMovementLimitation == true
+      {
+        limitedIDs.insert(limited.id)
+      }
+    }
+    for var check in prior {
+      check.muscleFeedback = check.muscleFeedback.compactMap { response in
+        let pain = painIDs.contains(response.id)
+        let limited = limitedIDs.contains(response.id)
+        guard pain || limited else { return nil }
+        return .init(
+          id: response.id, muscleID: response.muscleID, hasPain: pain ? true : nil,
+          hasMovementLimitation: limited ? true : nil, recordedAt: response.recordedAt)
+      }
+      guard !check.muscleFeedback.isEmpty else { continue }
+      check.feeling = nil
+      check.sleepFeeling = nil
+      current.append(check)
+    }
+    return current.sorted {
+      $0.localDate == $1.localDate
+        ? $0.id.uuidString < $1.id.uuidString : $0.localDate < $1.localDate
+    }
+  }
+
   init(input: AnalysisInput) {
     let checks = input.checkIns.filter {
       $0.updatedAt <= input.asOf && $0.updatedAt.timeIntervalSince1970.isFinite

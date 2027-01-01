@@ -18,6 +18,23 @@
           }
         }
       }
+    },
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use the camera to estimate a meal on this device. Trainote does not retain the photo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用相机在本机估算餐食营养。Trainote 不保留照片。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

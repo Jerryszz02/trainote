@@ -20,7 +20,7 @@
     <main>
       <article id="zh" lang="zh-CN">
         <h1>Trainote 隐私政策</h1>
-        <p class="meta">更新于 2026 年 12 月 30 日</p>
+        <p class="meta">更新于 2027 年 1 月 1 日</p>
         <p>本政策适用于提供本机记录、规则报告和随包 AI 报告的 Trainote。</p>
         <p>Trainote 是一款训练与饮食记录应用。基本记录和备份不要求注册账号或连接 Apple 健康。当前版本没有广告、第三方分析或追踪功能，不将训练、饮食或健康记录发送给开发者的服务器或 AI 供应商，也不出售这些记录。</p>
         <h2>保存在设备上的记录</h2>
@@ -32,8 +32,8 @@
         <p>只有你主动连接后，Trainote 才请求读取你选择共享的体重、睡眠、静息心率、心率变异性（HRV SDNN）、步数、活动能量和训练数据，用于本机趋势与恢复分析。你可以只共享部分类型，或不连接。Trainote 不向 Apple 健康写入数据。</p>
         <p>导入样本与读取进度单独存储，并排除在系统备份和 Trainote 导出的备份之外。每次同步时会清理超过 90 天的导入样本；应用长期未同步时，旧缓存可能保留至下一次同步或你主动清除。同步依赖前台操作和系统通知，不保证持续实时。</p>
         <h2>报告与 AI</h2>
-        <p>报告页先展示本机规则报告或与当前记录匹配的有效缓存。只有你点击“生成本机 AI 报告”才运行随 App 提供的 Qwen3-0.6B 模型和 llama.cpp 引擎，不需要下载模型，不把记录发送给 DeepSeek、Qwen 或其他模型供应商。普通刷新、切换日期和进入前台不会自动运行模型。</p>
-        <p>模型仅从代码计算的事实和允许的候选建议中选择，最终文案由本机模板呈现；不读取完整健康样本、自由备注或对话，也不会自动修改目标或开始训练。输出经过校验，无效、取消或资源不足时显示规则报告。AI 可能遗漏重点，请核对原始记录。模型和提示随 App 更新，不在线静默更换。若未来向第三方发送个人数据，会先说明内容、用途和接收方并取得相应同意。</p>
+        <p>基础周报按本地周一至周日回顾上个完整周。可手动生成本机 AI 报告，也可在设置中单独开启自动周报，下次打开时补生成。启用本机 AI 后，模型还可辅助匹配健康导入中的具体动作名称。备注分析默认开启，可单独关闭。仅在本机提取出差、疲惫等已知短语，模型只接收对应主题。关闭后停止使用备注，相关报告不再显示。Qwen3-0.6B 和 llama.cpp 随包提供，不上传记录，无需下载模型。</p>
+        <p>自动估算默认开启，可在设置关闭。食物名称和份量用于本机查表，估算可编辑。只填热量时，三项营养素留空。记录、测量、阶段标签和备注保存在设备上。个人建议限已确认适用的日常健身成年人。跳过确认仍可手动设目标和查看事实。模型从规则事实和允许的建议中选择，并可组合一至两句受限点评。生成可取消。校验失败时回退规则。报告不会自动修改目标或开始训练。</p>
         <h2>断开、删除与报告历史</h2>
         <p>在 App 中选择“断开并删除健康导入数据”，会停止健康同步，清除导入缓存、读取进度及依赖这些数据的报告，保留手动记录，不改动 Apple 健康里的原始数据。</p>
         <p>在系统设置里撤销健康权限不等于立即清除 Trainote 已保存的缓存。如需清除，请同时使用 App 内的断开并删除功能。</p>
@@ -43,7 +43,7 @@
         <p>备份包含训练、饮食、模板、手动身体资料、体重、体感和目标历史等记录。它不包含 Apple 健康导入缓存、读取进度、健康或 AI 同意、首次须知确认、本机 AI 偏好、设备凭据及派生报告。恢复备份不会恢复健康授权。</p>
         <p>选择某条 Apple 健康体重作为当天代表值时，Trainote 在本机保存该样本的引用。断开并删除健康导入会清除这些引用，JSON 备份不包含它们。你设置的默认来源偏好可保留。</p>
         <p>你通过系统文件选择器决定保存位置；选择 iCloud Drive 或其他云盘时，文件由你选择的服务处理。Trainote 不会自动上传备份。备份可能含健康信息，请妥善保管，不要公开分享。</p>
-        <p>当前导出 v2 JSON，支持恢复 v1 和 v2。恢复添加缺少的记录并跳过相同 ID，不覆盖或删除现有记录。旧版本 App 不保证能够读取新格式。</p>
+        <p>当前导出 v3 JSON，支持恢复 v1、v2 和 v3。恢复添加缺少的记录并跳过相同 ID，不覆盖或删除现有记录。旧版本 App 不保证能够读取新格式。</p>
         <h2>外部网站与反馈</h2>
         <p>你主动打开支持或资源链接时，会访问相应外部网站；对方按其政策处理访问和你提交的信息。若通过 GitHub Issues 反馈，内容可能公开显示；也可主动发送邮件至 <a href="mailto:shen20060206@163.com">shen20060206@163.com</a>，其中的发件地址和内容由邮件服务与收件邮箱服务处理，用于处理你提出的问题。请只提供复现问题所需的脱敏信息，不要提交真实健康记录、完整备份、密码或其他凭据。</p>
         <h2>适用范围与联系</h2>
@@ -53,7 +53,7 @@
       </article>
       <article id="en" lang="en">
         <h1>Trainote Privacy Policy</h1>
-        <p class="meta">Updated December 30, 2026</p>
+        <p class="meta">Updated January 1, 2027</p>
         <p>This policy covers local recording, rule-based reports and on-device AI reports in Trainote.</p>
         <p>Trainote records workouts and meals. Basic recording and backup do not require an account or an Apple Health connection. The current version has no advertising, third-party analytics or tracking. It does not send workout, meal or health records to a developer-operated server or an AI provider, or sell those records.</p>
         <h2>Records on your device</h2>
@@ -65,8 +65,8 @@
         <p>Trainote requests read access only after you choose to connect. You can share selected types: weight, sleep, resting heart rate, heart rate variability (HRV SDNN), steps, active energy and workouts. These are used for on-device trend and recovery analysis. You can share only some types or decline the connection. Trainote does not write data to Apple Health.</p>
         <p>Imported samples and read progress are stored separately and excluded from system backups and Trainote's exported backups. Each sync removes imported samples older than 90 days. If the app does not sync for an extended period, older cached samples may remain until the next sync or until you clear them. Sync depends on foreground activity and system notifications and is not guaranteed to be continuously live.</p>
         <h2>Reports and AI</h2>
-        <p>Reports first show rules or a valid cache matching the current records. Only choosing Generate on-device AI report runs the Qwen3-0.6B model with llama.cpp bundled in the app. No model download is needed, and records are not sent to DeepSeek, Qwen or another model provider. Ordinary refresh, date changes and foregrounding do not start inference.</p>
-        <p>The model selects facts and allowed suggestions calculated by code; local templates produce the final wording. It does not read complete Health samples, free-text notes or conversations, or automatically change targets or start workouts. Output is validated. Cancellation, invalid output or insufficient resources falls back to rules. AI may miss relevant details; check the original records. Models and prompts update with the app, not silently online. Future transmission of personal data to a third party requires updated information about content, purposes and recipients and the relevant consent.</p>
+        <p>Weekly reviews cover the last full Monday through Sunday in local time. Generate an on-device AI report manually or enable automatic weekly generation in Settings for the next time you open the app. With on-device AI enabled, the model can also match specific imported workout names. Note analysis is on by default and can be disabled separately. Known phrases such as travel or tired are matched locally. The model receives only topic labels. Turning this off stops note analysis and hides affected reports. Qwen3-0.6B and llama.cpp are bundled. Records are never sent to model providers and no model download is needed.</p>
+        <p>Food estimates are on by default and can be turned off in Settings. Name and portion lookups run locally. Estimates are editable. Entering only calories leaves macros blank. Logs, measurements, phase tags and notes stay on your device. Personal adjustments require confirmed adult everyday fitness eligibility. You can skip confirmation, set manual goals and view facts. The model selects rule-based facts and allowed suggestions and may compose a short, constrained comment. You can cancel. Invalid results fall back to rules. Reports never change targets or start workouts.</p>
         <h2>Disconnecting, deletion and report history</h2>
         <p>The in-app option to disconnect and delete imported health data stops syncing and removes imported samples, read progress and reports that depend on them. It preserves manual records and does not change the original data in Apple Health.</p>
         <p>Revoking Health permission in system settings does not immediately erase Trainote's existing cache. Use the in-app disconnect-and-delete option to clear it.</p>
@@ -76,7 +76,7 @@
         <p>Backups include workouts, meals, templates, manually entered body information, weight, check-ins and target history. They exclude imported Apple Health data, read progress, Health or AI consent, first-use acknowledgment, the on-device AI preference, device credentials and derived reports. Restoring a backup does not restore Health authorization.</p>
         <p>If you select a specific Apple Health weight for a day, Trainote keeps a reference to that sample locally. Disconnecting and deleting Health imports clears these references. JSON backups exclude them. Your default source preference can be retained.</p>
         <p>You choose a destination using the system file picker. If you choose iCloud Drive or another cloud-storage service, that service handles the file. Trainote does not automatically upload backups. Backup files may contain health information; keep them private and secure.</p>
-        <p>The app currently exports v2 JSON and can restore v1 or v2. Restore adds missing records and skips matching IDs without overwriting or deleting existing records. An older app version may not read a newer format.</p>
+        <p>The app currently exports v3 JSON and can restore v1, v2 or v3. Restore adds missing records and skips matching IDs without overwriting or deleting existing records. An older app version may not read a newer format.</p>
         <h2>External websites and feedback</h2>
         <p>When you choose to open a support or resource link, you visit an external website. That service handles visits and information you submit under its own policies. Feedback posted to GitHub Issues may be public. You may instead email <a href="mailto:shen20060206@163.com">shen20060206@163.com</a>; the sender address and content are processed by the email services and receiving mailbox service to address your request. Share only redacted information needed to reproduce a problem, never personal health records, a complete backup, passwords or other credentials.</p>
         <h2>Scope and contact</h2>

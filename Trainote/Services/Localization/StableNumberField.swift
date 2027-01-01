@@ -42,3 +42,35 @@ extension View {
     #endif
   }
 }
+
+/// Keep invalid paste visible and block committing an older value behind the user's text.
+struct ValidatedDecimalField: View {
+  @Binding var value: Double
+  @Binding var invalid: Set<String>
+  let identifier: String
+  let precision: Int
+  @State private var locale = L10n.locale
+  @State private var raw: String?
+  @FocusState private var focused: Bool
+
+  var body: some View {
+    TextField("0", text: Binding(get: {
+      raw ?? value.formatted(.number.grouping(.never).precision(.fractionLength(0...precision)).locale(locale))
+    }, set: { text in
+      raw = text
+      guard let parsed = DecimalInput.parse(text, locale: locale), parsed.isValidNonnegativeNumber else {
+        invalid.insert(identifier)
+        return
+      }
+      invalid.remove(identifier)
+      value = parsed
+    }))
+    .focused($focused)
+    .onChange(of: focused) { _, active in
+      if !active && !invalid.contains(identifier) { raw = nil }
+    }
+    .foregroundStyle(invalid.contains(identifier) ? Color.red : .primary)
+    .keyboardType(.decimalPad)
+    .accessibilityIdentifier(identifier)
+  }
+}

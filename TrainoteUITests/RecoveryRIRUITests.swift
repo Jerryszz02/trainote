@@ -79,7 +79,7 @@ final class RecoveryRIRUITests: XCTestCase {
 
   func testAdviceShowsTiredReasonSeparatePainRestrictionAndOpensCheckIn() {
     let app = XCUIApplication()
-    app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN", "-appearance.language", "zh-Hans", "-ui-testing"]
+    app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN", "-appearance.language", "zh-Hans", "-ui-testing", "-ui-testing-eligible"]
     app.launch()
     app.buttons["today.library"].tap()
     app.buttons["训练模板"].tap()

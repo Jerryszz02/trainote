@@ -223,6 +223,7 @@ struct TrainingRecommendationRules: RecommendationProviding {
       muscles: [MuscleID] = [], reasons: [String] = [], parameters: [AllowedParameter] = [],
       exclusions: [String] = [], primaryReason: TrainingAdviceReason
     ) {
+      guard input.allowsPersonalAdvice else { return }
       let actionID =
         "\(TrainingRecommendationPolicy.version).\(action.rawValue)."
         + RecommendationIdentity.digest(

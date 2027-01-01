@@ -37,7 +37,10 @@ struct BodyMapRegion: Equatable, Identifiable {
 
   var displayedScore: Int? { score.map { Int(($0 / 5).rounded()) * 5 } }
   var scoreText: String { displayedScore.map { L10n.text("health.bodymaprenderinput.points.af77b9", $0) } ?? L10n.text("health.bodymaprenderinput.unknown.d9c32a") }
-  var accessibilityText: String { [muscle.bodyMapTitle, scoreText, status].joined(separator: L10n.language == .english ? ", " : "，") }
+  var accessibilityText: String {
+    let parts = score == nil ? [muscle.bodyMapTitle, status] : [muscle.bodyMapTitle, scoreText, status]
+    return parts.joined(separator: L10n.language == .english ? ", " : "，")
+  }
   var compactStatus: String {
     isLimited ? status.replacingOccurrences(of: L10n.text("health.bodymaprenderinput.waiting.for.records.dda84c"), with: L10n.text("health.bodymaprenderinput.unknown.d9c32a")) : status
   }

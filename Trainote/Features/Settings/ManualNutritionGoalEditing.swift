@@ -6,6 +6,7 @@ import Observation
 @Observable
 final class ManualNutritionGoalEditing {
   private(set) var expectedState: GoalRevisionState?
+  var initialEligibility: Bool?
   var targets = NutritionTargets(calories: 2_000, carbohydrates: 250, protein: 150, fat: 65)
 
   func load(from repository: any AnalysisRepository) throws {
@@ -21,7 +22,8 @@ final class ManualNutritionGoalEditing {
       id: UUID(), effectiveAt: date, targets: targets, origin: .manual, createdAt: date)
     do {
       let result = try repository.applyGoalRevision(
-        .init(revision: revision, expectedState: expectedState))
+        .init(revision: revision, expectedState: expectedState, initialEligibility: initialEligibility))
+      initialEligibility = nil
       self.expectedState = result.state
     } catch GoalRevisionConflict.staleState {
       // Keep the draft, but require an explicit reload before another save.

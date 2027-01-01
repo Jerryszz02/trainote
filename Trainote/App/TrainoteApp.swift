@@ -52,6 +52,11 @@ struct TrainoteApp: App {
       #endif
       let container = try PersistenceController.makeContainer(inMemory: inMemory)
       #if DEBUG
+        if inMemory && ProcessInfo.processInfo.arguments.contains("-ui-testing-eligible") {
+          container.mainContext.insert(BodyProfile(value: .init(id: UUID(), ageYears: 30,
+            isAdultGeneralFitness: true, updatedAt: .now)))
+          try container.mainContext.save()
+        }
         if inMemory && StorePreviewData.enabled { try StorePreviewData.seed(container) }
         if inMemory && ProcessInfo.processInfo.arguments.contains("-ui-testing-legacy-goal") {
           // An upgraded 1.0 goal has no revision history until the user adopts or edits it.
@@ -190,11 +195,14 @@ struct TrainoteApp: App {
     defer { resumeInProgress = false }
     await foundation.resume()
     guard firstUseNotice.accepted, !Task.isCancelled else { return }
+    await reports.matchExternalMovements()
+    guard firstUseNotice.accepted, !Task.isCancelled else { return }
     recovery.reloadToday()
     trend.refreshAfterHealthSync()
     advice.loadRoutines()
     advice.refresh()
     await reports.refreshLocalAfterHealthSync()
+    await reports.prepareWeekIfNeeded()
   }
 
 }

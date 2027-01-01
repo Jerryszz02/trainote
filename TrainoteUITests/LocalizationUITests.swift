@@ -213,7 +213,13 @@ final class LocalizationUITests: XCTestCase {
     amount.typeText("5")
     XCTAssertEqual(amount.value as? String, "2" + decimal + "5")
     dismissKeyboard()
-    XCTAssertTrue(app.buttons["nutrition.entry.save"].exists)
+    let save = app.buttons["nutrition.entry.save"]
+    XCTAssertFalse(save.isEnabled, "A custom name without energy cannot be saved")
+    let energy = app.textFields["nutrition.entry.perUnit.calories"]
+    reveal(energy)
+    replace(energy, with: "260")
+    dismissKeyboard()
+    XCTAssertTrue(save.isEnabled)
     capture("Nutrition draft retained after hot language switch")
     app.buttons["nutrition.entry.save"].tap()
     XCTAssertTrue(app.navigationBars["Nutrition"].waitForExistence(timeout: 5))

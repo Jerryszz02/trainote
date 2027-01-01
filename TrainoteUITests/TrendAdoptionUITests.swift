@@ -145,6 +145,7 @@ final class TrendAdoptionUITests: XCTestCase {
     app.tabBars.buttons["饮食"].tap()
     app.buttons["nutrition.add"].tap()
     UITestTextInput.replace(app.textFields["nutrition.entry.name"], with: "回归测试食物", in: app)
+    UITestTextInput.replace(app.textFields["nutrition.entry.perUnit.calories"], with: "650", in: app)
     app.buttons["nutrition.entry.save"].tap()
     let reconfirm = app.buttons["nutrition.confirmDiet"]
     reveal(reconfirm)

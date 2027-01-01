@@ -17,6 +17,7 @@ struct SettingsView: View {
   @Environment(HealthFoundation.self) private var foundation
   @Environment(FirstUseNoticeStore.self) private var firstUseNotice
   @State private var exportDocument: BackupDocument?
+  @AppStorage(FoodLookup.preference) private var automaticFood = true
   @State private var showExporter = false
   @State private var showImporter = false
   @State private var importMessage: L10n.Message?
@@ -50,6 +51,14 @@ struct SettingsView: View {
           .accessibilityIdentifier("settings.language")
         }
 
+        Section(L10n.text("settings.nutrition")) {
+          Toggle(L10n.text("food.automatic"), isOn: $automaticFood)
+            .accessibilityIdentifier("settings.automaticFood")
+          NavigationLink(L10n.text("settings.dailyGoals")) {
+            NutritionGoalEditor()
+          }
+        }
+
         Section(L10n.text("notice.title")) {
           NavigationLink(L10n.text("notice.view")) { FirstUseNoticeView(readOnly: true) }
             .accessibilityIdentifier("settings.notice")
@@ -64,17 +73,19 @@ struct SettingsView: View {
           ))
           .accessibilityIdentifier("settings.localAI")
           Text(L10n.text("notice.aiHelp")).font(.footnote).foregroundStyle(.secondary)
+          if let reports = healthAccess.reports as? HealthReportIntegration {
+            Toggle(L10n.text("review.notes"), isOn: Binding(
+              get: { reports.analyzeNotes }, set: reports.setNotes))
+              .disabled(!firstUseNotice.localAIEnabled).accessibilityIdentifier("settings.notes")
+            Toggle(L10n.text("review.autoWeek"), isOn: Binding(
+              get: { reports.automaticWeek }, set: reports.setAutomaticWeek))
+              .disabled(!firstUseNotice.localAIEnabled).accessibilityIdentifier("settings.autoWeek")
+          }
           if firstUseNotice.storageFailed {
             Text(L10n.text("notice.saveError")).font(.footnote).foregroundStyle(.secondary)
           }
           Button(L10n.text("notice.withdraw"), role: .destructive) { showNoticeWithdrawal = true }
             .accessibilityIdentifier("settings.withdrawNotice")
-        }
-
-        Section(L10n.text("settings.nutrition")) {
-          NavigationLink(L10n.text("settings.dailyGoals")) {
-            NutritionGoalEditor()
-          }
         }
 
         Section(L10n.text("settings.units")) {
@@ -250,14 +261,24 @@ struct SettingsView: View {
 
 struct NutritionGoalEditor: View {
   @Environment(HealthFoundation.self) private var foundation
+  @Environment(\.dismiss) private var dismiss
+  @State private var initialTargets: NutritionTargets?
+  @State private var invalidFields = Set<String>()
+  @State private var discard = false
   @State private var editing = ManualNutritionGoalEditing()
+
+  private var hasChanges: Bool {
+    !invalidFields.isEmpty || editing.initialEligibility != nil ||
+      (initialTargets != nil && initialTargets != editing.targets)
+  }
   @State private var loadedExistingGoal = false
   @State private var saved = false
   @State private var saveError: L10n.Message?
+  @State private var askEligibility = false
   @State private var staleTarget = false
 
   private var isValid: Bool {
-    editing.targets.calories.isValidNonnegativeNumber && editing.targets.calories > 0
+    invalidFields.isEmpty && editing.targets.calories.isValidNonnegativeNumber && editing.targets.calories > 0
       && editing.targets.carbohydrates.isValidNonnegativeNumber
       && editing.targets.protein.isValidNonnegativeNumber
       && editing.targets.fat.isValidNonnegativeNumber
@@ -265,6 +286,18 @@ struct NutritionGoalEditor: View {
 
   var body: some View {
     Form {
+      if askEligibility {
+        Section {
+          Picker(L10n.text("health.trendentryforms.eligibility.for.general.suggestions.99a3db"),
+                 selection: $editing.initialEligibility) {
+            Text(L10n.text("health.trendentryforms.not.confirmed.yet.0cb1a6")).tag(Optional<Bool>.none)
+            Text(L10n.text("health.trendentryforms.adult.everyday.fitness.with.no.special.705c61")).tag(Optional(true))
+            Text(L10n.text("health.trendentryforms.special.needs.or.unsure.d580ef")).tag(Optional(false))
+          }
+          .accessibilityIdentifier("goal.eligibility")
+          Text(L10n.text("analysis.factsOnly")).font(.footnote)
+        }
+      }
       Section(L10n.text("settings.dailyTargets")) {
         nutrientField(L10n.text("settings.calories"), value: $editing.targets.calories, unit: "kcal", identifier: "goal.卡路里")
         nutrientField(L10n.text("settings.carbs"), value: $editing.targets.carbohydrates, unit: "g", identifier: "goal.碳水")
@@ -274,6 +307,19 @@ struct NutritionGoalEditor: View {
 
     }
     .navigationTitle(L10n.text("settings.goals"))
+    .navigationBarBackButtonHidden(hasChanges)
+    .interactiveDismissDisabled(hasChanges)
+    .toolbar {
+      if hasChanges {
+        ToolbarItem(placement: .cancellationAction) {
+          Button(L10n.text("core.cancel")) { discard = true }
+        }
+      }
+    }
+    .alert(L10n.text("analysis.discard"), isPresented: $discard) {
+      Button(L10n.text("recording.discard.draft"), role: .destructive) { dismiss() }
+      Button(L10n.text("core.keep.editing"), role: .cancel) {}
+    }
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
       ToolbarItem(placement: .confirmationAction) {
@@ -309,7 +355,7 @@ struct NutritionGoalEditor: View {
   private func nutrientField(_ title: String, value: Binding<Double>, unit: String, identifier: String) -> some View {
     LabeledContent(title) {
       HStack(spacing: 6) {
-        StableNumberField("0", value: value, format: .number.precision(.fractionLength(0...1)).locale(L10n.locale))
+        ValidatedDecimalField(value: value, invalid: $invalidFields, identifier: identifier, precision: 1)
           .keyboardType(.decimalPad)
           .submitLabel(.done)
           .multilineTextAlignment(.trailing)
@@ -329,6 +375,11 @@ struct NutritionGoalEditor: View {
   private func loadLatestGoal() {
     do {
       try editing.load(from: foundation.repository)
+      initialTargets = editing.targets
+      invalidFields.removeAll()
+      editing.initialEligibility = nil
+      let records = try foundation.repository.manualRecords()
+      askEligibility = editing.expectedState?.currentGoal == nil && !records.profiles.contains { $0.isActive }
       saved = false
       saveError = nil
     } catch {
@@ -337,9 +388,11 @@ struct NutritionGoalEditor: View {
   }
 
   private func save() {
-    guard isValid else { return }
+    guard isValid, !saved else { return }
     do {
       try editing.save(to: foundation.repository)
+      initialTargets = editing.targets
+      askEligibility = false
       saved = true
     } catch GoalRevisionConflict.staleState {
       saved = false

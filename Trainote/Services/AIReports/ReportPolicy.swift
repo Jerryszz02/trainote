@@ -57,7 +57,7 @@ enum ReportFactSelection {
     switch input.reportType {
     case .today:
       let feelingRecorded = selected.contains { $0.metric == "recovery.feeling" && $0.value != nil }
-      priorities = ["recommendation.availableToday", "recovery.feeling"]
+      priorities = ["review.restricted", "review.today", "recommendation.availableToday", "recovery.feeling"]
         + (input.goalDirection.map { ["recommendation.goal.\($0.rawValue)"] } ?? [])
         + (feelingRecorded ? [] : ["recommendation.feeling.tired"])
     case .trend:
@@ -65,7 +65,7 @@ enum ReportFactSelection {
     case .recovery:
       priorities = ["recovery.feeling", "recovery.sleepFeeling", "recovery.readiness"]
     case .weekly:
-      priorities = ["diet.completeDays", "weight.weeklyChangePercent", "recovery.feeling"]
+      priorities = ["review.restricted", "review.training", "review.calories", "diet.completeDays", "weight.weeklyChangePercent", "recovery.feeling"]
     }
     let preferred = priorities.compactMap { metric in
       selected.filter { $0.metric == metric }.sorted {
@@ -193,6 +193,7 @@ struct ReportWireInput: Encodable {
   }
   init(_ input: ReportInput) throws {
     try Self.validateLocal(input)
+    guard !input.facts.contains(where: { $0.metric.hasPrefix("review.") }) else { throw AIReportFailure.invalidInput }
     let selected = ReportFactSelection.facts(input).sorted { $0.id < $1.id }
     guard selected.count <= 100 else { throw AIReportFailure.invalidInput }
     let factIDs = Dictionary(uniqueKeysWithValues: selected.enumerated().map { ($0.element.id, "f\($0.offset)") })
@@ -463,6 +464,10 @@ enum ReportResultValidator {
   }
   private static func validate(_ result: ReportResult, input: ReportInput, now: Date,
     model: String, promptVersion: String) throws {
+    if let coach = result.coach {
+      guard model == OnDeviceReportPolicy.model, WeeklyCoach.valid(coach, input: input)
+      else { throw AIReportFailure.invalidResponse }
+    }
     guard result.schemaVersion == 1, !result.isLocalFallback,
       UUID(uuidString: result.reportID) != nil, result.inputFingerprint == input.inputFingerprint,
       result.model == model, result.promptVersion == promptVersion,

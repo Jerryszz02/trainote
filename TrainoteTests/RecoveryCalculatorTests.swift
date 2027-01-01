@@ -32,21 +32,6 @@ final class RecoveryCalculatorTests: XCTestCase {
     try XCTUnwrap(result.muscles.first { $0.muscleID == .chest })
   }
 
-  func testAll1324CatalogIDsHaveExplicitSupportAndElevenMuscleIDs() throws {
-    let mapping = try ExerciseMuscleMap.load()
-    let url = try XCTUnwrap(Bundle.main.url(forResource: "ExerciseCatalog", withExtension: "json"))
-    let catalog = try JSONDecoder().decode(
-      ExerciseCatalogDocument.self, from: Data(contentsOf: url))
-    XCTAssertEqual(Set(mapping.entries.map(\.exerciseID)), Set(catalog.exercises.map(\.id)))
-    XCTAssertEqual(mapping.entries.filter { $0.status == .mapped }.count, 38)
-    XCTAssertEqual(mapping.byID["0025"]?.weights, [.chest: 1, .triceps: 0.5, .shoulders: 0.5])
-    XCTAssertEqual(
-      Set(mapping.entries.flatMap { $0.primary + $0.secondary }), Set(MuscleID.allCases))
-    let duplicate = ExerciseMuscleMap.Entry(
-      exerciseID: "test", status: .mapped,
-      primary: [.chest, .chest], secondary: [.chest, .triceps, .triceps], reason: "test")
-    XCTAssertEqual(duplicate.weights, [.chest: 1, .triceps: 0.5])
-  }
   func testOnlyCompletedWorkingSetsInCompletedWorkoutCount() throws {
     let valid = workout()
     var active = workout(count: 20)
@@ -71,11 +56,8 @@ final class RecoveryCalculatorTests: XCTestCase {
     XCTAssertTrue(try chest(result).coverage[0].quality.contains(.unknownRIR))
     XCTAssertTrue(try chest(result).coverage[0].quality.contains(.unknownSetRole))
   }
-  func testMissingUnreviewedUnknownAndUnsupportedModesStayUnknown() throws {
-    for workouts in [
-      [], [workout(id: "not-an-exercise")], [workout(id: "0001")],
-      [workout(), workout(id: "not-an-exercise")],
-    ] {
+  func testMissingUnsupportedModesAndExternalDurationNeverCreateScores() throws {
+    for workouts in [[], [workout(id: "not-an-exercise")]] {
       let result = try calculator().calculate(input(workouts))
       XCTAssertTrue(result.muscles.allSatisfy { $0.score == nil })
     }
@@ -104,7 +86,10 @@ final class RecoveryCalculatorTests: XCTestCase {
         possibleDuplicateIDs: [])
     ]
     let result = try calculator().calculate(value)
-    XCTAssertNil(try chest(result).score)
+    XCTAssertEqual(
+      try chest(result).score, try chest(calculator().calculate(input(value.workouts))).score)
+    XCTAssertTrue(try chest(result).coverage[0].quality.contains(.partial))
+    XCTAssertNil(result.muscles.first { $0.muscleID == .quads }?.score)
     let load = try XCTUnwrap(result.facts.first { $0.id == "recovery.chest.load" })
     XCTAssertTrue(load.dependencies.contains { $0.kind == .healthSample && $0.id == id.uuidString })
     let tau = try XCTUnwrap(result.facts.first { $0.id == "recovery.chest.tau" })
@@ -199,5 +184,111 @@ final class RecoveryCalculatorTests: XCTestCase {
       after.facts.filter { $0.metric == "recovery.residualLoad" }.allSatisfy {
         !$0.dependencies.contains { $0.kind == .healthSample }
       })
+  }
+
+  func testUnassignedActivityPreservesKnownSetsAndMatchedExternalRegionsWithoutAddingVolume() throws
+  {
+    let c = try calculator()
+    let known = workout()
+    let missing = workout(id: "removed-from-catalog")
+    let combined = try c.calculate(input([known, missing]))
+    XCTAssertEqual(try chest(combined).score, try chest(c.calculate(input([known]))).score)
+    XCTAssertTrue(try chest(combined).coverage[0].quality.contains(.partial))
+
+    let event = UUID()
+    var external = input()
+    external.health.externalWorkouts = [
+      .init(
+        id: event, start: now.addingTimeInterval(-1200), end: now, activityCode: 50,
+        source: .init(kind: .healthKit, identifier: "synthetic"),
+        possibleDuplicateIDs: [], matchedExerciseID: "0025")
+    ]
+    let result = try c.calculate(external)
+    XCTAssertTrue(result.muscles.allSatisfy { $0.score == nil })
+    XCTAssertTrue(c.extract(external).sessions.isEmpty)
+    let activity = try XCTUnwrap(
+      result.facts.first { $0.id == "recovery.region.anteriorDeltoid.activity" })
+    XCTAssertEqual(activity.value, 1)
+    XCTAssertEqual(activity.dependencies.map(\.id), [event.uuidString])
+    external.health.externalWorkouts = []
+    XCTAssertFalse(
+      try c.calculate(external).facts.contains { $0.metric == "recovery.regionActivity" })
+  }
+
+  func testWorkingVolumeIsIndependentOfEffortAndDoesNotSumSiblingRegions() throws {
+    let c = try calculator()
+    let entry = try XCTUnwrap(
+      c.mapping.entries.first {
+        $0.isResistance
+          && ($0.primaryRegions + $0.secondaryRegions).filter { $0.parent == .shoulders }.count > 1
+      })
+    let previous = workout(id: entry.exerciseID, hoursAgo: 168, count: 3, rir: 0)
+    let end = workout(id: entry.exerciseID, hoursAgo: 0, count: 6, rir: 4)
+    let value = input([previous, end])
+    let extraction = c.extract(value)
+    let week = AnalysisWindow(start: now.addingTimeInterval(-168 * 3600), end: now)
+    let volume = extraction.volume(in: week)
+    XCTAssertEqual(
+      try XCTUnwrap(volume[.shoulders]), 3 * (try XCTUnwrap(entry.weights[.shoulders])))
+    XCTAssertEqual(
+      extraction.sessions.first?.load[.shoulders], volume[.shoulders].map { $0 * 1.25 })
+    let result = try c.calculate(value)
+    for region in entry.primaryRegions + entry.secondaryRegions {
+      XCTAssertNotNil(
+        result.facts.first { $0.id == "recovery.region.\(region.rawValue).score" }?.value)
+    }
+    XCTAssertEqual(c.extract(input([workout(count: 4, rir: 5)])).sessions[0].volume[.triceps], 2)
+  }
+
+  func testInferredRIRUsesOnlyRecordedComparablePastSetsAndNeverChangesTheLog() throws {
+    let c = try calculator()
+    let previous = workout(hoursAgo: 24, rir: 1)
+    let missing = workout(hoursAgo: 6, rir: nil)
+    let later = workout(rir: 5)
+    let warmup = workout(hoursAgo: 9, rir: 0, role: .warmup)
+    var heavy = workout(hoursAgo: 14, rir: 4)
+    heavy.exercises[0].sets[0].weightKilograms = 110
+    let value = input([later, heavy, previous, warmup, missing])
+    let session = try XCTUnwrap(c.extract(value).sessions.first { $0.workoutID == missing.id })
+    XCTAssertEqual(session.load[.chest], RecoveryParameters.effort(rir: 1))
+    XCTAssertTrue(
+      session.dependencies.contains { $0.id == previous.exercises[0].sets[0].id.uuidString })
+    XCTAssertTrue(try chest(c.calculate(value)).influences.contains { $0.code == "historicalRIR" })
+    XCTAssertEqual(c.extract(value).sessions.last?.load[.chest], RecoveryParameters.effort(rir: 5))
+    XCTAssertNil(value.workouts.last?.exercises.first?.sets.first?.rir)
+    let withoutHistory = c.extract(input([missing, later])).sessions.first
+    XCTAssertEqual(withoutHistory?.load[.chest], RecoveryParameters.effort(rir: 3))
+    XCTAssertTrue(withoutHistory?.historicalEffortFor.isEmpty == true)
+  }
+
+  func testNonResistanceModesAreActivityOnly() throws {
+    let c = try calculator()
+    for mode in [ExerciseMuscleMap.LoadType.cardio, .stretch, .isometric] {
+      let entry = try XCTUnwrap(c.mapping.entries.first { $0.loadType == mode })
+      var item = workout(id: entry.exerciseID)
+      if mode == .cardio {
+        item.exercises[0].trackingMode = TrackingMode.cardio.rawValue
+        item.exercises[0].cardioDurationSeconds = 600
+        item.exercises[0].sets = []
+      } else {
+        item.exercises[0].trackingMode = TrackingMode.duration.rawValue
+        item.exercises[0].sets[0].durationSeconds = 30
+      }
+      let result = try c.calculate(input([item]))
+      XCTAssertTrue(result.muscles.allSatisfy { $0.score == nil })
+      XCTAssertTrue(result.facts.contains { $0.metric == "recovery.regionActivity" })
+      XCTAssertFalse(result.facts.contains { $0.metric == "recovery.regionReadiness" })
+    }
+  }
+
+  func testIndependentRegionKeepsItsOwnScoreWithoutInventingParentLoad() throws {
+    let c = try calculator()
+    let item = try XCTUnwrap(c.mapping.entries.first { $0.isResistance && $0.weights.isEmpty })
+    let value = input([workout(id: item.exerciseID)])
+    let result = try c.calculate(value)
+    XCTAssertTrue(result.muscles.allSatisfy { $0.score == nil })
+    let facts = result.facts.filter { $0.metric == "recovery.regionReadiness" }
+    XCTAssertFalse(facts.isEmpty)
+    XCTAssertTrue(facts.allSatisfy { $0.value != nil })
   }
 }

@@ -251,6 +251,9 @@ final class AppleHealthQueryClient: HealthQueryClient {
       value.value = workout.duration
       value.unit = .seconds
       value.workoutActivityCode = workout.workoutActivityType.rawValue
+      value.exerciseName = (sample.metadata?["exerciseName"] as? String).flatMap {
+        $0.count <= 128 ? $0 : nil
+      }
     } else {
       return nil
     }

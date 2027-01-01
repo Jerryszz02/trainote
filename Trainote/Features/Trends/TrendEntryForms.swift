@@ -6,6 +6,7 @@ struct TrendProfileForm: View {
   @State private var profile: BodyProfileValue
   @State private var height = ""
   @State private var age = ""
+  @State private var confirmRate = false
   @State private var useSuggested = false
   @State private var validationMessage: String?
   @State private var inputLocale = L10n.locale
@@ -55,6 +56,14 @@ struct TrendProfileForm: View {
             Text(L10n.text("health.trendentryforms.lose.fat.170fab")).tag(Optional(GoalDirection.lose))
             Text(L10n.text("health.trendentryforms.gain.muscle.5ea5b9")).tag(Optional(GoalDirection.gain))
           }
+          if let direction = profile.goalDirection {
+            let rules = TrendRules()
+            let rate = profile.targetWeeklyChangePercent ?? rules.targetRate(direction)
+            Stepper(L10n.text("analysis.weeklyRate", NutritionFormatting.number(rate, fraction: 2)),
+              onIncrement: { adjustRate(rate + 0.05, direction) },
+              onDecrement: { adjustRate(rate - 0.05, direction) })
+            Button(L10n.text("analysis.reset")) { profile.targetWeeklyChangePercent = nil }
+          }
           Picker(L10n.text("health.trendentryforms.eligibility.for.general.suggestions.99a3db"), selection: $profile.isAdultGeneralFitness) {
             Text(L10n.text("health.trendentryforms.not.confirmed.yet.0cb1a6")).tag(Optional<Bool>.none)
             Text(L10n.text("health.trendentryforms.adult.everyday.fitness.with.no.special.705c61")).tag(Optional(true))
@@ -69,13 +78,25 @@ struct TrendProfileForm: View {
         if let validationMessage { Text(L10n.text(validationMessage)).foregroundStyle(.red) }
       }
       .navigationTitle(L10n.text("health.trendentryforms.body.details.and.goals.704565"))
+      .onChange(of: profile.goalDirection) { _, _ in profile.targetWeeklyChangePercent = nil }
+      .confirmationDialog(L10n.text("analysis.confirm"), isPresented: $confirmRate, titleVisibility: .visible) {
+        Button(L10n.text("core.save")) { save() }
+      }
       .toolbar {
         ToolbarItem(placement: .cancellationAction) { Button(L10n.text("health.trendentryforms.cancel.4d0b46")) { dismiss() } }
         ToolbarItem(placement: .confirmationAction) {
-          Button(L10n.text("health.trendentryforms.save.fadf24")) { save() }.accessibilityIdentifier("trend.profile.save")
+          Button(L10n.text("health.trendentryforms.save.fadf24")) {
+            if profile.targetWeeklyChangePercent != model.input?.profile?.targetWeeklyChangePercent {
+              confirmRate = true
+            } else { save() }
+          }.accessibilityIdentifier("trend.profile.save")
         }
       }
     }
+  }
+  private func adjustRate(_ rate: Double, _ direction: GoalDirection) {
+    let value = (rate * 100).rounded() / 100
+    if TrendRules().permits(rate: value, direction: direction) { profile.targetWeeklyChangePercent = value }
   }
   private func save() {
     guard height.isEmpty || DecimalInput.parse(height, locale: inputLocale) != nil, age.isEmpty || Int(age) != nil else {
@@ -85,9 +106,6 @@ struct TrendProfileForm: View {
     profile.heightCentimeters = DecimalInput.parse(height, locale: inputLocale)
     profile.ageYears = Int(age)
     profile.birthYear = nil
-    if profile.goalDirection != model.input?.profile?.goalDirection {
-      profile.targetWeeklyChangePercent = nil
-    }
     if var original = model.input?.profile {
       original.updatedAt = profile.updatedAt
       if original != profile { profile.updatedAt = model.now() }
@@ -100,7 +118,7 @@ struct TrendProfileForm: View {
     }
     model.errorMessage = nil
     if model.saveProfile(profile) {
-      if useSuggested { model.setMode(.suggested) }
+      if useSuggested && profile.isAdultGeneralFitness == true { model.setMode(.suggested) }
       dismiss()
     } else {
       validationMessage = model.errorMessageKey

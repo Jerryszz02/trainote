@@ -16,6 +16,7 @@ struct GoalRevisionState: Codable, Equatable, Sendable {
 struct ApplyGoalRevisionRequest: Codable, Equatable, Sendable {
   var revision: NutritionGoalRevisionValue
   var expectedState: GoalRevisionState
+  var initialEligibility: Bool? = nil
 }
 
 struct GoalRevisionApplicationResult: Codable, Equatable, Sendable {

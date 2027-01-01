@@ -109,6 +109,9 @@ struct WeeklySummary {
   let unknownFoodCount: Int
   let averageCalories: Double?
   let averageProtein: Double?
+  let averageCarbohydrates: Double?
+  let averageFat: Double?
+  let daysByNutrient: [NutrientKind: Int]
   let personalRecords: [PersonalRecord]
 
   @MainActor
@@ -127,17 +130,24 @@ struct WeeklySummary {
     let entries = food.filter { $0.loggedAt >= interval.start && $0.loggedAt < interval.end }
     let days = Set(entries.map { calendar.startOfDay(for: $0.loggedAt) })
     nutritionDays = days.count
-    let knownEntries = entries.filter {
-      $0.calories > 0 || $0.carbohydrates > 0 || $0.protein > 0 || $0.fat > 0
+    let groups = Dictionary(grouping: entries) { calendar.startOfDay(for: $0.loggedAt) }
+    func daily(_ key: NutrientKind) -> [Double] {
+      groups.keys.sorted().compactMap { day in
+        let rows = groups[day]!.sorted { $0.id.uuidString < $1.id.uuidString }
+        guard NutrientSources.common(rows).has(key) else { return nil }
+        return NutritionMath.totals(of: rows).value(for: key)
+      }
     }
-    let knownDays = Set(knownEntries.map { calendar.startOfDay(for: $0.loggedAt) })
-    nutritionValueDays = knownDays.count
-    unknownFoodCount = entries.count - knownEntries.count
-    averageCalories =
-      knownDays.isEmpty
-      ? nil : knownEntries.reduce(0) { $0 + $1.calories } / Double(knownDays.count)
-    averageProtein =
-      knownDays.isEmpty ? nil : knownEntries.reduce(0) { $0 + $1.protein } / Double(knownDays.count)
+    func average(_ values: [Double]) -> Double? {
+      values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
+    }
+    nutritionValueDays = daily(.calories).count
+    unknownFoodCount = entries.filter { !$0.sources.has(.calories) }.count
+    averageCalories = average(daily(.calories))
+    averageProtein = average(daily(.protein))
+    averageCarbohydrates = average(daily(.carbohydrates))
+    averageFat = average(daily(.fat))
+    daysByNutrient = Dictionary(uniqueKeysWithValues: NutrientKind.allCases.map { ($0, daily($0).count) })
     personalRecords = sessions.flatMap {
       WorkoutInsights.personalRecords(for: $0, history: workouts)
     }

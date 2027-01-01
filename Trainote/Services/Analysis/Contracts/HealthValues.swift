@@ -34,6 +34,7 @@ struct HealthSample: Codable, Equatable, Identifiable, Sendable {
   var definition: String? = nil
   var measurementContext: String? = nil
   var workoutActivityCode: UInt? = nil
+  var exerciseName: String? = nil
 }
 struct HealthReadStatus: Codable, Equatable, Sendable {
   var type: HealthDataType
@@ -64,12 +65,14 @@ struct ExternalWorkoutSummary: Codable, Equatable, Identifiable, Sendable {
   var activityCode: UInt?
   var source: DataSource
   var possibleDuplicateIDs: [UUID]
-  /// Timeline/systemic context only. There is intentionally no local muscle/set count.
+  var matchedExerciseID: String? = nil
+  var linkedTo: UUID? = nil
 }
 struct HealthSummary: Codable, Equatable, Sendable {
   var window: AnalysisWindow
   var facts: [MetricFact]
   var externalWorkouts: [ExternalWorkoutSummary]
+  var linkedWorkouts: [ExternalWorkoutSummary]? = nil
   var statuses: [HealthReadStatus]
   static func empty(window: AnalysisWindow) -> Self {
     .init(window: window, facts: [], externalWorkouts: [], statuses: [])

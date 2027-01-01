@@ -209,10 +209,13 @@ private struct FoodPresetEditor: View {
   @State private var inputMode: PortionInputMode
   @State private var name: String
   @State private var servingDescription: String
-  @State private var carbohydrates: Double
-  @State private var protein: Double
-  @State private var fat: Double
-  @State private var macrosEdited = false
+  @State private var draft: FoodNutritionDraft
+  @State private var invalidFields = Set<String>()
+  @State private var saved = false
+  private var carbohydrates: Double { draft.perUnit.carbohydrates }
+  private var protein: Double { draft.perUnit.protein }
+  private var fat: Double { draft.perUnit.fat }
+  private var calories: Double { draft.perUnit.calories }
   @State private var errorMessage: L10n.Message?
 
   init(preset: FoodPreset?) {
@@ -224,16 +227,7 @@ private struct FoodPresetEditor: View {
         ?? .perServing)
     _name = State(initialValue: preset?.name ?? "")
     _servingDescription = State(initialValue: preset?.servingDescription ?? L10n.text("core.default.serving.description"))
-    _carbohydrates = State(initialValue: preset?.carbohydratesPerServing ?? 0)
-    _protein = State(initialValue: preset?.proteinPerServing ?? 0)
-    _fat = State(initialValue: preset?.fatPerServing ?? 0)
-  }
-
-  private var calories: Double {
-    if let preset, !macrosEdited {
-      return preset.caloriesPerServing
-    }
-    return NutritionMath.calories(carbohydrates: carbohydrates, protein: protein, fat: fat)
+    _draft = State(initialValue: preset.map(FoodNutritionDraft.fromPreset) ?? .init())
   }
 
   private var effectiveServingDescription: String {
@@ -241,7 +235,7 @@ private struct FoodPresetEditor: View {
   }
 
   private var isValid: Bool {
-    !name.trimmed.isEmpty
+    !saved && invalidFields.isEmpty && draft.sources.has(.calories) && !name.trimmed.isEmpty
       && !effectiveServingDescription.isEmpty
       && [calories, carbohydrates, protein, fat].allSatisfy(\.isValidNonnegativeNumber)
   }
@@ -267,11 +261,10 @@ private struct FoodPresetEditor: View {
           }
         }
         Section {
-          LabeledContent(L10n.text("core.calories"), value: "\(NutritionFormatting.number(calories)) kcal")
-            .accessibilityIdentifier("foodPreset.calories")
-          field(L10n.text("core.carbs"), identifier: "碳水", value: $carbohydrates, unit: "g")
-          field(L10n.text("core.protein"), identifier: "蛋白质", value: $protein, unit: "g")
-          field(L10n.text("core.fat"), identifier: "脂肪", value: $fat, unit: "g")
+          field(.calories, "foodPreset.calories")
+          field(.carbohydrates, "foodPreset.nutrient.碳水")
+          field(.protein, "foodPreset.nutrient.蛋白质")
+          field(.fat, "foodPreset.nutrient.脂肪")
         } header: {
           Text(inputMode.nutrientSectionTitle)
         }
@@ -295,26 +288,8 @@ private struct FoodPresetEditor: View {
     }
   }
 
-  private func field(_ title: String, identifier: String, value: Binding<Double>, unit: String) -> some View {
-    LabeledContent(title) {
-      HStack {
-        StableNumberField(
-          "0",
-          value: Binding(
-            get: { value.wrappedValue },
-            set: {
-              if $0 != value.wrappedValue { macrosEdited = true }
-              value.wrappedValue = $0
-            }
-          ),
-          format: .number.precision(.fractionLength(0...2)).locale(L10n.locale)
-        )
-          .accessibilityIdentifier("foodPreset.nutrient.\(identifier)")
-          .keyboardType(.decimalPad)
-          .multilineTextAlignment(.trailing)
-        Text(unit).foregroundStyle(.secondary)
-      }
-    }
+  private func field(_ key: NutrientKind, _ identifier: String) -> some View {
+    NutrientEditor(title: key.title, key: key, draft: $draft, invalid: $invalidFields, identifier: identifier)
   }
 
   private var errorBinding: Binding<Bool> {
@@ -327,15 +302,17 @@ private struct FoodPresetEditor: View {
       return
     }
     let description = effectiveServingDescription
+    saved = true
     let savedCalories = calories
     if let preset {
       let snapshot = (
         name: preset.name, serving: preset.servingDescription,
         calories: preset.caloriesPerServing, carbohydrates: preset.carbohydratesPerServing,
-        protein: preset.proteinPerServing, fat: preset.fatPerServing, updatedAt: preset.updatedAt
+        protein: preset.proteinPerServing, fat: preset.fatPerServing, updatedAt: preset.updatedAt, sources: preset.nutritionSources
       )
       preset.name = name.trimmed
       preset.servingDescription = description
+      preset.nutritionSources = draft.sources.raw
       preset.caloriesPerServing = savedCalories
       preset.carbohydratesPerServing = carbohydrates
       preset.proteinPerServing = protein
@@ -345,6 +322,8 @@ private struct FoodPresetEditor: View {
         try modelContext.save()
         dismiss()
       } catch {
+        saved = false
+        preset.nutritionSources = snapshot.sources
         preset.name = snapshot.name
         preset.servingDescription = snapshot.serving
         preset.caloriesPerServing = snapshot.calories
@@ -361,13 +340,14 @@ private struct FoodPresetEditor: View {
         caloriesPerServing: savedCalories,
         carbohydratesPerServing: carbohydrates,
         proteinPerServing: protein,
-        fatPerServing: fat
+        fatPerServing: fat, nutritionSources: draft.sources.raw
       )
       modelContext.insert(preset)
       do {
         try modelContext.save()
         dismiss()
       } catch {
+        saved = false
         modelContext.delete(preset)
         errorMessage = L10n.Message(resolving: { L10n.text("core.save.failed.your.input.is.still.in.the.form.please.try.again" , String(describing: error.localizedDescription)) })
       }
@@ -391,6 +371,7 @@ struct MealTemplateItemDraft: Identifiable, Equatable {
   var carbohydratesPerServing: Double
   var proteinPerServing: Double
   var fatPerServing: Double
+  var nutritionSources: Int? = nil
 
   var isValid: Bool {
     !nameSnapshot.trimmed.isEmpty
@@ -430,7 +411,7 @@ struct MealTemplateDraft: Identifiable, Equatable {
           caloriesPerServing: item.caloriesPerServing,
           carbohydratesPerServing: item.carbohydratesPerServing,
           proteinPerServing: item.proteinPerServing,
-          fatPerServing: item.fatPerServing
+          fatPerServing: item.fatPerServing, nutritionSources: item.nutritionSources
         )
       }
     } else {
@@ -461,7 +442,7 @@ struct MealTemplateDraft: Identifiable, Equatable {
         caloriesPerServing: preset.caloriesPerServing,
         carbohydratesPerServing: preset.carbohydratesPerServing,
         proteinPerServing: preset.proteinPerServing,
-        fatPerServing: preset.fatPerServing
+        fatPerServing: preset.fatPerServing, nutritionSources: preset.nutritionSources
       )
     )
   }
@@ -581,6 +562,7 @@ private struct MealTemplateEditor: View {
           item.carbohydratesPerServing = itemDraft.carbohydratesPerServing
           item.proteinPerServing = itemDraft.proteinPerServing
           item.fatPerServing = itemDraft.fatPerServing
+          item.nutritionSources = itemDraft.nutritionSources
         } else {
           let item = MealTemplateItem(
             id: itemDraft.id,
@@ -591,7 +573,7 @@ private struct MealTemplateEditor: View {
             caloriesPerServing: itemDraft.caloriesPerServing,
             carbohydratesPerServing: itemDraft.carbohydratesPerServing,
             proteinPerServing: itemDraft.proteinPerServing,
-            fatPerServing: itemDraft.fatPerServing
+            fatPerServing: itemDraft.fatPerServing, nutritionSources: itemDraft.nutritionSources
           )
           item.template = template
           template.items.append(item)
@@ -622,7 +604,7 @@ private struct MealTemplateEditor: View {
           caloriesPerServing: itemDraft.caloriesPerServing,
           carbohydratesPerServing: itemDraft.carbohydratesPerServing,
           proteinPerServing: itemDraft.proteinPerServing,
-          fatPerServing: itemDraft.fatPerServing
+          fatPerServing: itemDraft.fatPerServing, nutritionSources: itemDraft.nutritionSources
         )
         item.template = template
         return item

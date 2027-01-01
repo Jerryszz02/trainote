@@ -136,6 +136,83 @@ struct OnDeviceReportGenerator: ReportGenerating {
         maximumTokens: OnDeviceReportPolicy.maximumTokens)
     }
     try Task.checkCancellation()
-    return try request.result(from: output, now: clock())
+    var result = try request.result(from: output, now: clock())
+    result.coach = try? await WeeklyCoach.compose(input, runtime: runtime)
+    try Task.checkCancellation()
+    try ReportResultValidator.validateOnDevice(result, input: input, now: clock())
+    return result
+  }
+}
+
+/// The grammar allows one or two independent sentences. Only the corresponding localization
+/// keys are persisted, so changing languages cannot change the evidence or invent new claims.
+enum WeeklyCoach {
+  static let phrases = [
+    "review.coach.record": "A personal record stands out in your training log.",
+    "review.coach.consistent": "Your meal log covers the whole week.",
+    "review.coach.more": "You logged more workouts than the week before.",
+    "review.coach.less": "You logged fewer workouts than the week before.",
+    "review.coach.partial": "Your energy average covers only part of the week.",
+    "review.coach.focus": "Pain or limited movement stands out in your log.",
+    "review.note.travel": "Your notes mention travel.",
+    "review.note.lateMeal": "You noted a late dinner.",
+    "review.note.deload": "You described a lighter training week.",
+    "review.note.rest": "You marked a rest day in your notes.",
+    "review.note.tired": "You noted feeling tired."
+  ]
+
+  static func allowed(_ input: ReportInput) -> [String] {
+    func value(_ key: String) -> Double? { input.facts.first { $0.metric == "review." + key }?.value }
+    guard input.reportType == .weekly, value("factsOnly") == nil, let count = value("training") else { return [] }
+    if value("restricted") != nil { return ["review.coach.focus"] }
+    var keys = [String]()
+    if value("records") ?? 0 > 0 { keys.append("review.coach.record") }
+    if let prior = value("training.previous"), prior != count {
+      keys.append(count > prior ? "review.coach.more" : "review.coach.less")
+    }
+    if let days = value("calories.days"), days > 0 {
+      keys.append(days == 7 ? "review.coach.consistent" : "review.coach.partial")
+    }
+    for key in phrases.keys.sorted() where key.hasPrefix("review.note.") && input.facts.contains(where: { $0.metric == key }) {
+      keys.append(key)
+    }
+    return keys
+  }
+
+  static func valid(_ keys: [String], input: ReportInput) -> Bool {
+    let allowed = allowed(input)
+    return (1...2).contains(keys.count) && Set(keys).count == keys.count && keys.allSatisfy(allowed.contains)
+  }
+
+  static func compose(_ input: ReportInput, runtime: any OnDeviceModelRuntime) async throws -> [String]? {
+    let keys = allowed(input)
+    guard !keys.isEmpty else { return nil }
+    let choices = keys.compactMap { phrases[$0] }
+    // Constrain the second sentence to a different fact, even with a one-fact report.
+    var alternatives = choices
+    for first in choices {
+      for second in choices where second != first { alternatives.append(first + " " + second) }
+    }
+    let grammar = "root ::= " + alternatives.map { "\"\($0)\"" }.joined(separator: " | ")
+    let prompt = """
+    <|im_start|>system
+    Write a concise weekly coaching note. Use one or two distinct supported sentences verbatim. Prefer personal context. No extra advice. /no_think
+    <|im_end|>
+    <|im_start|>user
+    \(choices.joined(separator: "\n"))
+    <|im_end|>
+    <|im_start|>assistant
+    <think>
+
+    </think>
+
+    """
+    let output = try await runtime.generate(prompt: prompt, grammar: grammar, maximumTokens: 72).trimmed
+    guard output.utf8.count <= 200 else { return nil }
+    for a in keys {
+      if phrases[a] == output { return [a] }
+      for b in keys where a != b && output == phrases[a]! + " " + phrases[b]! { return [a, b] }
+    }
+    return nil
   }
 }

@@ -41,6 +41,27 @@ struct TrendView: View {
       dietSection
       goalSection
       historySection
+      if let input = model.input {
+        let zone = TimeZone(identifier: input.calendarTimeZone) ?? .current
+        let period = ReviewFacts.window(at: input.asOf, zone: zone, weekly: true)
+        Section(L10n.text("review.week")) {
+          ForEach([HealthDataType.steps, .activeEnergy], id: \.self) { type in
+            if let summary = ActivityComparison.make(input: input, type: type, period: period, calendar: .current) {
+              let unit = type == .steps ? "" : " kcal"
+              Text(L10n.text("review.\(type.rawValue)") + " " + NutritionFormatting.number(summary.mean) + unit)
+              Text(L10n.text("review.days", String(summary.observed.count))).font(.footnote)
+              if let change = summary.change {
+                Text(L10n.text("review.activityChange", String(summary.previous.count),
+                  NutritionFormatting.number(change) + unit)).font(.footnote)
+              }
+            }
+          }
+        }
+      }
+      NavigationLink(L10n.text("analysis.settings")) { AnalysisSettings(model: model) }
+      if model.previousMacros != nil {
+        Button(L10n.text("analysis.undoMacros")) { model.undoMacroChange() }
+      }
       Section {
         Button(L10n.text("health.trendview.body.details.and.goal.direction.ad25de")) { showProfile = true }
           .accessibilityIdentifier("trend.profile")
@@ -181,13 +202,13 @@ struct TrendView: View {
         .disabled(!model.dietLoaded)
         .accessibilityIdentifier("trend.confirmDiet")
       }
-      if let totals = selected?.totals { targetRows(totals, prefix: L10n.text("health.trendview.recorded.d94731")) }
+      if let selected { targetRows(selected.totals, prefix: L10n.text("health.trendview.recorded.d94731"), day: selected) }
       let cal = model.calendar
       let first = rangeDays == 0 ? "" : cal.key(start)
       let nutrition = model.dietHistory.filter { $0.localDate >= first }
       if !nutrition.isEmpty {
         Chart(Array(nutrition.enumerated()), id: \.offset) { _, day in
-          if let date = cal.date(day.localDate) {
+          if day.has(.calories), let date = cal.date(day.localDate) {
             BarMark(x: .value(L10n.text("health.trendview.date.b6fed9"), date), y: .value(L10n.text("health.trendview.recorded.calories.27ef14"), day.totals.calories))
               .foregroundStyle(day.isComplete ? Color.accentColor : Color.secondary.opacity(0.4))
           }
@@ -212,12 +233,12 @@ struct TrendView: View {
         selection: Binding(
           get: { model.input?.preferences.goalMode ?? .manual },
           set: {
-            if $0 == .automatic { showAutomaticConfirmation = true } else { model.setMode($0) }
+            if $0 == .automatic { showAutomaticConfirmation = model.input?.allowsPersonalAdvice == true } else { model.setMode($0) }
           })
       ) {
         Text(L10n.text("health.trendview.manual.2a4a4d")).tag(GoalMode.manual)
         Text(L10n.text("health.trendview.suggest.then.adopt.da8750")).tag(GoalMode.suggested)
-        Text(L10n.text("health.trendview.adopt.automatically.each.week.4096e5")).tag(GoalMode.automatic)
+        Text(L10n.text("health.trendview.adopt.automatically.each.week.4096e5")).tag(GoalMode.automatic).disabled(model.input?.allowsPersonalAdvice != true)
       }.accessibilityIdentifier("trend.goalMode")
       if let current = model.input?.currentManualTargets {
         targetRows(current, prefix: L10n.text("health.trendview.current.25e74d"))
@@ -297,12 +318,15 @@ struct TrendView: View {
       }
     }
   }
-  private func targetRows(_ targets: NutritionTargets, prefix: String) -> some View {
+  private func targetRows(_ targets: NutritionTargets, prefix: String, day: DailyNutrition? = nil) -> some View {
+    func show(_ value: Double, _ key: NutrientKind) -> String {
+      day?.has(key) == false ? "—" : String(Int(value))
+    }
     let shown = TrendNutrition.displayed(targets)
     return VStack(alignment: .leading, spacing: 4) {
-      Text("\(prefix) \(Int(shown.calories)) kcal").font(.headline).monospacedDigit()
+      Text("\(prefix) \(show(shown.calories, .calories)) kcal").font(.headline).monospacedDigit()
       Text(
-        L10n.text("health.trendview.carbs.g.protein.g.fat.g.5af02d", String(Int(shown.carbohydrates)), String(Int(shown.protein)), String(Int(shown.fat)))
+        L10n.text("health.trendview.carbs.g.protein.g.fat.g.5af02d", show(shown.carbohydrates, .carbohydrates), show(shown.protein, .protein), show(shown.fat, .fat))
       )
       .font(.subheadline).foregroundStyle(.secondary)
     }.accessibilityElement(children: .combine)
